@@ -1,0 +1,41 @@
+export type Run = {
+  id: string;
+  title: string;
+  date: string; // ISO date
+  time: string; // e.g. "6:00 AM"
+  location: string;
+  distanceKm: number;
+  feeInr: number; // 0 = free
+  spotsTotal: number;
+  spotsTaken: number;
+  description: string;
+  pace: string;
+  image: string; // gradient key, used to pick a themed placeholder
+};
+
+export type Announcement = {
+  id: string;
+  title: string;
+  body: string;
+  date: string;
+  author: string;
+  pinned?: boolean;
+};
+
+export type Ticket = {
+  id: string;
+  runId: string;
+  runnerName: string;
+  bibNumber: string;
+  status: "confirmed" | "pending";
+};
+
+export type StravaActivity = {
+  id: string;
+  name: string;
+  date: string;
+  distanceKm: number;
+  durationMin: number;
+  paceMinKm: string;
+  elevationM: number;
+};

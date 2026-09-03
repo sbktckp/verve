@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { clsx } from "clsx";
+import LogoMark from "@/components/ui/LogoMark";
+import Button from "@/components/ui/Button";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/runs", label: "Runs" },
+  { href: "/community", label: "Community" },
+  { href: "/profile", label: "Profile" },
+];
+
+export default function TopNav() {
+  const pathname = usePathname();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/90 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5">
+          <LogoMark color="brick" className="h-8 w-8" />
+          <span className="font-display text-xl tracking-wide text-ink">
+            VERVE
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-8">
+          {links.map(({ href, label }) => {
+            const active =
+              href === "/" ? pathname === "/" : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={clsx(
+                  "text-sm font-semibold uppercase tracking-wide transition-colors",
+                  active ? "text-brick" : "text-ink/60 hover:text-ink"
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <Button href="/auth" variant="outline-brick" size="md">
+              Sign In
+            </Button>
+          </div>
+          <Button href="/runs" variant="brick" size="md">
+            Join a Run
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

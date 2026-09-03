@@ -1,0 +1,70 @@
+import Link from "next/link";
+import LogoMark from "@/components/ui/LogoMark";
+
+const columns = [
+  {
+    title: "Club",
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/runs", label: "Runs" },
+      { href: "/community", label: "Community" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { href: "/auth", label: "Sign In" },
+      { href: "/profile", label: "Profile" },
+    ],
+  },
+];
+
+export default function Footer() {
+  return (
+    <footer className="relative overflow-hidden bg-brick text-cream">
+      <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8 sm:py-20">
+        <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <LogoMark color="cream" className="h-8 w-8" />
+              <span className="font-display text-xl tracking-wide">VERVE</span>
+            </div>
+            <p className="mt-3 max-w-xs text-sm text-cream/70">
+              A college run club for every pace. Est. on a campus sidewalk,
+              6 AM sharp.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 sm:flex sm:gap-16">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <p className="text-xs font-bold uppercase tracking-widest text-cream/50">
+                  {col.title}
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="text-sm text-cream/85 hover:text-cream"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col-reverse items-center gap-4 border-t border-cream/15 pt-6 sm:flex-row sm:justify-between">
+          <p className="text-xs text-cream/50">
+            © {new Date().getFullYear()} Verve Run Club. All paces welcome.
+          </p>
+          <p className="text-xs text-cream/50">Made on campus, for campus.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

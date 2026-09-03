@@ -1,0 +1,88 @@
+"use client";
+
+import { motion } from "framer-motion";
+import Button from "@/components/ui/Button";
+import GrainOverlay from "@/components/ui/GrainOverlay";
+import Sunburst from "@/components/ui/Sunburst";
+import RunnerGroup from "./RunnerGroup";
+
+export default function Hero() {
+  return (
+    <section className="relative isolate flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brick text-cream md:min-h-[100svh]">
+      <GrainOverlay />
+
+      {/* faint oversized sunburst, upper-right */}
+      <Sunburst
+        spin
+        spikes={16}
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 text-cream opacity-[0.08]"
+      />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pt-10 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="inline-flex w-fit items-center gap-2 self-center rounded-full border border-cream/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-cream/80 sm:self-start"
+        >
+          <Sunburst className="h-3.5 w-3.5" spikes={10} />
+          College Run Club
+        </motion.div>
+
+        <div className="mt-6 flex flex-1 flex-col items-center text-center sm:mt-10 sm:items-start sm:text-left">
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.05 }}
+            className="font-display text-[16vw] leading-[0.85] tracking-tight sm:text-7xl md:text-8xl lg:text-[8.5rem]"
+          >
+            RUN WITH
+            <br />
+            <span className="text-outline">THE PACK</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="mt-6 max-w-md text-balance text-base text-cream/85 sm:text-lg"
+          >
+            Verve Run Club is campus&apos; group for early mornings, hard
+            tempos, and finish-line high-fives. Every pace welcome.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.25 }}
+            className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
+          >
+            <Button href="/runs" variant="cream" size="lg">
+              Join a Run
+            </Button>
+            <Button href="/auth" variant="outline-cream" size="lg">
+              Sign In
+            </Button>
+          </motion.div>
+        </div>
+
+        <RunnerGroup className="relative mt-10 h-40 w-full sm:h-56 md:h-64" />
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 0.6 }}
+        className="relative z-10 flex justify-center pb-6"
+      >
+        <motion.div
+          animate={{ y: [0, 6, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          className="h-8 w-5 rounded-full border-2 border-cream/50 p-1"
+        >
+          <div className="h-1.5 w-1.5 rounded-full bg-cream/70" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
