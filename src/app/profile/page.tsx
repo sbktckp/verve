@@ -10,6 +10,7 @@ import StravaConnectCard from "@/components/profile/StravaConnectCard";
 import StatsGrid from "@/components/profile/StatsGrid";
 import ActivityList from "@/components/profile/ActivityList";
 import AIInsights from "@/components/profile/AIInsights";
+import StreakCard from "@/components/profile/StreakCard";
 import { useAuth, useRegistrations } from "@/lib/store";
 import { runs } from "@/lib/mock-data";
 import type { Run } from "@/lib/types";
@@ -74,7 +75,11 @@ export default function ProfilePage() {
         </button>
       </Reveal>
 
-      <Reveal delay={0.05} className="mt-10">
+      <Reveal delay={0.05} className="mt-8">
+        <StreakCard />
+      </Reveal>
+
+      <Reveal delay={0.1} className="mt-10">
         <h2 className="font-display text-2xl tracking-wide text-ink">
           Strava Stats
         </h2>

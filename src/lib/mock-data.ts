@@ -1,4 +1,11 @@
-import type { Announcement, Run, StravaActivity, Ticket } from "./types";
+import type {
+  Announcement,
+  AttendanceEntry,
+  LeaderboardEntry,
+  Run,
+  StravaActivity,
+  Ticket,
+} from "./types";
 
 export const runs: Run[] = [
   {
@@ -197,3 +204,29 @@ export const monthlyStats = {
   avgPace: "5:34",
   longestKm: 16,
 };
+
+// One attended run per week keeps a running weekly streak; the two oldest
+// entries sit before a gap so lifetime attendance > current streak.
+export const attendanceLog: AttendanceEntry[] = [
+  { date: "2026-06-30", runTitle: "Tuesday Track Session" },
+  { date: "2026-07-14", runTitle: "Sunrise 5K" },
+  { date: "2026-07-28", runTitle: "Founder's Day 5K" },
+  { date: "2026-08-04", runTitle: "Tuesday Track Session" },
+  { date: "2026-08-11", runTitle: "Tuesday Track Session" },
+  { date: "2026-08-16", runTitle: "Monsoon Miler 8K" },
+  { date: "2026-08-25", runTitle: "Tempo Tuesday" },
+  { date: "2026-09-01", runTitle: "Sunrise 5K" },
+];
+
+export const leaderboard: LeaderboardEntry[] = [
+  { id: "l1", name: "Priya Nair", initials: "PN", totalKm: 172.4, runsAttended: 16 },
+  { id: "l2", name: "Rohan Mehta", initials: "RM", totalKm: 165.1, runsAttended: 15 },
+  { id: "l3", name: "Aisha Khan", initials: "AK", totalKm: 151.8, runsAttended: 14 },
+  { id: "you", name: "You", initials: "AR", totalKm: 138.6, runsAttended: 14, isYou: true },
+  { id: "l4", name: "Dev Patel", initials: "DP", totalKm: 129.3, runsAttended: 12 },
+  { id: "l5", name: "Sara Iyer", initials: "SI", totalKm: 118.7, runsAttended: 11 },
+  { id: "l6", name: "Karan Shah", initials: "KS", totalKm: 104.2, runsAttended: 10 },
+  { id: "l7", name: "Meera Joshi", initials: "MJ", totalKm: 96.5, runsAttended: 9 },
+  { id: "l8", name: "Arjun Rao", initials: "AJ", totalKm: 88.9, runsAttended: 8 },
+  { id: "l9", name: "Zoya Ahmed", initials: "ZA", totalKm: 74.3, runsAttended: 7 },
+];

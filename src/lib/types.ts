@@ -39,3 +39,17 @@ export type StravaActivity = {
   paceMinKm: string;
   elevationM: number;
 };
+
+export type AttendanceEntry = {
+  date: string; // ISO date
+  runTitle: string;
+};
+
+export type LeaderboardEntry = {
+  id: string;
+  name: string;
+  initials: string;
+  totalKm: number;
+  runsAttended: number;
+  isYou?: boolean;
+};

@@ -6,14 +6,16 @@ import { Plus } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import ComingSoon from "@/components/ui/ComingSoon";
 import AnnouncementCard from "@/components/community/AnnouncementCard";
+import LeaderboardList from "@/components/community/LeaderboardList";
 import Button from "@/components/ui/Button";
 import { announcements as seedAnnouncements } from "@/lib/mock-data";
 import type { Announcement } from "@/lib/types";
 
-type Tab = "announcements" | "directory" | "gallery";
+type Tab = "announcements" | "leaderboard" | "directory" | "gallery";
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: "announcements", label: "Announcements" },
+  { id: "announcements", label: "Feed" },
+  { id: "leaderboard", label: "Leaders" },
   { id: "directory", label: "Directory" },
   { id: "gallery", label: "Gallery" },
 ];
@@ -49,7 +51,7 @@ export default function CommunityPage() {
         </h1>
       </Reveal>
 
-      <div className="mt-6 grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1">
+      <div className="mt-6 grid grid-cols-4 gap-1 rounded-full bg-ink/5 p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -116,6 +118,15 @@ export default function CommunityPage() {
                 </Reveal>
               ))}
             </div>
+          </>
+        )}
+
+        {tab === "leaderboard" && (
+          <>
+            <p className="mb-4 text-xs uppercase tracking-widest text-ink/45">
+              September · ranked by distance
+            </p>
+            <LeaderboardList />
           </>
         )}
 
