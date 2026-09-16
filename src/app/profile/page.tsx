@@ -109,7 +109,7 @@ export default function ProfilePage() {
     totalRuns: activities.length,
     avgPace: activities.length
       ? activities[0].paceMinKm
-      : "—",
+      : "-",
     longestKm: activities.reduce((max, a) => Math.max(max, a.distanceKm), 0),
   };
 

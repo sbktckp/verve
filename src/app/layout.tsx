@@ -19,7 +19,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Verve Run Club",
   description:
-    "Verve Run Club — a college running crew. Join a run, track your stats, be part of the pack.",
+    "Verve Run Club: a college running crew. Join a run, track your stats, be part of the pack.",
 };
 
 export const viewport: Viewport = {

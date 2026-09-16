@@ -19,7 +19,7 @@ export default function AboutSection() {
         </h2>
         <p className="mt-5 max-w-xl text-base text-ink/70 sm:text-lg">
           Verve started as five friends meeting at the campus gate before 7 AM
-          lectures. Now we&apos;re a few hundred deep — first-years to final
+          lectures. Now we&apos;re a few hundred deep, first-years to final
           years, sprinters to shufflers. We show up, we run, we get breakfast
           after.
         </p>

@@ -20,11 +20,11 @@ type MonthlyStats = {
  */
 async function fetchInsight(stats: MonthlyStats): Promise<string> {
   await new Promise((r) => setTimeout(r, 1600));
-  return `You've logged ${stats.totalRuns} runs and ${stats.totalKm} km this month — solid, consistent volume. Your average pace of ${stats.avgPace}/km holds steady across easy and tempo days, which suggests room to push one session a week into a harder effort.
+  return `You've logged ${stats.totalRuns} runs and ${stats.totalKm} km this month, solid, consistent volume. Your average pace of ${stats.avgPace}/km holds steady across easy and tempo days, which suggests room to push one session a week into a harder effort.
 
 Your longest run this month was ${stats.longestKm} km. To build toward your next race, add a weekly long run that grows by ~1 km every two weeks, and keep at least one full rest day after it.
 
-Suggestion: pair your tempo days with a short shakeout the day before — pace tends to dip when tempo follows a rest day rather than an easy day.`;
+Suggestion: pair your tempo days with a short shakeout the day before. Pace tends to dip when tempo follows a rest day rather than an easy day.`;
 }
 
 export default function AIInsights({ stats }: { stats: MonthlyStats }) {
@@ -84,7 +84,7 @@ export default function AIInsights({ stats }: { stats: MonthlyStats }) {
           >
             {insight}
             <p className="pt-1 text-[11px] uppercase tracking-wide text-ink/35">
-              Placeholder response — connect an AI API key to generate real
+              Placeholder response - connect an AI API key to generate real
               insights.
             </p>
           </motion.div>

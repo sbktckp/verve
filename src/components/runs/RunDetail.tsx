@@ -89,7 +89,11 @@ export default function RunDetail({ run }: { run: Run }) {
       </div>
 
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
-        <Reveal className="-mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm sm:grid-cols-4">
+        {/* Plain div, not Reveal: this card sits above the fold right at
+            page load, and Reveal's scroll-triggered whileInView animation
+            can get stuck at its initial (faded, offset) state for content
+            that's already in the viewport on mount. */}
+        <div className="-mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm sm:grid-cols-4">
           <DetailStat icon={Calendar} label="Date" value={formatRunDateLong(run.date).split(",")[0]} />
           <DetailStat icon={Zap} label="Time" value={run.time} />
           <DetailStat
@@ -102,7 +106,7 @@ export default function RunDetail({ run }: { run: Run }) {
             label="Fee"
             value={run.feeInr === 0 ? "Free" : `₹${run.feeInr}`}
           />
-        </Reveal>
+        </div>
 
         <Reveal delay={0.05} className="mt-8">
           <h2 className="font-display text-2xl tracking-wide text-ink">
@@ -145,8 +149,8 @@ export default function RunDetail({ run }: { run: Run }) {
                   {isFull
                     ? "Run is full"
                     : run.feeInr === 0
-                    ? "RSVP — Free"
-                    : `Register — ₹${run.feeInr}`}
+                    ? "RSVP - Free"
+                    : `Register - ₹${run.feeInr}`}
                 </Button>
                 {!user && ready && (
                   <p className="mt-2 text-center text-xs text-ink/50">
