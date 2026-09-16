@@ -1,36 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Clock, Upload, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import { createClient } from "@/lib/supabase/client";
 
 type SubmissionStatus = "pending" | "verified" | "rejected";
-type Submission = { status: SubmissionStatus; createdAt: string };
+type Submission = {
+  id: string;
+  status: SubmissionStatus;
+  createdAt: string;
+  note: string | null;
+};
 
-export default function ProgressUpload({ userId }: { userId: string }) {
+export default function ProgressUpload({
+  userId,
+  userEmail,
+}: {
+  userId: string;
+  userEmail: string;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [latest, setLatest] = useState<Submission | null>(null);
+  const [history, setHistory] = useState<Submission[]>([]);
   const [historyLoaded, setHistoryLoaded] = useState(false);
 
-  useEffect(() => {
+  const loadHistory = useCallback(async () => {
     const supabase = createClient();
-    supabase
+    const { data } = await supabase
       .from("progress_submissions")
-      .select("status, created_at")
+      .select("id, status, created_at, note")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .then(({ data }) => {
-        const row = data?.[0];
-        setLatest(row ? { status: row.status, createdAt: row.created_at } : null);
-        setHistoryLoaded(true);
-      });
+      .order("created_at", { ascending: false });
+    setHistory(
+      (data ?? []).map((r) => ({
+        id: r.id,
+        status: r.status,
+        createdAt: r.created_at,
+        note: r.note,
+      }))
+    );
+    setHistoryLoaded(true);
   }, [userId]);
+
+  useEffect(() => {
+    // loadHistory's setState calls run inside its own async body after a
+    // network round trip, not synchronously during this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadHistory();
+  }, [loadHistory]);
 
   async function handleSubmit() {
     if (!file) return;
@@ -48,20 +69,23 @@ export default function ProgressUpload({ userId }: { userId: string }) {
       return;
     }
 
-    const { data, error: insertError } = await supabase
+    const { error: insertError } = await supabase
       .from("progress_submissions")
-      .insert({ user_id: userId, image_path: path, note: note.trim() || null })
-      .select("status, created_at")
-      .single();
+      .insert({
+        user_id: userId,
+        user_email: userEmail,
+        image_path: path,
+        note: note.trim() || null,
+      });
     setSubmitting(false);
     if (insertError) {
       setError(insertError.message);
       return;
     }
 
-    setLatest({ status: data.status, createdAt: data.created_at });
     setFile(null);
     setNote("");
+    loadHistory();
   }
 
   return (
@@ -107,16 +131,35 @@ export default function ProgressUpload({ userId }: { userId: string }) {
         </Button>
       </div>
 
-      {historyLoaded && latest && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-ink/5 p-3 text-sm text-ink/70">
-          <StatusIcon status={latest.status} />
-          Last submission:{" "}
-          <span className="font-medium capitalize text-ink">
-            {latest.status}
-          </span>
-          <span className="text-ink/40">
-            · {new Date(latest.createdAt).toLocaleDateString()}
-          </span>
+      {historyLoaded && history.length > 0 && (
+        <div className="mt-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink/45">
+            Submission history
+          </p>
+          <div className="space-y-2">
+            {history.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-start gap-2 rounded-xl bg-ink/5 p-3 text-sm text-ink/70"
+              >
+                <StatusIcon status={s.status} />
+                <div className="min-w-0 flex-1">
+                  <p>
+                    <span className="font-medium capitalize text-ink">
+                      {s.status}
+                    </span>
+                    <span className="text-ink/40">
+                      {" "}
+                      · {new Date(s.createdAt).toLocaleDateString()}
+                    </span>
+                  </p>
+                  {s.note && (
+                    <p className="mt-0.5 truncate text-ink/50">{s.note}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -125,8 +168,8 @@ export default function ProgressUpload({ userId }: { userId: string }) {
 
 function StatusIcon({ status }: { status: SubmissionStatus }) {
   if (status === "verified")
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />;
+    return <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />;
   if (status === "rejected")
-    return <XCircle className="h-4 w-4 shrink-0 text-red-500" />;
-  return <Clock className="h-4 w-4 shrink-0 text-amber-500" />;
+    return <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />;
+  return <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />;
 }

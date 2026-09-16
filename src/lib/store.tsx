@@ -182,6 +182,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
         ...prev.filter((r) => r.runId !== runId),
         entry,
       ]);
+      // Fire-and-forget: the registration already succeeded, so an email
+      // hiccup shouldn't block the UI or the caller.
+      fetch("/api/emails/ticket-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId }),
+      }).catch(() => {});
       return entry;
     },
     [supabase, user]

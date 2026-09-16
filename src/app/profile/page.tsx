@@ -171,7 +171,7 @@ export default function ProfilePage() {
           ) : (
             <StravaComingSoon />
           )}
-          <ProgressUpload userId={user.id} />
+          <ProgressUpload userId={user.id} userEmail={user.email} />
         </div>
       </Reveal>
 

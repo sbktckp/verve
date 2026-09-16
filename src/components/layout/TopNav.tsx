@@ -7,8 +7,9 @@ import { clsx } from "clsx";
 import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
+import { ADMIN_EMAILS } from "@/lib/admin";
 
-const links = [
+const baseLinks = [
   { href: "/", label: "Home" },
   { href: "/runs", label: "Runs" },
   { href: "/community", label: "Community" },
@@ -18,6 +19,10 @@ const links = [
 export default function TopNav() {
   const pathname = usePathname();
   const { user, ready } = useAuth();
+  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email);
+  const links = isAdmin
+    ? [...baseLinks, { href: "/admin", label: "Admin" }]
+    : baseLinks;
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/90 backdrop-blur-sm">
