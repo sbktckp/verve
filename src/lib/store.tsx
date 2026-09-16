@@ -35,7 +35,7 @@ type AuthContextValue = {
     name: string,
     email: string,
     password: string
-  ) => Promise<{ error: string | null }>;
+  ) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   signInWithGoogleIdToken: (
     idToken: string,
     nonce: string
@@ -131,12 +131,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   const signUpWithPassword = useCallback(
     async (name: string, email: string, password: string) => {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { data: { name } },
       });
-      return { error: error?.message ?? null };
+      // With email confirmation required, signUp succeeds but returns no
+      // session until the user clicks the confirmation link.
+      return {
+        error: error?.message ?? null,
+        needsConfirmation: !error && !data.session,
+      };
     },
     [supabase]
   );

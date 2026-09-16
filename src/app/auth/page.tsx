@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, MailCheck } from "lucide-react";
 import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
@@ -72,6 +72,9 @@ function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(
+    null
+  );
   const [gsiReady, setGsiReady] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -131,19 +134,80 @@ function AuthForm() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const { error } =
-      mode === "signin"
-        ? await signInWithPassword(email, password)
-        : await signUpWithPassword(name, email, password);
+
+    if (mode === "signin") {
+      const { error } = await signInWithPassword(email, password);
+      setLoading(false);
+      if (error) {
+        setError(error);
+        return;
+      }
+      router.push(next);
+      return;
+    }
+
+    const { error, needsConfirmation } = await signUpWithPassword(
+      name,
+      email,
+      password
+    );
     setLoading(false);
     if (error) {
       setError(error);
+      return;
+    }
+    if (needsConfirmation) {
+      setConfirmationSentTo(email);
       return;
     }
     router.push(next);
   }
 
   if (ready && user) return null;
+
+  if (confirmationSentTo) {
+    return (
+      <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">
+        <GrainOverlay />
+        <div className="relative z-10 mx-auto w-full max-w-sm text-center">
+          <div className="flex flex-col items-center">
+            <LogoMark color="cream" className="h-14 w-14" />
+            <div className="mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-cream/15">
+              <MailCheck className="h-7 w-7" />
+            </div>
+            <h1 className="mt-4 font-display text-2xl tracking-wide">
+              Confirm your email
+            </h1>
+            <p className="mt-3 text-sm text-cream/80">
+              We&apos;ve sent a confirmation link to{" "}
+              <span className="font-semibold text-cream">
+                {confirmationSentTo}
+              </span>
+              . Click it to confirm your email, then sign in.
+            </p>
+          </div>
+
+          <Button
+            onClick={() => {
+              setConfirmationSentTo(null);
+              setMode("signin");
+            }}
+            variant="cream"
+            size="lg"
+            className="mt-8 w-full"
+          >
+            Back to Sign In
+          </Button>
+
+          <p className="mt-6 text-xs text-cream/60">
+            <Link href="/" className="underline underline-offset-2">
+              Back home
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">
