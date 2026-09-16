@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { LogOut } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
@@ -117,8 +118,18 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
       <Reveal className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brick font-display text-xl text-cream">
-            {initials}
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brick font-display text-xl text-cream">
+            {user.avatarUrl ? (
+              <Image
+                src={user.avatarUrl}
+                alt=""
+                width={56}
+                height={56}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              initials
+            )}
           </div>
           <div>
             <p className="font-display text-2xl leading-none tracking-wide text-ink">

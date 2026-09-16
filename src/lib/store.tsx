@@ -11,7 +11,12 @@ import {
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
-type User = { id: string; name: string; email: string };
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+};
 type Registration = {
   runId: string;
   bibNumber: string;
@@ -31,7 +36,10 @@ type AuthContextValue = {
     email: string,
     password: string
   ) => Promise<{ error: string | null }>;
-  signInWithGoogle: () => Promise<{ error: string | null }>;
+  signInWithGoogleIdToken: (
+    idToken: string,
+    nonce: string
+  ) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 };
 
@@ -56,7 +64,11 @@ function toUser(supabaseUser: SupabaseUser | null | undefined): User | null {
     (supabaseUser.user_metadata?.name as string | undefined) ||
     supabaseUser.email?.split("@")[0] ||
     "Runner";
-  return { id: supabaseUser.id, name, email: supabaseUser.email ?? "" };
+  const avatarUrl =
+    (supabaseUser.user_metadata?.avatar_url as string | undefined) ||
+    (supabaseUser.user_metadata?.picture as string | undefined) ||
+    null;
+  return { id: supabaseUser.id, name, email: supabaseUser.email ?? "", avatarUrl };
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -129,13 +141,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
     [supabase]
   );
 
-  const signInWithGoogle = useCallback(async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    return { error: error?.message ?? null };
-  }, [supabase]);
+  const signInWithGoogleIdToken = useCallback(
+    async (idToken: string, nonce: string) => {
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: "google",
+        token: idToken,
+        nonce,
+      });
+      return { error: error?.message ?? null };
+    },
+    [supabase]
+  );
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -178,7 +194,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         ready,
         signInWithPassword,
         signUpWithPassword,
-        signInWithGoogle,
+        signInWithGoogleIdToken,
         signOut,
       }}
     >

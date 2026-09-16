@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, User, ArrowRight } from "lucide-react";
 import LogoMark from "@/components/ui/LogoMark";
@@ -12,6 +13,49 @@ import GrainOverlay from "@/components/ui/GrainOverlay";
 import { useAuth } from "@/lib/store";
 
 type Mode = "signin" | "signup";
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential: string }) => void;
+            nonce: string;
+            use_fedcm_for_prompt?: boolean;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: {
+              type?: string;
+              theme?: string;
+              size?: string;
+              shape?: string;
+              width?: number;
+            }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
+// Ties this specific sign-in attempt's ID token to a value only this page
+// generated, per Supabase's recommended ID-token flow.
+async function generateNonce(): Promise<[string, string]> {
+  const nonce = crypto.randomUUID();
+  const hashBuffer = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(nonce)
+  );
+  const hashedNonce = Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return [nonce, hashedNonce];
+}
 
 export default function AuthPage() {
   return (
@@ -28,11 +72,56 @@ function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [gsiReady, setGsiReady] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signInWithPassword, signUpWithPassword, signInWithGoogle } =
+  const { signInWithPassword, signUpWithPassword, signInWithGoogleIdToken } =
     useAuth();
   const next = searchParams.get("next") || "/profile";
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const nonceRef = useRef("");
+
+  useEffect(() => {
+    if (!gsiReady || !GOOGLE_CLIENT_ID || !window.google) return;
+    let cancelled = false;
+
+    generateNonce().then(([nonce, hashedNonce]) => {
+      if (cancelled || !window.google) return;
+      nonceRef.current = nonce;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: hashedNonce,
+        use_fedcm_for_prompt: true,
+        callback: async (response) => {
+          setError(null);
+          setLoading(true);
+          const { error } = await signInWithGoogleIdToken(
+            response.credential,
+            nonceRef.current
+          );
+          setLoading(false);
+          if (error) {
+            setError(error);
+            return;
+          }
+          router.push(next);
+        },
+      });
+      if (googleButtonRef.current) {
+        window.google.accounts.id.renderButton(googleButtonRef.current, {
+          type: "standard",
+          theme: "filled_white",
+          size: "large",
+          shape: "pill",
+          width: 340,
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gsiReady, next, router, signInWithGoogleIdToken]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,19 +139,14 @@ function AuthForm() {
     router.push(next);
   }
 
-  async function handleGoogle() {
-    setError(null);
-    setLoading(true);
-    const { error } = await signInWithGoogle();
-    if (error) {
-      setLoading(false);
-      setError(error);
-    }
-  }
-
   return (
     <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">
       <GrainOverlay />
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onReady={() => setGsiReady(true)}
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-sm">
         <div className="flex flex-col items-center">
@@ -165,14 +249,7 @@ function AuthForm() {
           <div className="h-px flex-1 bg-cream/20" />
         </div>
 
-        <button
-          onClick={handleGoogle}
-          disabled={loading}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-cream text-sm font-semibold text-ink transition-colors hover:bg-cream-dim disabled:opacity-60"
-        >
-          <GoogleIcon className="h-[18px] w-[18px]" />
-          Continue with Google
-        </button>
+        <div className="mt-6 flex justify-center" ref={googleButtonRef} />
 
         <p className="mt-8 text-center text-xs text-cream/60">
           By continuing you agree to Verve Run Club&apos;s community
@@ -200,28 +277,5 @@ function Field({
         className="w-full bg-transparent text-sm text-cream placeholder:text-cream/40 focus:outline-none"
       />
     </div>
-  );
-}
-
-function GoogleIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" className={className}>
-      <path
-        fill="#FFC107"
-        d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"
-      />
-      <path
-        fill="#FF3D00"
-        d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6 29.5 4 24 4c-7.3 0-13.6 4.1-16.7 10.7z"
-      />
-      <path
-        fill="#4CAF50"
-        d="M24 44c5.4 0 10.3-1.9 14-5.9l-6.5-5.4C29.6 34.4 27 35.4 24 35.4c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.9 39.6 16.4 44 24 44z"
-      />
-      <path
-        fill="#1976D2"
-        d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.2 5.7l6.5 5.4C41.4 36 44 30.4 44 24c0-1.3-.1-2.7-.4-3.5z"
-      />
-    </svg>
   );
 }

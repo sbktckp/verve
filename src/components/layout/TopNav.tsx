@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import LogoMark from "@/components/ui/LogoMark";
@@ -51,15 +52,25 @@ export default function TopNav() {
           {ready && user ? (
             <Link
               href="/profile"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-brick font-display text-sm text-cream"
+              className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brick font-display text-sm text-cream"
               aria-label="Your profile"
             >
-              {user.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase()}
+              {user.avatarUrl ? (
+                <Image
+                  src={user.avatarUrl}
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                user.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()
+              )}
             </Link>
           ) : (
             <div className="hidden sm:block">
