@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, Users, CircleUser } from "lucide-react";
+import { Home, CalendarDays, Users, Info } from "lucide-react";
 import { clsx } from "clsx";
 
 const items = [
   { href: "/", label: "Home", icon: Home },
   { href: "/runs", label: "Runs", icon: CalendarDays },
   { href: "/community", label: "Community", icon: Users },
-  { href: "/profile", label: "Profile", icon: CircleUser },
+  { href: "/about", label: "About", icon: Info },
 ];
 
 export default function BottomNav() {

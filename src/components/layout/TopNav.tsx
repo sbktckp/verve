@@ -5,16 +5,18 @@ import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
+import { useAuth } from "@/lib/store";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/runs", label: "Runs" },
   { href: "/community", label: "Community" },
-  { href: "/profile", label: "Profile" },
+  { href: "/about", label: "About" },
 ];
 
 export default function TopNav() {
   const pathname = usePathname();
+  const { user, ready } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/90 backdrop-blur-sm">
@@ -46,11 +48,26 @@ export default function TopNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <Button href="/auth" variant="outline-brick" size="md">
-              Sign In
-            </Button>
-          </div>
+          {ready && user ? (
+            <Link
+              href="/profile"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-brick font-display text-sm text-cream"
+              aria-label="Your profile"
+            >
+              {user.name
+                .split(" ")
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()}
+            </Link>
+          ) : (
+            <div className="hidden sm:block">
+              <Button href="/auth" variant="outline-brick" size="md">
+                Sign In
+              </Button>
+            </div>
+          )}
           <Button href="/runs" variant="brick" size="md">
             Join a Run
           </Button>

@@ -14,7 +14,6 @@ import {
 import Link from "next/link";
 import { formatRunDateLong } from "@/lib/format";
 import Button from "@/components/ui/Button";
-import Reveal from "@/components/ui/Reveal";
 import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import { useAuth, useRegistrations } from "@/lib/store";
@@ -77,11 +76,11 @@ export default function RunDetail({ run }: { run: Run }) {
       </Link>
 
       <div
-        className={`relative flex h-56 items-end bg-gradient-to-br sm:h-72 ${
+        className={`relative flex h-40 items-center bg-gradient-to-br sm:h-52 ${
           imageGradients[run.image] ?? imageGradients.sunrise
         }`}
       >
-        <div className="mx-auto w-full max-w-3xl px-6 pb-6 text-cream sm:px-8">
+        <div className="mx-auto w-full max-w-3xl px-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
             {run.distanceKm} km · {run.pace}
           </span>
@@ -96,7 +95,7 @@ export default function RunDetail({ run }: { run: Run }) {
             page load, and Reveal's scroll-triggered whileInView animation
             can get stuck at its initial (faded, offset) state for content
             that's already in the viewport on mount. */}
-        <div className="-mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-4">
           <DetailStat icon={Calendar} label="Date" value={formatRunDateLong(run.date).split(",")[0]} />
           <DetailStat icon={Zap} label="Time" value={run.time} />
           <DetailStat
@@ -111,7 +110,11 @@ export default function RunDetail({ run }: { run: Run }) {
           />
         </div>
 
-        <Reveal delay={0.05} className="mt-8">
+        {/* Plain divs below too, for the same reason as the stat card:
+            this whole page is short enough that "below the fold" content
+            is effectively on-screen at mount, where Reveal's whileInView
+            trigger can silently never fire. */}
+        <div className="mt-8">
           <h2 className="font-display text-2xl tracking-wide text-ink">
             About this run
           </h2>
@@ -121,9 +124,9 @@ export default function RunDetail({ run }: { run: Run }) {
             <MapPin className="h-4 w-4 shrink-0 text-brick" />
             {run.location}
           </div>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.1} className="mt-10">
+        <div className="mt-10">
           <AnimatePresence mode="wait">
             {registered || justRegistered ? (
               <motion.div
@@ -163,7 +166,7 @@ export default function RunDetail({ run }: { run: Run }) {
               </motion.div>
             )}
           </AnimatePresence>
-        </Reveal>
+        </div>
       </div>
 
       <AnimatePresence>
