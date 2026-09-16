@@ -66,18 +66,21 @@ export default function RunDetail({ run }: { run: Run }) {
 
   return (
     <div className="pb-16">
+      {/* Fixed to the viewport, not the banner: an absolute button inside
+          the scrolling hero gets covered by the sticky top nav (z-40) the
+          moment the page scrolls past a few pixels. */}
+      <Link
+        href="/runs"
+        className="fixed left-4 top-20 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-ink/30 text-cream backdrop-blur-sm sm:left-6"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </Link>
+
       <div
         className={`relative flex h-56 items-end bg-gradient-to-br sm:h-72 ${
           imageGradients[run.image] ?? imageGradients.sunrise
         }`}
       >
-        <Link
-          href="/runs"
-          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink/30 text-cream backdrop-blur-sm sm:left-6 sm:top-6"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-
         <div className="mx-auto w-full max-w-3xl px-6 pb-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
             {run.distanceKm} km · {run.pace}
