@@ -10,7 +10,7 @@ insert into public.runs (
   3,
   129,
   60,
-  'Verve Reborn — an easy, social 3K to kick things back off. All paces welcome, meet at Campus 25, KIIT.',
+  'Verve Reborn: an easy, social 3K to kick things back off. All paces welcome, meet at Campus 25, KIIT.',
   'Social',
   'sunrise'
 );
