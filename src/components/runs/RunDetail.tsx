@@ -67,7 +67,7 @@ export default function RunDetail({ run }: { run: Run }) {
   return (
     <div className="pb-16">
       <div
-        className={`relative flex h-56 items-end bg-gradient-to-br px-6 pb-6 sm:h-72 sm:px-8 ${
+        className={`relative flex h-56 items-end bg-gradient-to-br sm:h-72 ${
           imageGradients[run.image] ?? imageGradients.sunrise
         }`}
       >
@@ -78,7 +78,7 @@ export default function RunDetail({ run }: { run: Run }) {
           <ArrowLeft className="h-5 w-5" />
         </Link>
 
-        <div className="text-cream">
+        <div className="mx-auto w-full max-w-3xl px-6 pb-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
             {run.distanceKm} km · {run.pace}
           </span>
@@ -93,7 +93,7 @@ export default function RunDetail({ run }: { run: Run }) {
             page load, and Reveal's scroll-triggered whileInView animation
             can get stuck at its initial (faded, offset) state for content
             that's already in the viewport on mount. */}
-        <div className="-mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm sm:grid-cols-4">
+        <div className="-mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-4">
           <DetailStat icon={Calendar} label="Date" value={formatRunDateLong(run.date).split(",")[0]} />
           <DetailStat icon={Zap} label="Time" value={run.time} />
           <DetailStat
@@ -186,8 +186,10 @@ function DetailStat({
   value: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 text-center sm:items-start sm:text-left">
-      <Icon className="h-4 w-4 text-brick" />
+    <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brick/10">
+        <Icon className="h-4 w-4 text-brick" />
+      </div>
       <p className="text-sm font-semibold text-ink">{value}</p>
       <p className="text-[10px] uppercase tracking-wide text-ink/45">{label}</p>
     </div>
