@@ -75,11 +75,15 @@ function AuthForm() {
   const [gsiReady, setGsiReady] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signInWithPassword, signUpWithPassword, signInWithGoogleIdToken } =
+  const { user, ready, signInWithPassword, signUpWithPassword, signInWithGoogleIdToken } =
     useAuth();
   const next = searchParams.get("next") || "/profile";
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const nonceRef = useRef("");
+
+  useEffect(() => {
+    if (ready && user) router.replace(next);
+  }, [ready, user, next, router]);
 
   useEffect(() => {
     if (!gsiReady || !GOOGLE_CLIENT_ID || !window.google) return;
@@ -138,6 +142,8 @@ function AuthForm() {
     }
     router.push(next);
   }
+
+  if (ready && user) return null;
 
   return (
     <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">

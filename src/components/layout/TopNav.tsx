@@ -50,38 +50,38 @@ export default function TopNav() {
 
         <div className="flex items-center gap-2">
           {ready && user ? (
-            <Link
-              href="/profile"
-              className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brick font-display text-sm text-cream"
-              aria-label="Your profile"
-            >
-              {user.avatarUrl ? (
-                <Image
-                  src={user.avatarUrl}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                user.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase()
-              )}
-            </Link>
-          ) : (
-            <div className="hidden sm:block">
-              <Button href="/auth" variant="outline-brick" size="md">
-                Sign In
+            <>
+              <Link
+                href="/profile"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brick font-display text-sm text-cream"
+                aria-label="Your profile"
+              >
+                {user.avatarUrl ? (
+                  <Image
+                    src={user.avatarUrl}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()
+                )}
+              </Link>
+              <Button href="/runs" variant="brick" size="md">
+                Join a Run
               </Button>
-            </div>
+            </>
+          ) : (
+            <Button href="/auth" variant="brick" size="md">
+              Sign In
+            </Button>
           )}
-          <Button href="/runs" variant="brick" size="md">
-            Join a Run
-          </Button>
         </div>
       </div>
     </header>

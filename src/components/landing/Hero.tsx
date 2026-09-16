@@ -5,8 +5,11 @@ import Button from "@/components/ui/Button";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import Sunburst from "@/components/ui/Sunburst";
 import RunnerGroup from "./RunnerGroup";
+import { useAuth } from "@/lib/store";
 
 export default function Hero() {
+  const { user, ready } = useAuth();
+
   return (
     <section className="relative isolate flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brick text-cream md:min-h-[100svh]">
       <GrainOverlay />
@@ -57,12 +60,15 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
           >
-            <Button href="/runs" variant="cream" size="lg">
-              Join a Run
-            </Button>
-            <Button href="/auth" variant="outline-cream" size="lg">
-              Sign In
-            </Button>
+            {ready && user ? (
+              <Button href="/runs" variant="cream" size="lg">
+                Join a Run
+              </Button>
+            ) : (
+              <Button href="/auth" variant="cream" size="lg">
+                Sign In
+              </Button>
+            )}
           </motion.div>
         </div>
 

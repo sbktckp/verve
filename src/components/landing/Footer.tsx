@@ -1,25 +1,27 @@
+"use client";
+
 import Link from "next/link";
 import LogoMark from "@/components/ui/LogoMark";
+import { useAuth } from "@/lib/store";
 
-const columns = [
-  {
-    title: "Club",
-    links: [
-      { href: "/", label: "Home" },
-      { href: "/runs", label: "Runs" },
-      { href: "/community", label: "Community" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { href: "/auth", label: "Sign In" },
-      { href: "/profile", label: "Profile" },
-    ],
-  },
+const clubLinks = [
+  { href: "/", label: "Home" },
+  { href: "/runs", label: "Runs" },
+  { href: "/community", label: "Community" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Footer() {
+  const { user, ready } = useAuth();
+  const accountLinks =
+    ready && user
+      ? [{ href: "/profile", label: "Profile" }]
+      : [{ href: "/auth", label: "Sign In" }];
+  const columns = [
+    { title: "Club", links: clubLinks },
+    { title: "Account", links: accountLinks },
+  ];
+
   return (
     <footer className="relative overflow-hidden bg-brick text-cream">
       <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8 sm:py-20">
