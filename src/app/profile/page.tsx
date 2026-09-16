@@ -7,10 +7,11 @@ import { LogOut } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
-import StravaConnectCard from "@/components/profile/StravaConnectCard";
+import StravaComingSoon from "@/components/profile/StravaComingSoon";
+import ProgressUpload from "@/components/profile/ProgressUpload";
 import StatsGrid from "@/components/profile/StatsGrid";
 import ActivityList from "@/components/profile/ActivityList";
-import AIInsights from "@/components/profile/AIInsights";
+import InsightsCard from "@/components/profile/InsightsCard";
 import StreakCard from "@/components/profile/StreakCard";
 import { useAuth, useRegistrations } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
@@ -30,7 +31,6 @@ export default function ProfilePage() {
   const [runsById, setRunsById] = useState<Record<string, Run>>({});
   const [activities, setActivities] = useState<StravaActivity[]>([]);
   const [attendance, setAttendance] = useState<AttendanceEntry[]>([]);
-  const [stravaConnected, setStravaConnected] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -58,7 +58,6 @@ export default function ProfilePage() {
       .then(({ data }) => {
         const rows = (data as StravaActivityRow[]) ?? [];
         setActivities(rows.map(mapStravaActivity));
-        setStravaConnected(rows.length > 0);
       });
 
     supabase
@@ -105,13 +104,16 @@ export default function ProfilePage() {
     return run ? [{ reg, run }] : [];
   });
 
+  const hasVerifiedActivity = activities.length > 0;
+  const totalDurationMin = activities.reduce((s, a) => s + a.durationMin, 0);
   const monthlyStats = {
     totalKm: Math.round(activities.reduce((s, a) => s + a.distanceKm, 0) * 10) / 10,
     totalRuns: activities.length,
-    avgPace: activities.length
-      ? activities[0].paceMinKm
-      : "-",
-    longestKm: activities.reduce((max, a) => Math.max(max, a.distanceKm), 0),
+    avgPace: hasVerifiedActivity ? activities[0].paceMinKm : "-",
+    totalTimeLabel:
+      totalDurationMin >= 60
+        ? `${Math.floor(totalDurationMin / 60)}h ${Math.round(totalDurationMin % 60)}m`
+        : `${Math.round(totalDurationMin)}m`,
   };
 
   return (
@@ -155,8 +157,8 @@ export default function ProfilePage() {
         <h2 className="font-display text-2xl tracking-wide text-ink">
           Strava Stats
         </h2>
-        <div className="mt-4">
-          {stravaConnected ? (
+        <div className="mt-4 space-y-4">
+          {hasVerifiedActivity ? (
             <div className="space-y-6">
               <StatsGrid stats={monthlyStats} />
               <div>
@@ -167,16 +169,15 @@ export default function ProfilePage() {
               </div>
             </div>
           ) : (
-            <StravaConnectCard onConnect={() => setStravaConnected(true)} />
+            <StravaComingSoon />
           )}
+          <ProgressUpload userId={user.id} />
         </div>
       </Reveal>
 
-      {stravaConnected && (
-        <Reveal delay={0.1} className="mt-8">
-          <AIInsights stats={monthlyStats} />
-        </Reveal>
-      )}
+      <Reveal delay={0.1} className="mt-8">
+        <InsightsCard stats={monthlyStats} />
+      </Reveal>
 
       <Reveal delay={0.15} className="mt-10">
         <h2 className="font-display text-2xl tracking-wide text-ink">

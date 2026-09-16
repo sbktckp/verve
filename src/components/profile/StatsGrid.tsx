@@ -1,18 +1,18 @@
-import { Flame, Gauge, Route, TrendingUp } from "lucide-react";
+import { Clock, Flame, Gauge, Route } from "lucide-react";
 
 type MonthlyStats = {
   totalKm: number;
   totalRuns: number;
   avgPace: string;
-  longestKm: number;
+  totalTimeLabel: string;
 };
 
 export default function StatsGrid({ stats }: { stats: MonthlyStats }) {
   const items = [
-    { icon: Route, label: "This month", value: `${stats.totalKm} km` },
-    { icon: Flame, label: "Runs logged", value: `${stats.totalRuns}` },
+    { icon: Route, label: "Distance", value: `${stats.totalKm} km` },
+    { icon: Clock, label: "Time", value: stats.totalTimeLabel },
     { icon: Gauge, label: "Avg pace", value: `${stats.avgPace} /km` },
-    { icon: TrendingUp, label: "Longest run", value: `${stats.longestKm} km` },
+    { icon: Flame, label: "Runs logged", value: `${stats.totalRuns}` },
   ];
 
   return (

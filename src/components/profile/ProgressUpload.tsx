@@ -1,0 +1,132 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2, Clock, Upload, XCircle } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Spinner from "@/components/ui/Spinner";
+import { createClient } from "@/lib/supabase/client";
+
+type SubmissionStatus = "pending" | "verified" | "rejected";
+type Submission = { status: SubmissionStatus; createdAt: string };
+
+export default function ProgressUpload({ userId }: { userId: string }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [latest, setLatest] = useState<Submission | null>(null);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase
+      .from("progress_submissions")
+      .select("status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        const row = data?.[0];
+        setLatest(row ? { status: row.status, createdAt: row.created_at } : null);
+        setHistoryLoaded(true);
+      });
+  }, [userId]);
+
+  async function handleSubmit() {
+    if (!file) return;
+    setSubmitting(true);
+    setError(null);
+
+    const supabase = createClient();
+    const path = `${userId}/${Date.now()}-${file.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from("progress-screenshots")
+      .upload(path, file);
+    if (uploadError) {
+      setError(uploadError.message);
+      setSubmitting(false);
+      return;
+    }
+
+    const { data, error: insertError } = await supabase
+      .from("progress_submissions")
+      .insert({ user_id: userId, image_path: path, note: note.trim() || null })
+      .select("status, created_at")
+      .single();
+    setSubmitting(false);
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
+    setLatest({ status: data.status, createdAt: data.created_at });
+    setFile(null);
+    setNote("");
+  }
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-white p-5">
+      <p className="text-sm font-semibold text-ink">Upload your progress</p>
+      <p className="mt-1 text-sm text-ink/60">
+        Share a screenshot of your Strava activity stats. The Verve team
+        reviews it and updates your stats here once it&apos;s verified.
+      </p>
+
+      <div className="mt-4 space-y-3">
+        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/20 px-3 text-sm font-medium text-ink/70 hover:border-brick/40 hover:text-brick">
+          <Upload className="h-4 w-4 shrink-0" />
+          <span className="truncate">
+            {file ? file.name : "Choose a screenshot"}
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+        </label>
+
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Optional note (e.g. September mileage)"
+          rows={2}
+          className="w-full resize-none rounded-lg border border-ink/10 bg-cream/40 p-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-brick/30"
+        />
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <Button
+          onClick={handleSubmit}
+          variant="brick"
+          size="md"
+          className="w-full"
+          disabled={!file || submitting}
+        >
+          {submitting ? <Spinner className="h-4 w-4" /> : "Submit for review"}
+        </Button>
+      </div>
+
+      {historyLoaded && latest && (
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-ink/5 p-3 text-sm text-ink/70">
+          <StatusIcon status={latest.status} />
+          Last submission:{" "}
+          <span className="font-medium capitalize text-ink">
+            {latest.status}
+          </span>
+          <span className="text-ink/40">
+            · {new Date(latest.createdAt).toLocaleDateString()}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StatusIcon({ status }: { status: SubmissionStatus }) {
+  if (status === "verified")
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />;
+  if (status === "rejected")
+    return <XCircle className="h-4 w-4 shrink-0 text-red-500" />;
+  return <Clock className="h-4 w-4 shrink-0 text-amber-500" />;
+}
