@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
@@ -12,13 +12,66 @@ import ActivityList from "@/components/profile/ActivityList";
 import AIInsights from "@/components/profile/AIInsights";
 import StreakCard from "@/components/profile/StreakCard";
 import { useAuth, useRegistrations } from "@/lib/store";
-import { runs } from "@/lib/mock-data";
-import type { Run } from "@/lib/types";
+import { createClient } from "@/lib/supabase/client";
+import {
+  mapAttendanceEntry,
+  mapRun,
+  mapStravaActivity,
+  type AttendanceRow,
+  type RunRow,
+  type StravaActivityRow,
+} from "@/lib/mappers";
+import type { Run, StravaActivity, AttendanceEntry } from "@/lib/types";
 
 export default function ProfilePage() {
   const { user, ready, signOut } = useAuth();
   const { registrations } = useRegistrations();
+  const [runsById, setRunsById] = useState<Record<string, Run>>({});
+  const [activities, setActivities] = useState<StravaActivity[]>([]);
+  const [attendance, setAttendance] = useState<AttendanceEntry[]>([]);
   const [stravaConnected, setStravaConnected] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const supabase = createClient();
+
+    const runIds = registrations.map((r) => r.runId);
+    if (runIds.length > 0) {
+      supabase
+        .from("runs_with_spots")
+        .select("*")
+        .in("id", runIds)
+        .then(({ data }) => {
+          const rows = (data as RunRow[]) ?? [];
+          setRunsById(
+            Object.fromEntries(rows.map((row) => [row.id, mapRun(row)]))
+          );
+        });
+    }
+
+    supabase
+      .from("strava_activities")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("date", { ascending: false })
+      .then(({ data }) => {
+        const rows = (data as StravaActivityRow[]) ?? [];
+        setActivities(rows.map(mapStravaActivity));
+        setStravaConnected(rows.length > 0);
+      });
+
+    supabase
+      .from("attendance_entries")
+      .select("date, run_title")
+      .eq("user_id", user.id)
+      .then(({ data }) => {
+        const rows = (data as AttendanceRow[]) ?? [];
+        setAttendance(rows.map(mapAttendanceEntry));
+      });
+    // registrations is re-fetched by the store on every auth change; runIds
+    // derived from it is enough of a dependency signal here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, registrations.length]);
 
   if (!ready) return null;
 
@@ -46,11 +99,19 @@ export default function ProfilePage() {
     .slice(0, 2)
     .toUpperCase();
 
-  type RegWithRun = { reg: (typeof registrations)[number]; run: Run };
-  const myRuns: RegWithRun[] = registrations.flatMap((reg) => {
-    const run = runs.find((r) => r.id === reg.runId);
+  const myRuns = registrations.flatMap((reg) => {
+    const run = runsById[reg.runId];
     return run ? [{ reg, run }] : [];
   });
+
+  const monthlyStats = {
+    totalKm: Math.round(activities.reduce((s, a) => s + a.distanceKm, 0) * 10) / 10,
+    totalRuns: activities.length,
+    avgPace: activities.length
+      ? activities[0].paceMinKm
+      : "—",
+    longestKm: activities.reduce((max, a) => Math.max(max, a.distanceKm), 0),
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
@@ -76,7 +137,7 @@ export default function ProfilePage() {
       </Reveal>
 
       <Reveal delay={0.05} className="mt-8">
-        <StreakCard />
+        <StreakCard attendance={attendance} />
       </Reveal>
 
       <Reveal delay={0.1} className="mt-10">
@@ -86,12 +147,12 @@ export default function ProfilePage() {
         <div className="mt-4">
           {stravaConnected ? (
             <div className="space-y-6">
-              <StatsGrid />
+              <StatsGrid stats={monthlyStats} />
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink/45">
                   Recent Activities
                 </p>
-                <ActivityList />
+                <ActivityList activities={activities} />
               </div>
             </div>
           ) : (
@@ -102,7 +163,7 @@ export default function ProfilePage() {
 
       {stravaConnected && (
         <Reveal delay={0.1} className="mt-8">
-          <AIInsights />
+          <AIInsights stats={monthlyStats} />
         </Reveal>
       )}
 

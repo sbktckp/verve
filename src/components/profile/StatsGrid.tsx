@@ -1,17 +1,23 @@
 import { Flame, Gauge, Route, TrendingUp } from "lucide-react";
-import { monthlyStats } from "@/lib/mock-data";
 
-const stats = [
-  { icon: Route, label: "This month", value: `${monthlyStats.totalKm} km` },
-  { icon: Flame, label: "Runs logged", value: `${monthlyStats.totalRuns}` },
-  { icon: Gauge, label: "Avg pace", value: `${monthlyStats.avgPace} /km` },
-  { icon: TrendingUp, label: "Longest run", value: `${monthlyStats.longestKm} km` },
-];
+type MonthlyStats = {
+  totalKm: number;
+  totalRuns: number;
+  avgPace: string;
+  longestKm: number;
+};
 
-export default function StatsGrid() {
+export default function StatsGrid({ stats }: { stats: MonthlyStats }) {
+  const items = [
+    { icon: Route, label: "This month", value: `${stats.totalKm} km` },
+    { icon: Flame, label: "Runs logged", value: `${stats.totalRuns}` },
+    { icon: Gauge, label: "Avg pace", value: `${stats.avgPace} /km` },
+    { icon: TrendingUp, label: "Longest run", value: `${stats.longestKm} km` },
+  ];
+
   return (
     <div className="flex snap-x gap-3 overflow-x-auto pb-2 no-scrollbar sm:grid sm:grid-cols-4 sm:overflow-visible">
-      {stats.map((s) => (
+      {items.map((s) => (
         <div
           key={s.label}
           className="w-[42vw] shrink-0 snap-start rounded-2xl border border-ink/10 bg-white p-4 sm:w-auto"

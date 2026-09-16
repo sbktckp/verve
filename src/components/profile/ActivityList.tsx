@@ -1,11 +1,19 @@
 import { Mountain, Timer } from "lucide-react";
-import { stravaActivities } from "@/lib/mock-data";
 import { formatRunDate } from "@/lib/format";
+import type { StravaActivity } from "@/lib/types";
 
-export default function ActivityList() {
+export default function ActivityList({
+  activities,
+}: {
+  activities: StravaActivity[];
+}) {
+  if (activities.length === 0) {
+    return <p className="text-sm text-ink/50">No activities synced yet.</p>;
+  }
+
   return (
     <div className="space-y-2">
-      {stravaActivities.map((a) => (
+      {activities.map((a) => (
         <div
           key={a.id}
           className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white p-3.5"

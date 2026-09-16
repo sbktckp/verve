@@ -1,0 +1,121 @@
+import type {
+  Announcement,
+  AttendanceEntry,
+  LeaderboardEntry,
+  Run,
+  StravaActivity,
+} from "./types";
+
+// Row shapes as they come back from Supabase (snake_case) — kept minimal,
+// only the columns each mapper actually reads.
+
+export type RunRow = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  distance_km: number;
+  fee_inr: number;
+  spots_total: number;
+  spots_taken: number;
+  description: string;
+  pace: string;
+  image: string;
+};
+
+export function mapRun(row: RunRow): Run {
+  return {
+    id: row.id,
+    title: row.title,
+    date: row.date,
+    time: row.time,
+    location: row.location,
+    distanceKm: row.distance_km,
+    feeInr: row.fee_inr,
+    spotsTotal: row.spots_total,
+    spotsTaken: row.spots_taken,
+    description: row.description,
+    pace: row.pace,
+    image: row.image,
+  };
+}
+
+export type AnnouncementRow = {
+  id: string;
+  title: string;
+  body: string;
+  author: string;
+  pinned: boolean;
+  created_at: string;
+};
+
+export function mapAnnouncement(row: AnnouncementRow): Announcement {
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body,
+    date: row.created_at.slice(0, 10),
+    author: row.author,
+    pinned: row.pinned,
+  };
+}
+
+export type LeaderboardRow = {
+  user_id: string;
+  name: string;
+  total_km: number;
+  runs_attended: number;
+};
+
+export function mapLeaderboardEntry(
+  row: LeaderboardRow,
+  currentUserId?: string
+): LeaderboardEntry {
+  return {
+    id: row.user_id,
+    name: row.name,
+    initials: row.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase(),
+    totalKm: Number(row.total_km),
+    runsAttended: row.runs_attended,
+    isYou: row.user_id === currentUserId,
+  };
+}
+
+export type StravaActivityRow = {
+  id: string;
+  name: string;
+  date: string;
+  distance_km: number;
+  duration_min: number;
+  elevation_m: number;
+};
+
+export function mapStravaActivity(row: StravaActivityRow): StravaActivity {
+  const paceMinPerKm = row.duration_min / row.distance_km;
+  const min = Math.floor(paceMinPerKm);
+  const sec = Math.round((paceMinPerKm - min) * 60);
+  return {
+    id: row.id,
+    name: row.name,
+    date: row.date,
+    distanceKm: row.distance_km,
+    durationMin: row.duration_min,
+    paceMinKm: `${min}:${sec.toString().padStart(2, "0")}`,
+    elevationM: row.elevation_m,
+  };
+}
+
+export type AttendanceRow = {
+  date: string;
+  run_title: string;
+};
+
+export function mapAttendanceEntry(row: AttendanceRow): AttendanceEntry {
+  return { date: row.date, runTitle: row.run_title };
+}

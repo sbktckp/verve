@@ -1,11 +1,11 @@
 import { ArrowRight, Megaphone } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
-import { announcements } from "@/lib/mock-data";
+import { getAnnouncements } from "@/lib/supabase/queries";
 import { formatRunDate } from "@/lib/format";
 
-export default function CommunityPreview() {
-  const latest = announcements.slice(0, 3);
+export default async function CommunityPreview() {
+  const latest = (await getAnnouncements()).slice(0, 3);
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8 sm:py-24">

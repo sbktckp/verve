@@ -2,8 +2,8 @@
 
 import { clsx } from "clsx";
 import Sunburst from "@/components/ui/Sunburst";
-import { leaderboard } from "@/lib/mock-data";
 import { useAuth } from "@/lib/store";
+import type { LeaderboardEntry } from "@/lib/types";
 
 const RANK_ACCENT: Record<number, string> = {
   1: "text-brick",
@@ -11,9 +11,22 @@ const RANK_ACCENT: Record<number, string> = {
   3: "text-ink/50",
 };
 
-export default function LeaderboardList() {
+export default function LeaderboardList({
+  entries,
+}: {
+  entries: LeaderboardEntry[];
+}) {
   const { user } = useAuth();
-  const sorted = [...leaderboard].sort((a, b) => b.totalKm - a.totalKm);
+  const sorted = [...entries].sort((a, b) => b.totalKm - a.totalKm);
+
+  if (sorted.length === 0) {
+    return (
+      <p className="text-center text-sm text-ink/50">
+        No mileage logged yet — connect Strava from your profile to show up
+        here.
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-2">

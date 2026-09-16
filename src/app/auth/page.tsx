@@ -26,19 +26,38 @@ function AuthForm() {
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signIn } = useAuth();
+  const { signInWithPassword, signUpWithPassword, signInWithGoogle } =
+    useAuth();
   const next = searchParams.get("next") || "/profile";
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
-    // Demo only — no Supabase wired up yet. Simulates the auth round-trip.
-    setTimeout(() => {
-      signIn({ name: name || undefined, email: email || undefined });
-      router.push(next);
-    }, 700);
+    const { error } =
+      mode === "signin"
+        ? await signInWithPassword(email, password)
+        : await signUpWithPassword(name, email, password);
+    setLoading(false);
+    if (error) {
+      setError(error);
+      return;
+    }
+    router.push(next);
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    setLoading(true);
+    const { error } = await signInWithGoogle();
+    if (error) {
+      setLoading(false);
+      setError(error);
+    }
   }
 
   return (
@@ -103,7 +122,21 @@ function AuthForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Field icon={Lock} type="password" placeholder="Password" required />
+            <Field
+              icon={Lock}
+              type="password"
+              placeholder="Password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+
+            {error && (
+              <p className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2">
+                {error}
+              </p>
+            )}
 
             <Button
               type="submit"
@@ -133,14 +166,9 @@ function AuthForm() {
         </div>
 
         <button
-          onClick={() => {
-            setLoading(true);
-            setTimeout(() => {
-              signIn({ name: "Alex Runner", email: "alex@gmail.com" });
-              router.push(next);
-            }, 700);
-          }}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-cream text-sm font-semibold text-ink transition-colors hover:bg-cream-dim"
+          onClick={handleGoogle}
+          disabled={loading}
+          className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-cream text-sm font-semibold text-ink transition-colors hover:bg-cream-dim disabled:opacity-60"
         >
           <GoogleIcon className="h-[18px] w-[18px]" />
           Continue with Google

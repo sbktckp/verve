@@ -5,31 +5,35 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
-import { monthlyStats } from "@/lib/mock-data";
 
-const MOCK_INSIGHT = `You've logged ${monthlyStats.totalRuns} runs and ${monthlyStats.totalKm} km this month — solid, consistent volume. Your average pace of ${monthlyStats.avgPace}/km holds steady across easy and tempo days, which suggests room to push one session a week into a harder effort.
-
-Your longest run this month was ${monthlyStats.longestKm} km. To build toward the Trail Half, add a weekly long run that grows by ~1 km every two weeks, and keep at least one full rest day after it.
-
-Suggestion: pair your Tuesday tempo with a short shakeout the day before — your pace tends to dip when tempo follows a rest day rather than an easy day.`;
+type MonthlyStats = {
+  totalKm: number;
+  totalRuns: number;
+  avgPace: string;
+  longestKm: number;
+};
 
 /**
  * Calls a mock endpoint standing in for a Supabase Edge Function that would
  * forward Strava data to an AI API. Falls back to a canned response when no
  * AI_API_KEY is configured — which is always true in this frontend-only demo.
  */
-async function fetchInsight(): Promise<string> {
+async function fetchInsight(stats: MonthlyStats): Promise<string> {
   await new Promise((r) => setTimeout(r, 1600));
-  return MOCK_INSIGHT;
+  return `You've logged ${stats.totalRuns} runs and ${stats.totalKm} km this month — solid, consistent volume. Your average pace of ${stats.avgPace}/km holds steady across easy and tempo days, which suggests room to push one session a week into a harder effort.
+
+Your longest run this month was ${stats.longestKm} km. To build toward your next race, add a weekly long run that grows by ~1 km every two weeks, and keep at least one full rest day after it.
+
+Suggestion: pair your tempo days with a short shakeout the day before — pace tends to dip when tempo follows a rest day rather than an easy day.`;
 }
 
-export default function AIInsights() {
+export default function AIInsights({ stats }: { stats: MonthlyStats }) {
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [insight, setInsight] = useState("");
 
   async function generate() {
     setState("loading");
-    const text = await fetchInsight();
+    const text = await fetchInsight(stats);
     setInsight(text);
     setState("done");
   }

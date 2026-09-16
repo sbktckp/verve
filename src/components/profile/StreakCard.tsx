@@ -1,12 +1,16 @@
 import { Flame } from "lucide-react";
 import { clsx } from "clsx";
-import { attendanceLog } from "@/lib/mock-data";
 import { computeWeeklyStreak, weeklyAttendanceStrip } from "@/lib/streak";
+import type { AttendanceEntry } from "@/lib/types";
 
 const STRIP_WEEKS = 10;
 
-export default function StreakCard() {
-  const dates = attendanceLog.map((a) => a.date);
+export default function StreakCard({
+  attendance,
+}: {
+  attendance: AttendanceEntry[];
+}) {
+  const dates = attendance.map((a) => a.date);
   const streak = computeWeeklyStreak(dates);
   const strip = weeklyAttendanceStrip(dates, STRIP_WEEKS);
 
@@ -21,7 +25,7 @@ export default function StreakCard() {
             {streak} {streak === 1 ? "week" : "weeks"}
           </p>
           <p className="mt-1 text-sm text-ink/60">
-            Current streak · {attendanceLog.length} runs attended all-time
+            Current streak · {attendance.length} runs attended all-time
           </p>
         </div>
       </div>

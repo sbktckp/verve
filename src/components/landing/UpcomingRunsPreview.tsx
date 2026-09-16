@@ -2,10 +2,14 @@ import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import RunCard from "@/components/runs/RunCard";
 import Button from "@/components/ui/Button";
-import { upcomingRuns } from "@/lib/mock-data";
+import { getRuns } from "@/lib/supabase/queries";
 
-export default function UpcomingRunsPreview() {
-  const runs = upcomingRuns().slice(0, 3);
+export default async function UpcomingRunsPreview() {
+  const now = new Date();
+  const runs = (await getRuns())
+    .filter((r) => new Date(r.date) >= now)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3);
 
   return (
     <section className="bg-ink py-16 text-cream sm:py-24">

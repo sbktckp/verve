@@ -8,9 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { tickets as seedTickets } from "./mock-data";
+import type { Session, User as SupabaseUser } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
 
-type User = { name: string; email: string };
+type User = { id: string; name: string; email: string };
 type Registration = {
   runId: string;
   bibNumber: string;
@@ -21,14 +22,23 @@ type Registration = {
 type AuthContextValue = {
   user: User | null;
   ready: boolean;
-  signIn: (user?: Partial<User>) => void;
-  signOut: () => void;
+  signInWithPassword: (
+    email: string,
+    password: string
+  ) => Promise<{ error: string | null }>;
+  signUpWithPassword: (
+    name: string,
+    email: string,
+    password: string
+  ) => Promise<{ error: string | null }>;
+  signInWithGoogle: () => Promise<{ error: string | null }>;
+  signOut: () => Promise<void>;
 };
 
 type RegistrationsContextValue = {
   registrations: Registration[];
   isRegistered: (runId: string) => boolean;
-  register: (runId: string, paid: boolean) => Registration;
+  register: (runId: string, paid: boolean) => Promise<Registration>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,80 +46,142 @@ const RegistrationsContext = createContext<RegistrationsContextValue | null>(
   null
 );
 
-const AUTH_KEY = "verve_user";
-const REG_KEY = "verve_registrations";
-
-function seedRegistrations(): Registration[] {
-  return seedTickets.map((t) => ({
-    runId: t.runId,
-    bibNumber: t.bibNumber,
-    paid: true,
-    createdAt: "2026-08-20",
-  }));
-}
-
 function randomBib() {
   return `V-${Math.floor(1000 + Math.random() * 8999)}`;
 }
 
+function toUser(supabaseUser: SupabaseUser | null | undefined): User | null {
+  if (!supabaseUser) return null;
+  const name =
+    (supabaseUser.user_metadata?.name as string | undefined) ||
+    supabaseUser.email?.split("@")[0] ||
+    "Runner";
+  return { id: supabaseUser.id, name, email: supabaseUser.email ?? "" };
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
+  const [supabase] = useState(() => createClient());
   const [user, setUser] = useState<User | null>(null);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [ready, setReady] = useState(false);
 
+  const loadRegistrations = useCallback(
+    async (userId: string) => {
+      const { data } = await supabase
+        .from("registrations")
+        .select("run_id, bib_number, paid, created_at")
+        .eq("user_id", userId);
+      setRegistrations(
+        (data ?? []).map((r) => ({
+          runId: r.run_id,
+          bibNumber: r.bib_number,
+          paid: r.paid,
+          createdAt: r.created_at,
+        }))
+      );
+    },
+    [supabase]
+  );
+
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect --
-       One-time hydration from localStorage, which doesn't exist during SSR —
-       this has to run post-mount, so the usual "don't setState in an effect"
-       guidance doesn't apply here. */
-    try {
-      const rawUser = localStorage.getItem(AUTH_KEY);
-      const rawReg = localStorage.getItem(REG_KEY);
-      setUser(rawUser ? JSON.parse(rawUser) : null);
-      setRegistrations(rawReg ? JSON.parse(rawReg) : seedRegistrations());
-    } catch {
-      setRegistrations(seedRegistrations());
-    }
-    setReady(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const nextUser = toUser(session?.user);
+      setUser(nextUser);
+      setReady(true);
+      if (nextUser) loadRegistrations(nextUser.id);
+    });
 
-  const signIn = useCallback((partial?: Partial<User>) => {
-    const next: User = {
-      name: partial?.name || "Alex Runner",
-      email: partial?.email || "alex@college.edu",
-    };
-    setUser(next);
-    localStorage.setItem(AUTH_KEY, JSON.stringify(next));
-  }, []);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session: Session | null) => {
+      const nextUser = toUser(session?.user);
+      setUser(nextUser);
+      if (nextUser) {
+        loadRegistrations(nextUser.id);
+      } else {
+        setRegistrations([]);
+      }
+    });
 
-  const signOut = useCallback(() => {
-    setUser(null);
-    localStorage.removeItem(AUTH_KEY);
-  }, []);
+    return () => subscription.unsubscribe();
+  }, [supabase, loadRegistrations]);
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string) => {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      return { error: error?.message ?? null };
+    },
+    [supabase]
+  );
+
+  const signUpWithPassword = useCallback(
+    async (name: string, email: string, password: string) => {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { name } },
+      });
+      return { error: error?.message ?? null };
+    },
+    [supabase]
+  );
+
+  const signInWithGoogle = useCallback(async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    return { error: error?.message ?? null };
+  }, [supabase]);
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut();
+  }, [supabase]);
 
   const isRegistered = useCallback(
     (runId: string) => registrations.some((r) => r.runId === runId),
     [registrations]
   );
 
-  const register = useCallback((runId: string, paid: boolean) => {
-    const entry: Registration = {
-      runId,
-      bibNumber: randomBib(),
-      paid,
-      createdAt: new Date().toISOString(),
-    };
-    setRegistrations((prev) => {
-      const next = [...prev.filter((r) => r.runId !== runId), entry];
-      localStorage.setItem(REG_KEY, JSON.stringify(next));
-      return next;
-    });
-    return entry;
-  }, []);
+  const register = useCallback(
+    async (runId: string, paid: boolean) => {
+      if (!user) throw new Error("Must be signed in to register");
+      const bibNumber = randomBib();
+      const { data, error } = await supabase
+        .from("registrations")
+        .insert({ run_id: runId, user_id: user.id, bib_number: bibNumber, paid })
+        .select("run_id, bib_number, paid, created_at")
+        .single();
+      if (error) throw error;
+      const entry: Registration = {
+        runId: data.run_id,
+        bibNumber: data.bib_number,
+        paid: data.paid,
+        createdAt: data.created_at,
+      };
+      setRegistrations((prev) => [
+        ...prev.filter((r) => r.runId !== runId),
+        entry,
+      ]);
+      return entry;
+    },
+    [supabase, user]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, ready, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        ready,
+        signInWithPassword,
+        signUpWithPassword,
+        signInWithGoogle,
+        signOut,
+      }}
+    >
       <RegistrationsContext.Provider
         value={{ registrations, isRegistered, register }}
       >

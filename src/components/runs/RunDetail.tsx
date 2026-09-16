@@ -1,0 +1,191 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowLeft,
+  Calendar,
+  MapPin,
+  Ticket as TicketIcon,
+  Users,
+  Zap,
+} from "lucide-react";
+import Link from "next/link";
+import { formatRunDateLong } from "@/lib/format";
+import Button from "@/components/ui/Button";
+import Reveal from "@/components/ui/Reveal";
+import Ticket from "@/components/runs/Ticket";
+import CheckoutModal from "@/components/runs/CheckoutModal";
+import { useAuth, useRegistrations } from "@/lib/store";
+import type { Run } from "@/lib/types";
+
+const imageGradients: Record<string, string> = {
+  sunrise: "from-orange-400/70 via-brick to-brick-dark",
+  night: "from-indigo-900 via-brick-dark to-ink",
+  trail: "from-emerald-700/70 via-brick-dark to-ink",
+  park: "from-lime-600/60 via-brick to-brick-dark",
+  lake: "from-sky-700/60 via-brick-dark to-ink",
+  quad: "from-amber-500/60 via-brick to-brick-dark",
+};
+
+export default function RunDetail({ run }: { run: Run }) {
+  const router = useRouter();
+  const { user, ready } = useAuth();
+  const { isRegistered, register, registrations } = useRegistrations();
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [justRegistered, setJustRegistered] = useState(false);
+  const [registering, setRegistering] = useState(false);
+
+  const spotsLeft = run.spotsTotal - run.spotsTaken;
+  const isFull = spotsLeft <= 0;
+  const registered = isRegistered(run.id);
+  const myTicket = registrations.find((r) => r.runId === run.id);
+
+  async function startRegister() {
+    if (!ready) return;
+    if (!user) {
+      router.push(`/auth?next=/runs/${run.id}`);
+      return;
+    }
+    if (run.feeInr === 0) {
+      setRegistering(true);
+      await register(run.id, false);
+      setRegistering(false);
+      setJustRegistered(true);
+    } else {
+      setCheckoutOpen(true);
+    }
+  }
+
+  async function handlePaid() {
+    await register(run.id, true);
+    setCheckoutOpen(false);
+    setJustRegistered(true);
+  }
+
+  return (
+    <div className="pb-16">
+      <div
+        className={`relative flex h-56 items-end bg-gradient-to-br px-6 pb-6 sm:h-72 sm:px-8 ${
+          imageGradients[run.image] ?? imageGradients.sunrise
+        }`}
+      >
+        <Link
+          href="/runs"
+          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-ink/30 text-cream backdrop-blur-sm sm:left-6 sm:top-6"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Link>
+
+        <div className="text-cream">
+          <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
+            {run.distanceKm} km · {run.pace}
+          </span>
+          <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight sm:text-6xl">
+            {run.title}
+          </h1>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-3xl px-6 sm:px-8">
+        <Reveal className="-mt-6 grid grid-cols-2 gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-sm sm:grid-cols-4">
+          <DetailStat icon={Calendar} label="Date" value={formatRunDateLong(run.date).split(",")[0]} />
+          <DetailStat icon={Zap} label="Time" value={run.time} />
+          <DetailStat
+            icon={Users}
+            label="Spots"
+            value={isFull ? "Full" : `${spotsLeft} left`}
+          />
+          <DetailStat
+            icon={TicketIcon}
+            label="Fee"
+            value={run.feeInr === 0 ? "Free" : `₹${run.feeInr}`}
+          />
+        </Reveal>
+
+        <Reveal delay={0.05} className="mt-8">
+          <h2 className="font-display text-2xl tracking-wide text-ink">
+            About this run
+          </h2>
+          <p className="mt-2 text-ink/70">{run.description}</p>
+
+          <div className="mt-4 flex items-center gap-2 text-sm text-ink/70">
+            <MapPin className="h-4 w-4 shrink-0 text-brick" />
+            {run.location}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.1} className="mt-10">
+          <AnimatePresence mode="wait">
+            {registered || justRegistered ? (
+              <motion.div
+                key="ticket"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <h2 className="mb-3 font-display text-2xl tracking-wide text-ink">
+                  Your Ticket
+                </h2>
+                <Ticket
+                  run={run}
+                  bibNumber={myTicket?.bibNumber ?? "V-0000"}
+                  runnerName={user?.name ?? "Runner"}
+                />
+              </motion.div>
+            ) : (
+              <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <Button
+                  onClick={startRegister}
+                  variant="brick"
+                  size="lg"
+                  className="w-full"
+                  disabled={isFull || registering}
+                >
+                  {isFull
+                    ? "Run is full"
+                    : run.feeInr === 0
+                    ? "RSVP — Free"
+                    : `Register — ₹${run.feeInr}`}
+                </Button>
+                {!user && ready && (
+                  <p className="mt-2 text-center text-xs text-ink/50">
+                    You&apos;ll be asked to sign in first.
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </Reveal>
+      </div>
+
+      <AnimatePresence>
+        {checkoutOpen && (
+          <CheckoutModal
+            run={run}
+            onClose={() => setCheckoutOpen(false)}
+            onSuccess={handlePaid}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function DetailStat({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center sm:items-start sm:text-left">
+      <Icon className="h-4 w-4 text-brick" />
+      <p className="text-sm font-semibold text-ink">{value}</p>
+      <p className="text-[10px] uppercase tracking-wide text-ink/45">{label}</p>
+    </div>
+  );
+}
