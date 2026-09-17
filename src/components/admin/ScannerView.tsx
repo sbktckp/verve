@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Flag, PlayCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Flag, PlayCircle, XCircle, Camera, ImagePlus } from "lucide-react";
 
 type ScanResult =
   | { action: "started"; runnerName: string; bibNumber: string; runTitle: string }
@@ -21,52 +21,124 @@ type ScanResult =
     }
   | { error: string };
 
+type CameraState = "idle" | "starting" | "running" | "error";
+
 export default function ScannerView() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const scannerRef = useRef<import("html5-qrcode").Html5QrcodeScanner | null>(
-    null
-  );
+  const readerId = "qr-reader";
+  const html5QrCodeRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const busyRef = useRef(false);
+  const mountedRef = useRef(true);
+
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [cameraState, setCameraState] = useState<CameraState>("idle");
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-
-    import("html5-qrcode").then(({ Html5QrcodeScanner }) => {
-      if (cancelled || !containerRef.current) return;
-      const scanner = new Html5QrcodeScanner(
-        "qr-reader",
-        { fps: 10, qrbox: 250 },
-        false
-      );
-      scannerRef.current = scanner;
-
-      scanner.render(async (decodedText) => {
-        if (busyRef.current) return;
-        busyRef.current = true;
-        try {
-          const res = await fetch("/api/admin/scan", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ registrationId: decodedText.trim() }),
-          });
-          const data = await res.json();
-          setResult(res.ok ? data : { error: data.error ?? "Scan failed" });
-        } catch {
-          setResult({ error: "Network error — try again" });
-        } finally {
-          setTimeout(() => {
-            busyRef.current = false;
-          }, 1500);
-        }
-      }, undefined);
-    });
-
+    mountedRef.current = true;
     return () => {
-      cancelled = true;
-      scannerRef.current?.clear().catch(() => {});
+      mountedRef.current = false;
+      const scanner = html5QrCodeRef.current;
+      if (scanner) {
+        scanner
+          .stop()
+          .catch(() => {})
+          .finally(() => {
+            scanner.clear();
+          });
+      }
     };
   }, []);
+
+  async function handleDecoded(decodedText: string) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      const res = await fetch("/api/admin/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ registrationId: decodedText.trim() }),
+      });
+      const data = await res.json();
+      if (mountedRef.current) {
+        setResult(res.ok ? data : { error: data.error ?? "Scan failed" });
+      }
+    } catch {
+      if (mountedRef.current) {
+        setResult({ error: "Network error — try again" });
+      }
+    } finally {
+      setTimeout(() => {
+        busyRef.current = false;
+      }, 1500);
+    }
+  }
+
+  async function startCamera() {
+    setCameraError(null);
+
+    if (!window.isSecureContext) {
+      setCameraState("error");
+      setCameraError(
+        "Camera access requires a secure (https) connection. Open this page over HTTPS."
+      );
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraState("error");
+      setCameraError("This browser doesn't support camera access. Try Chrome or Safari.");
+      return;
+    }
+
+    setCameraState("starting");
+    try {
+      const { Html5Qrcode } = await import("html5-qrcode");
+      if (!html5QrCodeRef.current) {
+        html5QrCodeRef.current = new Html5Qrcode(readerId, { verbose: false });
+      }
+      const scanner = html5QrCodeRef.current;
+
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1 },
+        (decodedText) => {
+          void handleDecoded(decodedText);
+        },
+        () => {
+          // per-frame decode miss — expected while aiming the camera, ignore
+        }
+      );
+      if (mountedRef.current) setCameraState("running");
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setCameraState("error");
+      const message = err instanceof Error ? err.message : String(err);
+      if (/NotAllowedError|Permission/i.test(message)) {
+        setCameraError(
+          "Camera permission was denied. Allow camera access for this site in your browser settings, then try again."
+        );
+      } else if (/NotFoundError|no camera/i.test(message)) {
+        setCameraError("No camera was found on this device.");
+      } else if (/NotReadableError/i.test(message)) {
+        setCameraError("The camera is already in use by another app.");
+      } else {
+        setCameraError(`Couldn't start the camera: ${message}`);
+      }
+    }
+  }
+
+  async function handleFileScan(file: File) {
+    setResult(null);
+    try {
+      const { Html5Qrcode } = await import("html5-qrcode");
+      const scanner = html5QrCodeRef.current ?? new Html5Qrcode(readerId, { verbose: false });
+      html5QrCodeRef.current = scanner;
+      const decodedText = await scanner.scanFile(file, false);
+      void handleDecoded(decodedText);
+    } catch {
+      setResult({ error: "Couldn't read a QR code from that image" });
+    }
+  }
 
   return (
     <div className="mx-auto max-w-md px-6 py-10 sm:px-8 sm:py-14">
@@ -80,7 +152,44 @@ export default function ScannerView() {
         First scan starts a runner&apos;s timer, second scan finishes it.
       </p>
 
-      <div id="qr-reader" ref={containerRef} className="mt-6" />
+      <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10 bg-white">
+        <div id={readerId} className={cameraState === "running" ? "" : "hidden"} />
+
+        {cameraState !== "running" && (
+          <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+            <Camera className="h-8 w-8 text-ink/30" />
+            {cameraState === "error" && cameraError && (
+              <p className="text-sm font-medium text-red-600">{cameraError}</p>
+            )}
+            <button
+              type="button"
+              onClick={startCamera}
+              disabled={cameraState === "starting"}
+              className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream disabled:opacity-60"
+            >
+              {cameraState === "starting" ? "Starting camera…" : "Open camera"}
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 text-sm font-medium text-ink/60 underline"
+            >
+              <ImagePlus className="h-4 w-4" /> Scan an image file instead
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleFileScan(file);
+                e.target.value = "";
+              }}
+            />
+          </div>
+        )}
+      </div>
 
       {result && (
         <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-4">
