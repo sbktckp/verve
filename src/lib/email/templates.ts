@@ -1,26 +1,96 @@
 import type { Run } from "@/lib/types";
 
-const wrapper = (title: string, bodyHtml: string) => `
-<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
-  <h1 style="font-size:20px;color:#b23226;margin:0 0 16px">${title}</h1>
-  ${bodyHtml}
-  <p style="margin-top:32px;font-size:12px;color:#888">Verve Run Club</p>
-</div>`;
+const SITE_URL = "https://ververun.club";
+const LOGO_URL = `${SITE_URL}/brand/logo-cream.png`;
+const INSTAGRAM_URL = "https://www.instagram.com/verve.runclub/";
+
+const BRICK = "#b23226";
+const BRICK_DARK = "#8f2720";
+const CREAM = "#f0e4cc";
+const CREAM_DIM = "#e3d4b3";
+const INK = "#1a1512";
+
+// Shared shell every email renders inside: brick header with the Verve
+// mark, a cream card for the message, and a footer linking back to the
+// site/Instagram. Table-based and inline-styled throughout since email
+// clients (Outlook especially) don't reliably support modern CSS.
+function wrapper(eyebrow: string, headline: string, bodyHtml: string) {
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM_DIM};padding:32px 16px;font-family:Helvetica,Arial,sans-serif">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="width:480px;max-width:100%;background:${CREAM};border-radius:16px;overflow:hidden">
+        <tr>
+          <td align="center" style="background:${BRICK};padding:28px 24px">
+            <img src="${LOGO_URL}" alt="Verve" height="28" style="height:28px;display:block" />
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px 28px 8px">
+            <p style="margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${BRICK}">${eyebrow}</p>
+            <h1 style="margin:0 0 18px;font-size:24px;line-height:1.15;color:${INK};font-family:Georgia,'Times New Roman',serif">${headline}</h1>
+            ${bodyHtml}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 28px 28px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid rgba(26,21,18,0.12);padding-top:18px">
+              <tr>
+                <td style="font-size:12px;color:rgba(26,21,18,0.55)">
+                  <a href="${SITE_URL}" style="color:${BRICK_DARK};text-decoration:none;font-weight:600">ververun.club</a>
+                  &nbsp;·&nbsp;
+                  <a href="${INSTAGRAM_URL}" style="color:${BRICK_DARK};text-decoration:none;font-weight:600">Instagram</a>
+                  <br /><br />
+                  Verve Run Club
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`;
+}
+
+function detailTable(rows: [string, string][]) {
+  return `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0;background:${CREAM_DIM};border-radius:10px">
+        ${rows
+          .map(
+            ([label, value]) => `
+        <tr>
+          <td style="padding:10px 16px;font-size:13px;color:rgba(26,21,18,0.55)">${label}</td>
+          <td style="padding:10px 16px;font-size:13px;color:${INK};font-weight:700;text-align:right">${value}</td>
+        </tr>`
+          )
+          .join("")}
+      </table>`;
+}
+
+function note(text: string) {
+  return `<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:rgba(26,21,18,0.55)">${text}</p>`;
+}
+
+function paragraph(text: string) {
+  return `<p style="margin:0;font-size:15px;line-height:1.6;color:${INK}">${text}</p>`;
+}
 
 export function ticketConfirmationEmail(run: Run, bibNumber: string) {
   return {
-    subject: `You're in: ${run.title}`,
+    subject: `You're locked in: ${run.title}`,
     html: wrapper(
-      "You're registered!",
+      "Registration confirmed",
+      "Bestie, you're in!",
       `
-      <p style="font-size:14px;color:#333">Your spot for <strong>${run.title}</strong> is confirmed.</p>
-      <table style="font-size:14px;color:#333;margin-top:16px">
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Bib number</td><td><strong>${bibNumber}</strong></td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Date</td><td>${run.date}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Time</td><td>${run.time}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Location</td><td>${run.location}</td></tr>
-      </table>
-      <p style="margin-top:16px;font-size:13px;color:#888">Show your in-app ticket at check-in, no printout needed.</p>
+      ${paragraph(`Your spot for <strong>${run.title}</strong> is officially secured. Certified runner era starts now.`)}
+      ${detailTable([
+        ["Bib number", bibNumber],
+        ["Date", run.date],
+        ["Time", run.time],
+        ["Location", run.location],
+      ])}
+      ${note("Just flash your in-app ticket at check-in, no printout needed, we're not that old school.")}
       `
     ),
   };
@@ -31,13 +101,14 @@ export function paymentReceiptEmail(run: Run, amountInr: number) {
     subject: `Receipt: ${run.title}`,
     html: wrapper(
       "Payment received",
+      "Payment secured, no cap",
       `
-      <p style="font-size:14px;color:#333">Thanks for registering for <strong>${run.title}</strong>.</p>
-      <table style="font-size:14px;color:#333;margin-top:16px">
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Amount paid</td><td><strong>₹${amountInr}</strong></td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Run</td><td>${run.title}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Date</td><td>${run.date}</td></tr>
-      </table>
+      ${paragraph(`Here's your receipt for <strong>${run.title}</strong>. Money well spent, honestly.`)}
+      ${detailTable([
+        ["Amount paid", `₹${amountInr}`],
+        ["Run", run.title],
+        ["Date", run.date],
+      ])}
       `
     ),
   };
@@ -45,12 +116,13 @@ export function paymentReceiptEmail(run: Run, amountInr: number) {
 
 export function welcomeEmail(name: string) {
   return {
-    subject: "Welcome to Verve Run Club",
+    subject: "Welcome to the Verve fam",
     html: wrapper(
-      `Welcome, ${name}`,
+      "Welcome to the club",
+      `Heyy, ${name}`,
       `
-      <p style="font-size:14px;color:#333">You're in. Verve is one of East India's leading running clubs, built on structured training, race-day events, and a community for every pace.</p>
-      <p style="font-size:14px;color:#333;margin-top:12px">Head to the Runs tab to find your first session.</p>
+      ${paragraph("You're officially part of Verve, one of East India's most active running communities. Structured training, race day energy, a whole community that shows up for you. Main character running arc, loading.")}
+      ${note("Hop into the Runs tab and lock in your first session, let's gooo.")}
       `
     ),
   };
@@ -58,11 +130,12 @@ export function welcomeEmail(name: string) {
 
 export function raceStartEmail(run: Run, bibNumber: string) {
   return {
-    subject: `You're off! ${run.title}`,
+    subject: `Go time: ${run.title}`,
     html: wrapper(
-      "All the best!",
+      "Timer started",
+      "It's giving race day",
       `
-      <p style="font-size:14px;color:#333">Your timer for <strong>${run.title}</strong> just started (Bib ${bibNumber}). Go get it!</p>
+      ${paragraph(`Your timer for <strong>${run.title}</strong> just started (Bib ${bibNumber}). Go get it, we believe in you fr.`)}
       `
     ),
   };
@@ -74,16 +147,17 @@ export function raceCompletionEmail(
   paceLabel: string
 ) {
   return {
-    subject: `You finished: ${run.title}`,
+    subject: `You ate: ${run.title}`,
     html: wrapper(
-      "Nice run!",
+      "Run complete",
+      "You absolutely ate that",
       `
-      <p style="font-size:14px;color:#333">You completed <strong>${run.title}</strong> (${run.distanceKm} km).</p>
-      <table style="font-size:14px;color:#333;margin-top:16px">
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Time</td><td><strong>${elapsedLabel}</strong></td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#888">Pace</td><td><strong>${paceLabel}/km</strong></td></tr>
-      </table>
-      <p style="margin-top:16px;font-size:13px;color:#888">Your stats are already updated on your Verve profile.</p>
+      ${paragraph(`You just completed <strong>${run.title}</strong> (${run.distanceKm} km). No notes.`)}
+      ${detailTable([
+        ["Time", elapsedLabel],
+        ["Pace", `${paceLabel}/km`],
+      ])}
+      ${note("Your stats are already updated on your Verve profile, go admire your work.")}
       `
     ),
   };
@@ -93,8 +167,9 @@ export function announcementEmail(title: string, body: string) {
   return {
     subject: `Verve: ${title}`,
     html: wrapper(
+      "Community announcement",
       title,
-      `<p style="font-size:14px;color:#333;white-space:pre-line">${body}</p>`
+      `<p style="margin:0;font-size:15px;line-height:1.6;color:${INK};white-space:pre-line">${body}</p>`
     ),
   };
 }
