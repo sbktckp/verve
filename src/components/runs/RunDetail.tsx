@@ -100,14 +100,20 @@ export default function RunDetail({ run }: { run: Run }) {
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+            {/* Flat dark scrim, not a gradient: at this banner's aspect
+                ratio the crop barely moves across breakpoints, so the
+                poster's own baked-in wordmark is always somewhere in
+                frame. A uniform wash mutes it everywhere rather than just
+                one edge, so our real title reads cleanly no matter where
+                it lands, while the poster art stays visible underneath. */}
+            <div className="absolute inset-0 bg-ink/75" />
           </>
         )}
         <div className="relative mx-auto w-full max-w-3xl px-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
             {run.distanceKm} km · {run.pace}
           </span>
-          <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight sm:text-6xl">
+          <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl">
             {run.title}
           </h1>
         </div>
