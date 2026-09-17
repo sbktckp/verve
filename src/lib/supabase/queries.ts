@@ -59,6 +59,22 @@ export async function getAnnouncements(): Promise<Announcement[]> {
   return ((data as AnnouncementRow[]) ?? []).map(mapAnnouncement);
 }
 
+export async function getAnnouncementBySlug(
+  slug: string
+): Promise<Announcement | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("announcements")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) {
+    if (isMissingSchemaError(error)) return null;
+    throw error;
+  }
+  return data ? mapAnnouncement(data as AnnouncementRow) : null;
+}
+
 export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   const supabase = await createClient();
   const {

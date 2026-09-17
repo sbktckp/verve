@@ -23,6 +23,7 @@ export type RunRow = {
   description: string;
   pace: string;
   image: string;
+  more_info_url: string | null;
 };
 
 export function mapRun(row: RunRow): Run {
@@ -39,6 +40,7 @@ export function mapRun(row: RunRow): Run {
     description: row.description,
     pace: row.pace,
     image: row.image,
+    moreInfoUrl: row.more_info_url,
   };
 }
 
@@ -51,6 +53,7 @@ export type AnnouncementRow = {
   created_at: string;
   kind?: "standard" | "event" | null;
   meta?: EventMeta | null;
+  slug?: string | null;
 };
 
 export function mapAnnouncement(row: AnnouncementRow): Announcement {
@@ -63,6 +66,7 @@ export function mapAnnouncement(row: AnnouncementRow): Announcement {
     pinned: row.pinned,
     kind: row.kind ?? "standard",
     meta: row.meta ?? null,
+    slug: row.slug ?? null,
   };
 }
 

@@ -11,6 +11,7 @@ export type Run = {
   description: string;
   pace: string;
   image: string; // gradient key, used to pick a themed placeholder
+  moreInfoUrl: string | null;
 };
 
 export type EventMeta = {
@@ -33,6 +34,7 @@ export type Announcement = {
   pinned?: boolean;
   kind?: "standard" | "event";
   meta?: EventMeta | null;
+  slug?: string | null;
 };
 
 export type Comment = {

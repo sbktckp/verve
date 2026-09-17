@@ -133,6 +133,17 @@ export default function RunDetail({ run }: { run: Run }) {
             <MapPin className="h-4 w-4 shrink-0 text-brick" />
             {run.location}
           </div>
+
+          {run.moreInfoUrl && (
+            <a
+              href={run.moreInfoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brick underline underline-offset-4"
+            >
+              Know more in detail
+            </a>
+          )}
         </div>
 
         <div className="mt-10">

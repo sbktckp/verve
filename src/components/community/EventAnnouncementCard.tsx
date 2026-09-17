@@ -25,7 +25,7 @@ export default function EventAnnouncementCard({
   body,
   meta,
 }: {
-  title: string;
+  title?: string;
   body: string;
   meta: EventMeta;
 }) {
@@ -38,10 +38,14 @@ export default function EventAnnouncementCard({
       className="overflow-hidden rounded-2xl border border-brick/20 bg-gradient-to-br from-brick/5 via-white/60 to-cream"
     >
       <motion.div variants={item} className="px-5 pt-5 sm:px-6 sm:pt-6">
-        <h3 className="font-display text-xl tracking-tight text-ink sm:text-2xl">
-          {title}
-        </h3>
-        <p className="mt-1.5 text-sm text-ink/70">{body}</p>
+        {title && (
+          <h3 className="font-display text-xl tracking-tight text-ink sm:text-2xl">
+            {title}
+          </h3>
+        )}
+        <p className={`text-sm text-ink/70 ${title ? "mt-1.5" : ""}`}>
+          {body}
+        </p>
       </motion.div>
 
       {/* Route */}
