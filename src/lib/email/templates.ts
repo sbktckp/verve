@@ -49,8 +49,8 @@ export function welcomeEmail(name: string) {
     html: wrapper(
       `Welcome, ${name}`,
       `
-      <p style="font-size:14px;color:#333">You're in. Verve is a college running crew for every pace — early mornings, group runs, and finish-line high-fives.</p>
-      <p style="font-size:14px;color:#333;margin-top:12px">Head to the Runs tab to find your first one.</p>
+      <p style="font-size:14px;color:#333">You're in. Verve is one of East India's leading running clubs, built on structured training, race-day events, and a community for every pace.</p>
+      <p style="font-size:14px;color:#333;margin-top:12px">Head to the Runs tab to find your first session.</p>
       `
     ),
   };

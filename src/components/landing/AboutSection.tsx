@@ -2,9 +2,9 @@ import Reveal from "@/components/ui/Reveal";
 import SunDivider from "@/components/ui/SunDivider";
 
 const stats = [
-  { value: "300+", label: "Active runners" },
-  { value: "4x", label: "Group runs / week" },
-  { value: "18", label: "Races hosted" },
+  { value: "900+", label: "Active runners" },
+  { value: "4x", label: "Sessions / week" },
+  { value: "20+", label: "Events hosted" },
 ];
 
 export default function AboutSection() {
@@ -15,13 +15,14 @@ export default function AboutSection() {
           About Verve
         </span>
         <h2 className="mt-3 max-w-2xl font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl md:text-6xl">
-          Not a race club. A running habit, shared.
+          More than a running club. A movement.
         </h2>
         <p className="mt-5 max-w-xl text-base text-ink/70 sm:text-lg">
-          Verve started as five friends meeting at the campus gate before 7 AM
-          lectures. Now we&apos;re a few hundred deep, first-years to final
-          years, sprinters to shufflers. We show up, we run, we get breakfast
-          after.
+          What began as a small group chasing sunrise miles has grown into
+          one of East India&apos;s most active running communities. Nine
+          hundred runners strong, spanning every pace and background, brought
+          together by a shared standard: show up, put in the work, and lift
+          each other up along the way.
         </p>
       </Reveal>
 

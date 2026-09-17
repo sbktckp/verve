@@ -32,8 +32,8 @@ export default function Footer() {
               <span className="font-display text-xl tracking-wide">VERVE</span>
             </div>
             <p className="mt-3 max-w-xs text-sm text-cream/70">
-              A college run club for every pace. Est. on a campus sidewalk,
-              6 AM sharp.
+              One of East India&apos;s leading running clubs, built on
+              discipline, community, and every pace welcome.
             </p>
           </div>
 
@@ -64,7 +64,7 @@ export default function Footer() {
           <p className="text-xs text-cream/50">
             © {new Date().getFullYear()} Verve Run Club. All paces welcome.
           </p>
-          <p className="text-xs text-cream/50">Made on campus, for campus.</p>
+          <p className="text-xs text-cream/50">Built for runners, by runners.</p>
         </div>
       </div>
     </footer>

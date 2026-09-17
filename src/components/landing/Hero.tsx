@@ -29,7 +29,7 @@ export default function Hero() {
           className="inline-flex w-fit items-center gap-2 self-center rounded-full border border-cream/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-cream/80 sm:self-start"
         >
           <Sunburst className="h-3.5 w-3.5" spikes={10} />
-          College Run Club
+          East India&apos;s Premier Running Club
         </motion.div>
 
         <div className="mt-6 flex flex-1 flex-col items-center text-center sm:mt-10 sm:items-start sm:text-left">
@@ -50,8 +50,9 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.15 }}
             className="mt-6 max-w-md text-balance text-base text-cream/85 sm:text-lg"
           >
-            Verve Run Club is campus&apos; group for early mornings, hard
-            tempos, and finish-line high-fives. Every pace welcome.
+            Verve Run Club unites hundreds of runners across structured
+            training sessions, race-day events, and a community built on
+            discipline and belonging. Every pace, every background, one pack.
           </motion.p>
 
           <motion.div

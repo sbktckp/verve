@@ -18,28 +18,33 @@ export default function AboutPage() {
           Our story
         </h2>
         <p className="mt-2 text-ink/70">
-          Making movement fun, social, and meaningful.
+          Building one of East India&apos;s most respected running
+          communities, one session at a time.
         </p>
         <p className="mt-4 text-ink/70">
-          Verve started in July 2025 with one simple idea: to make fitness
-          something people genuinely enjoy. We wanted to create a space where
-          running wasn&apos;t just about pace, distance, or performance, but
-          about people, experiences, and community.
+          Verve was founded in July 2025 on a simple premise: running
+          improves when it is done together. We set out to build a club
+          where structured training, honest effort, and genuine community
+          carry equal weight — where showing up matters as much as your
+          splits.
         </p>
         <p className="mt-4 text-ink/70">
-          What started as an idea to bring like-minded people together has
-          grown into a growing community of runners who show up to move,
-          connect, challenge themselves, and have a good time along the way.
+          That premise resonated. In just over a year, Verve has grown from a
+          handful of early risers into a 900-strong community of runners,
+          spanning every experience level and background, united by a
+          shared commitment to the sport.
         </p>
         <p className="mt-4 text-ink/70">
-          In just over a year, Verve has brought together 900+ active runners
-          and hosted 20+ events, creating opportunities for people to
-          discover running, build friendships, and become part of something
-          bigger than a workout.
+          We have hosted more than 20 organized events — training runs, race
+          days, and community meets — each designed to help runners get
+          faster, stay consistent, and build lasting connections along the
+          way. Verve has become a fixture of the regional running scene, and
+          a proving ground for runners chasing new personal bests.
         </p>
         <p className="mt-4 text-ink/70">
-          Because at Verve, we believe fitness is better when you don&apos;t
-          have to do it alone.
+          Our belief remains the same as it was on day one: the best
+          performances come from athletes who train with a community behind
+          them.
         </p>
       </Reveal>
 
@@ -48,10 +53,11 @@ export default function AboutPage() {
           The team
         </h2>
         <p className="mt-2 text-ink/70">
-          Verve is organized and run by club members and volunteers who plan
-          the weekly runs, set up race days, and keep the community feed
-          going. If you want to help organize a run or get more involved,
-          say so at any group run.
+          Verve is led by a dedicated core of organizers and experienced
+          volunteers who plan every training session, coordinate race-day
+          logistics, and keep the community connected. Interested in helping
+          organize a run or taking on a larger role within the club? Speak
+          with any organizer at your next session.
         </p>
       </Reveal>
 

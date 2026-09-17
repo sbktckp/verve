@@ -271,7 +271,7 @@ function AuthForm() {
             <Field
               icon={Mail}
               type="email"
-              placeholder="you@college.edu"
+              placeholder="you@email.com"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
