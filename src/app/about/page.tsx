@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 
@@ -59,6 +60,15 @@ export default function AboutPage() {
           organize a run or taking on a larger role within the club? Speak
           with any organizer at your next session.
         </p>
+        <div className="mt-6 overflow-hidden rounded-2xl">
+          <Image
+            src="/team/team-photo.jpg"
+            alt="The Verve run club team"
+            width={2000}
+            height={1125}
+            className="h-auto w-full object-cover"
+          />
+        </div>
       </Reveal>
 
       <Reveal delay={0.15} className="mt-10 flex justify-center">
