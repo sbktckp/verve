@@ -12,28 +12,31 @@ export async function POST() {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const { data: profile } = await supabase
+  // Atomically claim the "send" — the update only affects a row if
+  // welcome_email_sent is still false, so two concurrent calls (e.g. two
+  // tabs both firing SIGNED_IN) can't both win this race and both send.
+  const { data: claimed } = await supabase
     .from("profiles")
-    .select("name, welcome_email_sent")
+    .update({ welcome_email_sent: true })
     .eq("id", user.id)
+    .eq("welcome_email_sent", false)
+    .select("name")
     .maybeSingle();
 
-  if (!profile || profile.welcome_email_sent) {
+  if (!claimed) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
-  const { subject, html } = welcomeEmail(profile.name);
+  const { subject, html } = welcomeEmail(claimed.name);
   try {
     await sendEmail({ to: user.email, subject, html });
   } catch (error) {
     console.error("Failed to send welcome email:", error);
+    // Already claimed — a transient send failure here means this account
+    // just won't get a welcome email, which is an acceptable trade-off
+    // for guaranteeing it never sends twice.
     return NextResponse.json({ ok: false }, { status: 200 });
   }
-
-  await supabase
-    .from("profiles")
-    .update({ welcome_email_sent: true })
-    .eq("id", user.id);
 
   return NextResponse.json({ ok: true });
 }
