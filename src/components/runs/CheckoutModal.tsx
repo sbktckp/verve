@@ -1,13 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import Script from "next/script";
 import { AnimatePresence, motion } from "framer-motion";
-import { CreditCard, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, CreditCard, ShieldCheck, X } from "lucide-react";
 import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
+import { useAuth } from "@/lib/store";
 import type { Run } from "@/lib/types";
 
-type Step = "review" | "processing" | "success";
+type Registration = {
+  id: string;
+  runId: string;
+  bibNumber: string;
+  paid: boolean;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
+type Step = "review" | "processing" | "success" | "error";
+
+declare global {
+  interface Window {
+    Razorpay: new (options: Record<string, unknown>) => {
+      open: () => void;
+    };
+  }
+}
 
 export default function CheckoutModal({
   run,
@@ -16,113 +36,221 @@ export default function CheckoutModal({
 }: {
   run: Run;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (registration: Registration) => void;
 }) {
+  const { user } = useAuth();
   const [step, setStep] = useState<Step>("review");
+  const [error, setError] = useState<string | null>(null);
+  const [scriptReady, setScriptReady] = useState(false);
 
-  function pay() {
+  async function pay() {
+    setError(null);
     setStep("processing");
-    // Demo only — a real integration creates a Razorpay order server-side,
-    // opens Checkout, then verifies the payment signature on the server
-    // before confirming the registration.
-    setTimeout(() => {
-      setStep("success");
-      setTimeout(onSuccess, 900);
-    }, 1400);
+    try {
+      const orderRes = await fetch("/api/payments/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId: run.id }),
+      });
+      const order = await orderRes.json();
+      if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
+
+      if (!scriptReady || !window.Razorpay) {
+        throw new Error("Payment gateway is still loading — try again");
+      }
+
+      const razorpay = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.orderId,
+        name: "Verve Run Club",
+        description: run.title,
+        prefill: { name: order.userName, email: order.userEmail },
+        theme: { color: "#b23226" },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verifyRes = await fetch("/api/payments/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ runId: run.id, ...response }),
+            });
+            const verified = await verifyRes.json();
+            if (!verifyRes.ok) {
+              throw new Error(verified.error ?? "Payment verification failed");
+            }
+            const row = verified.registration as {
+              id: string;
+              run_id: string;
+              bib_number: string;
+              paid: boolean;
+              created_at: string;
+              started_at: string | null;
+              finished_at: string | null;
+            };
+            setStep("success");
+            setTimeout(
+              () =>
+                onSuccess({
+                  id: row.id,
+                  runId: row.run_id,
+                  bibNumber: row.bib_number,
+                  paid: row.paid,
+                  createdAt: row.created_at,
+                  startedAt: row.started_at,
+                  finishedAt: row.finished_at,
+                }),
+              900
+            );
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Payment verification failed");
+            setStep("error");
+          }
+        },
+        modal: {
+          ondismiss: () => setStep("review"),
+        },
+      });
+      razorpay.open();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start checkout");
+      setStep("error");
+    }
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center">
-      <motion.div
-        initial={{ y: 40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
-        className="w-full max-w-sm rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
-      >
-        <AnimatePresence mode="wait">
-          {step === "review" && (
-            <motion.div
-              key="review"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0f172a] text-white">
-                    <CreditCard className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">Razorpay Checkout</p>
-                    <p className="text-xs text-ink/50">Test mode</p>
-                  </div>
-                </div>
-                <button
-                  onClick={onClose}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-ink/50 hover:bg-ink/5"
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between rounded-xl bg-ink/5 p-4">
-                <div>
-                  <p className="text-sm font-medium text-ink">{run.title}</p>
-                  <p className="text-xs text-ink/50">Registration fee</p>
-                </div>
-                <p className="font-display text-2xl text-brick">₹{run.feeInr}</p>
-              </div>
-
-              <Button onClick={pay} variant="brick" size="lg" className="mt-6 w-full">
-                Pay ₹{run.feeInr}
-              </Button>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/45">
-                <ShieldCheck className="h-3.5 w-3.5" /> Secured, verified server-side
-              </p>
-            </motion.div>
-          )}
-
-          {step === "processing" && (
-            <motion.div
-              key="processing"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex flex-col items-center py-10 text-center"
-            >
-              <Spinner className="h-10 w-10" />
-              <p className="mt-4 text-sm font-medium text-ink">
-                Processing payment…
-              </p>
-              <p className="mt-1 text-xs text-ink/50">Don&apos;t close this window</p>
-            </motion.div>
-          )}
-
-          {step === "success" && (
-            <motion.div
-              key="success"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col items-center py-10 text-center"
-            >
+    <>
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        onReady={() => setScriptReady(true)}
+        onLoad={() => setScriptReady(true)}
+      />
+      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center">
+        <motion.div
+          initial={{ y: 40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 40, opacity: 0 }}
+          transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
+          className="w-full max-w-sm rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
+        >
+          <AnimatePresence mode="wait">
+            {step === "review" && (
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: "spring", bounce: 0.5 }}
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
+                key="review"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
               >
-                <ShieldCheck className="h-8 w-8" />
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0f172a] text-white">
+                      <CreditCard className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-ink">Razorpay Checkout</p>
+                      <p className="text-xs text-ink/50">{user?.email}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={onClose}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-ink/50 hover:bg-ink/5"
+                    aria-label="Close"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between rounded-xl bg-ink/5 p-4">
+                  <div>
+                    <p className="text-sm font-medium text-ink">{run.title}</p>
+                    <p className="text-xs text-ink/50">Registration fee</p>
+                  </div>
+                  <p className="font-display text-2xl text-brick">₹{run.feeInr}</p>
+                </div>
+
+                <Button
+                  onClick={pay}
+                  variant="brick"
+                  size="lg"
+                  className="mt-6 w-full"
+                  disabled={!scriptReady}
+                >
+                  {scriptReady ? `Pay ₹${run.feeInr}` : "Loading…"}
+                </Button>
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/45">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Secured, verified server-side
+                </p>
               </motion.div>
-              <p className="mt-4 text-sm font-semibold text-ink">
-                Payment successful
-              </p>
-              <p className="mt-1 text-xs text-ink/50">Generating your ticket…</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
+            )}
+
+            {step === "processing" && (
+              <motion.div
+                key="processing"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex flex-col items-center py-10 text-center"
+              >
+                <Spinner className="h-10 w-10" />
+                <p className="mt-4 text-sm font-medium text-ink">
+                  Processing payment…
+                </p>
+                <p className="mt-1 text-xs text-ink/50">Don&apos;t close this window</p>
+              </motion.div>
+            )}
+
+            {step === "success" && (
+              <motion.div
+                key="success"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center py-10 text-center"
+              >
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", bounce: 0.5 }}
+                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
+                >
+                  <ShieldCheck className="h-8 w-8" />
+                </motion.div>
+                <p className="mt-4 text-sm font-semibold text-ink">
+                  Payment successful
+                </p>
+                <p className="mt-1 text-xs text-ink/50">Generating your ticket…</p>
+              </motion.div>
+            )}
+
+            {step === "error" && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex flex-col items-center py-10 text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/15 text-red-600">
+                  <AlertCircle className="h-8 w-8" />
+                </div>
+                <p className="mt-4 text-sm font-semibold text-ink">
+                  {error ?? "Payment failed"}
+                </p>
+                <Button
+                  onClick={() => setStep("review")}
+                  variant="brick"
+                  size="lg"
+                  className="mt-6 w-full"
+                >
+                  Try again
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </>
   );
 }

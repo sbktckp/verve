@@ -49,7 +49,8 @@ type AuthContextValue = {
 type RegistrationsContextValue = {
   registrations: Registration[];
   isRegistered: (runId: string) => boolean;
-  register: (runId: string, paid: boolean) => Promise<Registration>;
+  register: (runId: string) => Promise<Registration>;
+  addRegistration: (entry: Registration) => void;
   refreshRegistrations: () => Promise<void>;
 };
 
@@ -203,8 +204,18 @@ export function AppProviders({ children }: { children: ReactNode }) {
     [registrations]
   );
 
+  const addRegistration = useCallback((entry: Registration) => {
+    setRegistrations((prev) => [
+      ...prev.filter((r) => r.runId !== entry.runId),
+      entry,
+    ]);
+  }, []);
+
+  // Free RSVPs only — paid runs go through /api/payments/verify, which
+  // inserts the registration server-side only after checking the Razorpay
+  // signature, then the caller hands the result to addRegistration.
   const register = useCallback(
-    async (runId: string, paid: boolean) => {
+    async (runId: string) => {
       if (!user) throw new Error("Must be signed in to register");
       const bibNumber = randomBib();
       const { data, error } = await supabase
@@ -214,16 +225,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
           user_id: user.id,
           user_email: user.email,
           bib_number: bibNumber,
-          paid,
+          paid: false,
         })
         .select(REGISTRATION_COLUMNS)
         .single();
       if (error) throw error;
       const entry = mapRegistration(data);
-      setRegistrations((prev) => [
-        ...prev.filter((r) => r.runId !== runId),
-        entry,
-      ]);
+      addRegistration(entry);
       // Fire-and-forget: the registration already succeeded, so an email
       // hiccup shouldn't block the UI or the caller.
       fetch("/api/emails/ticket-confirmation", {
@@ -233,7 +241,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       }).catch(() => {});
       return entry;
     },
-    [supabase, user]
+    [supabase, user, addRegistration]
   );
 
   return (
@@ -248,7 +256,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       }}
     >
       <RegistrationsContext.Provider
-        value={{ registrations, isRegistered, register, refreshRegistrations }}
+        value={{
+          registrations,
+          isRegistered,
+          register,
+          addRegistration,
+          refreshRegistrations,
+        }}
       >
         {children}
       </RegistrationsContext.Provider>

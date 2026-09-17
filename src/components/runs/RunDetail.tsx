@@ -31,7 +31,8 @@ const imageGradients: Record<string, string> = {
 export default function RunDetail({ run }: { run: Run }) {
   const router = useRouter();
   const { user, ready } = useAuth();
-  const { isRegistered, register, registrations } = useRegistrations();
+  const { isRegistered, register, addRegistration, registrations } =
+    useRegistrations();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [justRegistered, setJustRegistered] = useState(false);
   const [registering, setRegistering] = useState(false);
@@ -49,7 +50,7 @@ export default function RunDetail({ run }: { run: Run }) {
     }
     if (run.feeInr === 0) {
       setRegistering(true);
-      await register(run.id, false);
+      await register(run.id);
       setRegistering(false);
       setJustRegistered(true);
     } else {
@@ -57,8 +58,16 @@ export default function RunDetail({ run }: { run: Run }) {
     }
   }
 
-  async function handlePaid() {
-    await register(run.id, true);
+  function handlePaid(registration: {
+    id: string;
+    runId: string;
+    bibNumber: string;
+    paid: boolean;
+    createdAt: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+  }) {
+    addRegistration(registration);
     setCheckoutOpen(false);
     setJustRegistered(true);
   }
