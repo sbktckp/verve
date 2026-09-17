@@ -30,7 +30,7 @@ export default function EventDetail({
             {a.title}
           </h1>
           <p className="mt-2 text-sm text-cream/70">
-            {a.author} · {formatRunDateLong(a.date)}
+            Posted by {a.author} · Event on {formatRunDateLong(a.meta!.eventDate)}
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Megaphone, Pin } from "lucide-react";
 import type { Announcement } from "@/lib/types";
-import { formatRunDate } from "@/lib/format";
+import { formatRunDate, formatRunDateLong } from "@/lib/format";
 import CommentsSection from "@/components/community/CommentsSection";
 
 export default function AnnouncementCard({ a }: { a: Announcement }) {
@@ -28,10 +28,17 @@ export default function AnnouncementCard({ a }: { a: Announcement }) {
           </div>
           <p className="mt-1.5 text-sm text-ink/70">{a.body}</p>
 
+          {isEvent && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brick/10 px-3 py-1 text-xs font-semibold text-brick">
+              <CalendarClock className="h-3.5 w-3.5" />
+              {formatRunDateLong(a.meta!.eventDate)}
+            </p>
+          )}
+
           {href && (
             <Link
               href={href}
-              className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-brick hover:underline"
+              className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-brick hover:underline"
             >
               View route, sports & details
               <ArrowRight className="h-3.5 w-3.5" />

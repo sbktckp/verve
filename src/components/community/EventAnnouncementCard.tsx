@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Coffee, Goal, CircleDot, Target, MapPin } from "lucide-react";
+import { CalendarClock, Coffee, Goal, CircleDot, Target, MapPin } from "lucide-react";
+import { formatRunDateLong } from "@/lib/format";
 import type { EventMeta } from "@/lib/types";
 
 const sportIcons: Record<string, typeof Goal> = {
@@ -46,6 +47,10 @@ export default function EventAnnouncementCard({
         <p className={`text-sm text-ink/70 ${title ? "mt-1.5" : ""}`}>
           {body}
         </p>
+        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-brick/10 px-3 py-1 text-xs font-semibold text-brick">
+          <CalendarClock className="h-3.5 w-3.5" />
+          {formatRunDateLong(meta.eventDate)}
+        </div>
       </motion.div>
 
       {/* Route */}

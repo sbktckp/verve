@@ -15,6 +15,7 @@ export type Run = {
 };
 
 export type EventMeta = {
+  eventDate: string; // ISO date
   startPoint: string;
   endPoint: string;
   sports: string[];
