@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 export const alt = "Verve Run Club";
 export const size = { width: 1200, height: 630 };
@@ -18,8 +20,15 @@ async function loadAnton() {
   return fetch(url).then((r) => r.arrayBuffer());
 }
 
+async function loadLogo() {
+  const buf = await readFile(
+    path.join(process.cwd(), "public/brand/logo-cream.png")
+  );
+  return `data:image/png;base64,${buf.toString("base64")}`;
+}
+
 export default async function Image() {
-  const antonData = await loadAnton();
+  const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
   return new ImageResponse(
     (
       <div
@@ -33,6 +42,34 @@ export default async function Image() {
           fontFamily: "sans-serif",
         }}
       >
+        {/* Giant faint logo watermark */}
+        <img
+          src={logoSrc}
+          width={620}
+          height={620}
+          style={{
+            position: "absolute",
+            top: -60,
+            right: -40,
+            opacity: 0.1,
+          }}
+        />
+
+        {/* Radial glow behind wordmark */}
+        <div
+          style={{
+            position: "absolute",
+            top: -260,
+            left: -260,
+            width: 900,
+            height: 900,
+            borderRadius: 9999,
+            background:
+              "radial-gradient(circle, rgba(240,228,204,0.16) 0%, rgba(240,228,204,0) 70%)",
+            display: "flex",
+          }}
+        />
+
         {/* Diagonal speed stripes */}
         <div
           style={{
@@ -87,7 +124,32 @@ export default async function Image() {
           }}
         />
 
-        {/* Track lane lines across the bottom */}
+        {/* Checkered finish-line strip across the bottom */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            width: "100%",
+            height: 26,
+            display: "flex",
+          }}
+        >
+          {Array.from({ length: 30 }).map((_, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                width: 40,
+                height: 26,
+                background: i % 2 === 0 ? CREAM : BRICK_DARK,
+                opacity: 0.9,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Track lane lines above the finish strip */}
         <div
           style={{
             position: "absolute",
@@ -123,34 +185,26 @@ export default async function Image() {
               marginBottom: 28,
             }}
           >
-            <div
+            <img
+              src={logoSrc}
+              width={56}
+              height={56}
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 64,
-                height: 64,
-                borderRadius: 9999,
-                background: CREAM,
-                color: BRICK,
-                fontSize: 32,
-                fontWeight: 900,
+                filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.35))",
               }}
-            >
-              V
-            </div>
+            />
             <div
               style={{
                 display: "flex",
                 color: CREAM,
-                fontSize: 30,
-                letterSpacing: 10,
+                fontSize: 26,
+                letterSpacing: 8,
                 fontWeight: 700,
                 textTransform: "uppercase",
                 opacity: 0.9,
               }}
             >
-              Est. Ranchi
+              Run Club Collective
             </div>
           </div>
 
@@ -166,6 +220,7 @@ export default async function Image() {
               textTransform: "uppercase",
               transform: "rotate(-3deg)",
               transformOrigin: "left center",
+              textShadow: "0 8px 24px rgba(0,0,0,0.3)",
             }}
           >
             <span style={{ display: "flex" }}>VERVE</span>
@@ -192,6 +247,7 @@ export default async function Image() {
                 borderRadius: 9999,
                 textTransform: "uppercase",
                 letterSpacing: 2,
+                boxShadow: "0 6px 18px rgba(0,0,0,0.35)",
               }}
             >
               ververun.club
