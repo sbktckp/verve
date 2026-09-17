@@ -18,11 +18,28 @@ export default function AboutPage() {
           Our story
         </h2>
         <p className="mt-2 text-ink/70">
-          Verve started as a handful of friends meeting at the campus gate
-          before early lectures. It grew into a running habit shared across
-          campus: first-years to final years, sprinters to shufflers,
-          whoever shows up. No qualifying pace, no membership fee to join in
-          &mdash; just a run, and breakfast after.
+          Making movement fun, social, and meaningful.
+        </p>
+        <p className="mt-4 text-ink/70">
+          Verve started in July 2025 with one simple idea: to make fitness
+          something people genuinely enjoy. We wanted to create a space where
+          running wasn&apos;t just about pace, distance, or performance, but
+          about people, experiences, and community.
+        </p>
+        <p className="mt-4 text-ink/70">
+          What started as an idea to bring like-minded people together has
+          grown into a growing community of runners who show up to move,
+          connect, challenge themselves, and have a good time along the way.
+        </p>
+        <p className="mt-4 text-ink/70">
+          In just over a year, Verve has brought together 900+ active runners
+          and hosted 20+ events, creating opportunities for people to
+          discover running, build friendships, and become part of something
+          bigger than a workout.
+        </p>
+        <p className="mt-4 text-ink/70">
+          Because at Verve, we believe fitness is better when you don&apos;t
+          have to do it alone.
         </p>
       </Reveal>
 
