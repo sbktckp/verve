@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { QrCode } from "lucide-react";
+import { QrCode, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import SubmissionCard, { type Submission } from "./SubmissionCard";
 
@@ -58,12 +58,20 @@ export default function AdminDashboard() {
             Progress Review
           </h1>
         </div>
-        <Link
-          href="/admin/scan"
-          className="flex shrink-0 items-center gap-2 rounded-full bg-brick px-4 py-2.5 text-sm font-semibold text-cream"
-        >
-          <QrCode className="h-4 w-4" /> Scan
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/admin/runs"
+            className="flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink"
+          >
+            <Users className="h-4 w-4" /> Runs
+          </Link>
+          <Link
+            href="/admin/scan"
+            className="flex items-center gap-2 rounded-full bg-brick px-4 py-2.5 text-sm font-semibold text-cream"
+          >
+            <QrCode className="h-4 w-4" /> Scan
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 inline-flex rounded-full bg-ink/5 p-1">
