@@ -77,7 +77,7 @@ export default function EventAnnouncementCard({
       {/* Sports */}
       <motion.div variants={item} className="mt-5 px-5 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">
-          Then, pick your sport
+          Then, play any (or all)
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           {meta.sports.map((sport) => {
