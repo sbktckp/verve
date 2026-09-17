@@ -22,11 +22,24 @@ export default function RunCard({ run }: { run: Run }) {
       className="group block overflow-hidden rounded-2xl border border-ink/10 bg-white/50 transition-shadow hover:shadow-lg hover:shadow-ink/5"
     >
       <div
-        className={`relative flex h-32 items-end bg-gradient-to-br p-4 ${
-          imageGradients[run.image] ?? imageGradients.sunrise
+        className={`relative flex h-32 items-end overflow-hidden p-4 ${
+          run.image.startsWith("/")
+            ? ""
+            : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
+        {run.image.startsWith("/") && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={run.image}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+          </>
+        )}
+        <span className="relative rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
           {run.distanceKm} km
         </span>
         {run.feeInr === 0 ? (
