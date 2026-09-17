@@ -26,7 +26,7 @@ export default function AboutPage() {
           Verve was founded in July 2025 on a simple premise: running
           improves when it is done together. We set out to build a club
           where structured training, honest effort, and genuine community
-          carry equal weight — where showing up matters as much as your
+          carry equal weight, where showing up matters as much as your
           splits.
         </p>
         <p className="mt-4 text-ink/70">
@@ -36,8 +36,8 @@ export default function AboutPage() {
           shared commitment to the sport.
         </p>
         <p className="mt-4 text-ink/70">
-          We have hosted more than 20 organized events — training runs, race
-          days, and community meets — each designed to help runners get
+          We have hosted more than 20 organized events: training runs, race
+          days, and community meets, each designed to help runners get
           faster, stay consistent, and build lasting connections along the
           way. Verve has become a fixture of the regional running scene, and
           a proving ground for runners chasing new personal bests.

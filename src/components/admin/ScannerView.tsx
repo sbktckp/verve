@@ -107,7 +107,7 @@ export default function ScannerView() {
       }
     } catch {
       if (mountedRef.current) {
-        setResult({ error: "Network error — try again" });
+        setResult({ error: "Network error, try again" });
       }
     } finally {
       setTimeout(() => {
@@ -279,7 +279,7 @@ export default function ScannerView() {
                   {result.action === "started" && "Timer started"}
                   {result.action === "finished" && "Timer finished"}
                   {result.action === "already-finished" &&
-                    "Already finished — no change"}
+                    "Already finished, no change"}
                 </p>
               </div>
               <p className="mt-2 text-sm text-ink/70">

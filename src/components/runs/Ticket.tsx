@@ -152,7 +152,7 @@ function RaceStatus({
       <div className="flex items-center gap-3">
         <Flag className="h-5 w-5 shrink-0 text-emerald-400" />
         <div>
-          <p className="text-sm font-semibold">Finished — {clock}</p>
+          <p className="text-sm font-semibold">Finished: {clock}</p>
           <p className="text-xs text-cream/60">
             {pMin}:{pSec.toString().padStart(2, "0")} /km
           </p>

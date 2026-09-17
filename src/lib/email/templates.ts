@@ -9,7 +9,7 @@ const wrapper = (title: string, bodyHtml: string) => `
 
 export function ticketConfirmationEmail(run: Run, bibNumber: string) {
   return {
-    subject: `You're in — ${run.title}`,
+    subject: `You're in: ${run.title}`,
     html: wrapper(
       "You're registered!",
       `
@@ -20,7 +20,7 @@ export function ticketConfirmationEmail(run: Run, bibNumber: string) {
         <tr><td style="padding:4px 12px 4px 0;color:#888">Time</td><td>${run.time}</td></tr>
         <tr><td style="padding:4px 12px 4px 0;color:#888">Location</td><td>${run.location}</td></tr>
       </table>
-      <p style="margin-top:16px;font-size:13px;color:#888">Show your in-app ticket at check-in — no printout needed.</p>
+      <p style="margin-top:16px;font-size:13px;color:#888">Show your in-app ticket at check-in, no printout needed.</p>
       `
     ),
   };
@@ -28,7 +28,7 @@ export function ticketConfirmationEmail(run: Run, bibNumber: string) {
 
 export function paymentReceiptEmail(run: Run, amountInr: number) {
   return {
-    subject: `Receipt — ${run.title}`,
+    subject: `Receipt: ${run.title}`,
     html: wrapper(
       "Payment received",
       `
@@ -58,7 +58,7 @@ export function welcomeEmail(name: string) {
 
 export function raceStartEmail(run: Run, bibNumber: string) {
   return {
-    subject: `You're off! — ${run.title}`,
+    subject: `You're off! ${run.title}`,
     html: wrapper(
       "All the best!",
       `
@@ -74,7 +74,7 @@ export function raceCompletionEmail(
   paceLabel: string
 ) {
   return {
-    subject: `You finished — ${run.title}`,
+    subject: `You finished: ${run.title}`,
     html: wrapper(
       "Nice run!",
       `

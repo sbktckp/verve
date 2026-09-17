@@ -56,7 +56,7 @@ export default function CheckoutModal({
       if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
 
       if (!scriptReady || !window.Razorpay) {
-        throw new Error("Payment gateway is still loading — try again");
+        throw new Error("Payment gateway is still loading, try again");
       }
 
       const razorpay = new window.Razorpay({

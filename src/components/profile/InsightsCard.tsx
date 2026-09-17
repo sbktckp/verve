@@ -13,7 +13,7 @@ type MonthlyStats = {
 function buildInsights(stats: MonthlyStats): string[] {
   if (stats.totalRuns === 0) {
     return [
-      "No verified runs yet — upload a Strava screenshot below to start tracking your stats.",
+      "No verified runs yet. Upload a Strava screenshot below to start tracking your stats.",
       "Hydration tip: aim for about 500ml of water 1-2 hours before any run, and sip regularly on runs over 5K.",
     ];
   }
@@ -24,7 +24,7 @@ function buildInsights(stats: MonthlyStats): string[] {
 
   if (stats.totalRuns >= 2) {
     tips.push(
-      `That's an average of ${(stats.totalKm / stats.totalRuns).toFixed(1)} km per run — keep adding one run a week to build a consistent base.`
+      `That's an average of ${(stats.totalKm / stats.totalRuns).toFixed(1)} km per run. Keep adding one run a week to build a consistent base.`
     );
   }
 
@@ -56,7 +56,7 @@ export default function InsightsCard({ stats }: { stats: MonthlyStats }) {
         ))}
       </ul>
       <p className="mt-3 pt-1 text-[11px] uppercase tracking-wide text-ink/35">
-        Based on your verified stats — not AI-generated.
+        Based on your verified stats, not AI-generated.
       </p>
     </div>
   );
