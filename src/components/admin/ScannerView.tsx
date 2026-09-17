@@ -152,11 +152,14 @@ export default function ScannerView() {
         First scan starts a runner&apos;s timer, second scan finishes it.
       </p>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10 bg-white">
-        <div id={readerId} className={cameraState === "running" ? "" : "hidden"} />
+      <div className="relative mt-6 min-h-[320px] overflow-hidden rounded-2xl border border-ink/10 bg-white">
+        {/* Always kept in the layout (never display:none) so it has a real
+            width/height when html5-qrcode measures the container to size
+            the video feed — hiding it would start the camera into a 0x0 box. */}
+        <div id={readerId} className="min-h-[320px]" />
 
         {cameraState !== "running" && (
-          <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-6 py-10 text-center">
             <Camera className="h-8 w-8 text-ink/30" />
             {cameraState === "error" && cameraError && (
               <p className="text-sm font-medium text-red-600">{cameraError}</p>
