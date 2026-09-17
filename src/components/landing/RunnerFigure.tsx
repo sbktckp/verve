@@ -12,7 +12,7 @@ type RunnerFigureProps = {
   color?: string;
 };
 
-const cadence = 0.72; // seconds per full stride cycle at speed=1
+const cadence = 0.62; // seconds per full stride cycle at speed=1
 const DEG = Math.PI / 180;
 
 const SHOULDER = { x: 65, y: 54 };
@@ -22,16 +22,23 @@ const HEAD = { cx: 68, cy: 35, r: 15 };
 const THIGH_LEN = 32;
 const SHIN_LEN = 30;
 const ARM_LEN = 28;
-const FOOT_REACH = 9;
+const FOOT_REACH = 10;
 
 // One full stride, 8 evenly-spaced steps (9 points, last === first for a
 // seamless loop): strike -> stance -> toe-off -> knee-fold recovery -> drive
 // -> reach -> strike. Thigh: 0 = straight down, + = forward, - = back.
 // Fold: 0 = leg straight, + = knee bent (heel lifts toward the glutes).
-const THIGH: number[] = [22, 10, -6, -24, -30, -14, 14, 26, 22];
-const FOLD: number[] = [6, 2, 0, 10, 50, 55, 35, 15, 6];
-// Single-segment arm swing, phased to lead the opposite-side leg.
-const ARM: number[] = [-24, -10, 6, 20, 28, 20, 6, -14, -24];
+// Tuned closer to real running-gait capture data: a shorter, quicker stance
+// phase and a higher heel-recovery fold so the swing leg reads as driven
+// rather than dragged.
+const THIGH: number[] = [20, 6, -10, -26, -34, -18, 10, 24, 20];
+const FOLD: number[] = [8, 4, 2, 18, 68, 72, 45, 18, 8];
+// Single-segment arm swing, phased to lead the opposite-side leg — slightly
+// wider amplitude than the leg cycle reads more natural at running cadence.
+const ARM: number[] = [-30, -14, 6, 24, 34, 24, 6, -18, -30];
+// Non-uniform timing: stance is brisk, swing recovery lingers a touch —
+// matches how a real stride actually spends its time, not a metronome.
+const TIMES = [0, 0.09, 0.19, 0.32, 0.5, 0.64, 0.77, 0.9, 1];
 
 function rotateCycle(cycle: number[], steps: number): number[] {
   const period = cycle.length - 1;
@@ -103,7 +110,13 @@ export default function RunnerFigure({
   const backArm = buildArm(SHOULDER, ARM);
   const frontArm = buildArm(SHOULDER, rotateCycle(ARM, 4));
 
-  const transition = { duration: dur, repeat: Infinity, ease: "easeInOut" as const, delay };
+  const transition = {
+    duration: dur,
+    repeat: Infinity,
+    ease: "easeInOut" as const,
+    delay,
+    times: TIMES,
+  };
 
   return (
     <svg viewBox="0 0 130 180" className={className} fill="none">
@@ -120,8 +133,11 @@ export default function RunnerFigure({
       />
 
       <motion.g
-        style={{ rotate: -5, originX: `${HIP.x}px`, originY: `${HIP.y}px` }}
-        animate={{ y: [0, -3, -6, -4, -1, -4, -6, -3, 0] }}
+        style={{ originX: `${HIP.x}px`, originY: `${HIP.y}px` }}
+        animate={{
+          y: [0, -3, -6, -4, -1, -4, -6, -3, 0],
+          rotate: [-8, -6, -4, -7, -10, -8, -5, -7, -8],
+        }}
         transition={transition}
       >
         {/* back leg (thigh -> shin -> foot) */}
@@ -196,16 +212,49 @@ export default function RunnerFigure({
         />
         <circle cx={HEAD.cx} cy={HEAD.cy} r={HEAD.r} fill={color} />
         {ponytail && (
-          <path d="M80 30 Q96 24 92 46" stroke={color} strokeWidth={6.5} strokeLinecap="round" />
+          // Attaches at the back of the head (the runner faces +x, so the
+          // occiput sits toward smaller x) and trails behind and below,
+          // swinging gently with the stride — never crossing in front of
+          // the face.
+          <motion.path
+            initial={{ d: "M55 24 Q42 30 45 48 Q46 58 40 64" }}
+            animate={{
+              d: [
+                "M55 24 Q42 30 45 48 Q46 58 40 64",
+                "M55 24 Q39 28 41 44 Q42 55 36 62",
+                "M55 24 Q37 26 38 40 Q38 52 33 60",
+                "M55 24 Q38 24 39 36 Q37 48 31 55",
+                "M55 24 Q41 22 41 32 Q38 44 33 52",
+                "M55 24 Q44 24 43 36 Q40 49 35 56",
+                "M55 24 Q47 27 44 42 Q43 54 38 60",
+                "M55 24 Q50 30 46 46 Q45 57 40 64",
+                "M55 24 Q42 30 45 48 Q46 58 40 64",
+              ],
+            }}
+            transition={transition}
+            stroke={color}
+            strokeWidth={6}
+            strokeLinecap="round"
+            fill="none"
+          />
         )}
         {cap && (
-          <path
-            d="M56 26 A15 15 0 0 1 84 30"
-            stroke={color}
-            strokeWidth={4}
-            strokeLinecap="round"
-            opacity={0.7}
-          />
+          <>
+            <path
+              d="M54 27 A15 15 0 0 1 82 24"
+              stroke={color}
+              strokeWidth={4.5}
+              strokeLinecap="round"
+              opacity={0.75}
+            />
+            <path
+              d="M78 27 Q90 27 91 33"
+              stroke={color}
+              strokeWidth={4.5}
+              strokeLinecap="round"
+              opacity={0.75}
+            />
+          </>
         )}
 
         {/* front leg (thigh -> shin -> foot) */}

@@ -1,5 +1,6 @@
 import Reveal from "@/components/ui/Reveal";
 import SunDivider from "@/components/ui/SunDivider";
+import CountUp from "@/components/ui/CountUp";
 
 const stats = [
   { value: "900+", label: "Active runners" },
@@ -28,10 +29,14 @@ export default function AboutSection() {
 
       <Reveal delay={0.1} className="mt-12 grid grid-cols-3 gap-4 sm:mt-16 sm:gap-8">
         {stats.map((s) => (
-          <div key={s.label} className="text-center sm:text-left">
-            <p className="font-display text-4xl text-brick sm:text-5xl">
-              {s.value}
-            </p>
+          <div
+            key={s.label}
+            className="text-center transition-transform duration-300 hover:-translate-y-1 sm:text-left"
+          >
+            <CountUp
+              value={s.value}
+              className="font-display text-4xl text-brick sm:text-5xl"
+            />
             <p className="mt-1 text-xs font-medium uppercase tracking-wide text-ink/60 sm:text-sm">
               {s.label}
             </p>
