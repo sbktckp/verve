@@ -23,6 +23,28 @@ type ScanResult =
 
 type CameraState = "idle" | "starting" | "running" | "error";
 
+const RESCAN_COOLDOWN_MS = 2000;
+
+function beep() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.2);
+    osc.onended = () => ctx.close();
+  } catch {
+    // audio isn't critical to the scan flow — ignore if unsupported/blocked
+  }
+}
+
 export default function ScannerView() {
   const readerId = "qr-reader";
   const html5QrCodeRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
@@ -33,6 +55,7 @@ export default function ScannerView() {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [justScanned, setJustScanned] = useState(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -53,6 +76,25 @@ export default function ScannerView() {
   async function handleDecoded(decodedText: string) {
     if (busyRef.current) return;
     busyRef.current = true;
+
+    // Freeze the feed and give unmistakable feedback the instant a code is
+    // read, so the admin never lingers over a ticket long enough for it to
+    // get decoded a second time (which would start-then-instantly-finish
+    // a runner's timer).
+    const scanner = html5QrCodeRef.current;
+    if (scanner) {
+      try {
+        const { Html5QrcodeScannerState } = await import("html5-qrcode");
+        if (scanner.getState() === Html5QrcodeScannerState.SCANNING) {
+          scanner.pause(true);
+        }
+      } catch {
+        // ignore — some browsers throw if paused mid-frame, not worth blocking on
+      }
+    }
+    beep();
+    setJustScanned(true);
+
     try {
       const res = await fetch("/api/admin/scan", {
         method: "POST",
@@ -70,7 +112,14 @@ export default function ScannerView() {
     } finally {
       setTimeout(() => {
         busyRef.current = false;
-      }, 1500);
+        if (!mountedRef.current) return;
+        setJustScanned(false);
+        try {
+          html5QrCodeRef.current?.resume();
+        } catch {
+          // ignore — camera may have been stopped/unmounted in the meantime
+        }
+      }, RESCAN_COOLDOWN_MS);
     }
   }
 
@@ -157,6 +206,13 @@ export default function ScannerView() {
             width/height when html5-qrcode measures the container to size
             the video feed — hiding it would start the camera into a 0x0 box. */}
         <div id={readerId} className="min-h-[320px]" />
+
+        {justScanned && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-emerald-500/90 text-cream">
+            <CheckCircle2 className="h-14 w-14" />
+            <p className="text-lg font-bold">Scanned!</p>
+          </div>
+        )}
 
         {cameraState !== "running" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-6 py-10 text-center">
