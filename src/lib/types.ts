@@ -13,6 +13,17 @@ export type Run = {
   image: string; // gradient key, used to pick a themed placeholder
 };
 
+export type EventMeta = {
+  startPoint: string;
+  endPoint: string;
+  sports: string[];
+  sponsor?: {
+    name: string;
+    tagline: string;
+    detail: string;
+  };
+};
+
 export type Announcement = {
   id: string;
   title: string;
@@ -20,6 +31,8 @@ export type Announcement = {
   date: string;
   author: string;
   pinned?: boolean;
+  kind?: "standard" | "event";
+  meta?: EventMeta | null;
 };
 
 export type Comment = {

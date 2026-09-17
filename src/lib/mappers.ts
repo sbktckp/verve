@@ -1,6 +1,7 @@
 import type {
   Announcement,
   AttendanceEntry,
+  EventMeta,
   LeaderboardEntry,
   Run,
   StravaActivity,
@@ -48,6 +49,8 @@ export type AnnouncementRow = {
   author: string;
   pinned: boolean;
   created_at: string;
+  kind?: "standard" | "event" | null;
+  meta?: EventMeta | null;
 };
 
 export function mapAnnouncement(row: AnnouncementRow): Announcement {
@@ -58,6 +61,8 @@ export function mapAnnouncement(row: AnnouncementRow): Announcement {
     date: row.created_at.slice(0, 10),
     author: row.author,
     pinned: row.pinned,
+    kind: row.kind ?? "standard",
+    meta: row.meta ?? null,
   };
 }
 

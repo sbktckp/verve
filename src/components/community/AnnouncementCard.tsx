@@ -7,6 +7,7 @@ import { formatRunDate } from "@/lib/format";
 import { useAuth } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import Button from "@/components/ui/Button";
+import EventAnnouncementCard from "@/components/community/EventAnnouncementCard";
 
 export default function AnnouncementCard({ a }: { a: Announcement }) {
   const { user } = useAuth();
@@ -68,36 +69,69 @@ export default function AnnouncementCard({ a }: { a: Announcement }) {
     setDraft("");
   }
 
-  return (
-    <div className="rounded-2xl border border-ink/10 bg-white/60 p-4 sm:p-5">
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick/10 text-brick">
-          <Megaphone className="h-5 w-5" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            {a.pinned && <Pin className="h-3.5 w-3.5 text-brick" />}
-            <h3 className="font-semibold text-ink">{a.title}</h3>
-            <span className="text-xs text-ink/45">
-              {a.author} · {formatRunDate(a.date)}
-            </span>
-          </div>
-          <p className="mt-1.5 text-sm text-ink/70">{a.body}</p>
+  const isEvent = a.kind === "event" && !!a.meta;
 
-          <button
-            onClick={toggle}
-            className="mt-3 flex items-center gap-1.5 text-xs font-medium text-ink/50 hover:text-brick"
-          >
-            <MessageCircle className="h-3.5 w-3.5" />
-            {comments.length > 0
-              ? `${comments.length} comment${comments.length === 1 ? "" : "s"}`
-              : "Comment"}
-          </button>
+  return (
+    <div
+      className={
+        isEvent
+          ? "rounded-2xl"
+          : "rounded-2xl border border-ink/10 bg-white/60 p-4 sm:p-5"
+      }
+    >
+      {isEvent ? (
+        <>
+          <EventAnnouncementCard title={a.title} body={a.body} meta={a.meta!} />
+          <div className="mt-3 flex items-center gap-x-2 px-1 text-xs text-ink/45">
+            {a.pinned && <Pin className="h-3.5 w-3.5 text-brick" />}
+            {a.author} · {formatRunDate(a.date)}
+            <button
+              onClick={toggle}
+              className="ml-auto flex items-center gap-1.5 font-medium text-ink/50 hover:text-brick"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              {comments.length > 0
+                ? `${comments.length} comment${comments.length === 1 ? "" : "s"}`
+                : "Comment"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="flex items-start gap-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick/10 text-brick">
+            <Megaphone className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              {a.pinned && <Pin className="h-3.5 w-3.5 text-brick" />}
+              <h3 className="font-semibold text-ink">{a.title}</h3>
+              <span className="text-xs text-ink/45">
+                {a.author} · {formatRunDate(a.date)}
+              </span>
+            </div>
+            <p className="mt-1.5 text-sm text-ink/70">{a.body}</p>
+
+            <button
+              onClick={toggle}
+              className="mt-3 flex items-center gap-1.5 text-xs font-medium text-ink/50 hover:text-brick"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              {comments.length > 0
+                ? `${comments.length} comment${comments.length === 1 ? "" : "s"}`
+                : "Comment"}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {open && (
-        <div className="mt-3 space-y-3 border-t border-ink/10 pt-3 pl-14">
+        <div
+          className={
+            isEvent
+              ? "mt-3 space-y-3 border-t border-ink/10 pt-3"
+              : "mt-3 space-y-3 border-t border-ink/10 pt-3 pl-14"
+          }
+        >
           {comments.map((c) => (
             <div key={c.id} className="text-sm">
               <span className="font-medium text-ink">{c.author}</span>
