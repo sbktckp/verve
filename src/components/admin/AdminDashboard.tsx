@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { QrCode } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import SubmissionCard, { type Submission } from "./SubmissionCard";
 
@@ -47,12 +49,22 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
-      <span className="text-xs font-bold uppercase tracking-widest text-brick">
-        Admin
-      </span>
-      <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-        Progress Review
-      </h1>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-widest text-brick">
+            Admin
+          </span>
+          <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
+            Progress Review
+          </h1>
+        </div>
+        <Link
+          href="/admin/scan"
+          className="flex shrink-0 items-center gap-2 rounded-full bg-brick px-4 py-2.5 text-sm font-semibold text-cream"
+        >
+          <QrCode className="h-4 w-4" /> Scan
+        </Link>
+      </div>
 
       <div className="mt-6 inline-flex rounded-full bg-ink/5 p-1">
         {(["pending", "all"] as Filter[]).map((f) => (

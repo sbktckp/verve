@@ -43,6 +43,52 @@ export function paymentReceiptEmail(run: Run, amountInr: number) {
   };
 }
 
+export function welcomeEmail(name: string) {
+  return {
+    subject: "Welcome to Verve Run Club",
+    html: wrapper(
+      `Welcome, ${name}`,
+      `
+      <p style="font-size:14px;color:#333">You're in. Verve is a college running crew for every pace — early mornings, group runs, and finish-line high-fives.</p>
+      <p style="font-size:14px;color:#333;margin-top:12px">Head to the Runs tab to find your first one.</p>
+      `
+    ),
+  };
+}
+
+export function raceStartEmail(run: Run, bibNumber: string) {
+  return {
+    subject: `You're off! — ${run.title}`,
+    html: wrapper(
+      "All the best!",
+      `
+      <p style="font-size:14px;color:#333">Your timer for <strong>${run.title}</strong> just started (Bib ${bibNumber}). Go get it!</p>
+      `
+    ),
+  };
+}
+
+export function raceCompletionEmail(
+  run: Run,
+  elapsedLabel: string,
+  paceLabel: string
+) {
+  return {
+    subject: `You finished — ${run.title}`,
+    html: wrapper(
+      "Nice run!",
+      `
+      <p style="font-size:14px;color:#333">You completed <strong>${run.title}</strong> (${run.distanceKm} km).</p>
+      <table style="font-size:14px;color:#333;margin-top:16px">
+        <tr><td style="padding:4px 12px 4px 0;color:#888">Time</td><td><strong>${elapsedLabel}</strong></td></tr>
+        <tr><td style="padding:4px 12px 4px 0;color:#888">Pace</td><td><strong>${paceLabel}/km</strong></td></tr>
+      </table>
+      <p style="margin-top:16px;font-size:13px;color:#888">Your stats are already updated on your Verve profile.</p>
+      `
+    ),
+  };
+}
+
 export function announcementEmail(title: string, body: string) {
   return {
     subject: `Verve: ${title}`,

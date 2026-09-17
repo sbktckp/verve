@@ -18,10 +18,13 @@ type User = {
   avatarUrl: string | null;
 };
 type Registration = {
+  id: string;
   runId: string;
   bibNumber: string;
   paid: boolean;
   createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
 };
 
 type AuthContextValue = {
@@ -47,12 +50,36 @@ type RegistrationsContextValue = {
   registrations: Registration[];
   isRegistered: (runId: string) => boolean;
   register: (runId: string, paid: boolean) => Promise<Registration>;
+  refreshRegistrations: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const RegistrationsContext = createContext<RegistrationsContextValue | null>(
   null
 );
+
+const REGISTRATION_COLUMNS =
+  "id, run_id, bib_number, paid, created_at, started_at, finished_at";
+
+function mapRegistration(r: {
+  id: string;
+  run_id: string;
+  bib_number: string;
+  paid: boolean;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}): Registration {
+  return {
+    id: r.id,
+    runId: r.run_id,
+    bibNumber: r.bib_number,
+    paid: r.paid,
+    createdAt: r.created_at,
+    startedAt: r.started_at,
+    finishedAt: r.finished_at,
+  };
+}
 
 function randomBib() {
   return `V-${Math.floor(1000 + Math.random() * 8999)}`;
@@ -81,19 +108,23 @@ export function AppProviders({ children }: { children: ReactNode }) {
     async (userId: string) => {
       const { data } = await supabase
         .from("registrations")
-        .select("run_id, bib_number, paid, created_at")
+        .select(REGISTRATION_COLUMNS)
         .eq("user_id", userId);
-      setRegistrations(
-        (data ?? []).map((r) => ({
-          runId: r.run_id,
-          bibNumber: r.bib_number,
-          paid: r.paid,
-          createdAt: r.created_at,
-        }))
-      );
+      setRegistrations((data ?? []).map(mapRegistration));
     },
     [supabase]
   );
+
+  const refreshRegistrations = useCallback(async () => {
+    if (user) await loadRegistrations(user.id);
+  }, [user, loadRegistrations]);
+
+  const hasActiveRace = registrations.some((r) => r.startedAt && !r.finishedAt);
+  useEffect(() => {
+    if (!hasActiveRace) return;
+    const id = setInterval(refreshRegistrations, 15000);
+    return () => clearInterval(id);
+  }, [hasActiveRace, refreshRegistrations]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -105,11 +136,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session: Session | null) => {
+    } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
       const nextUser = toUser(session?.user);
       setUser(nextUser);
       if (nextUser) {
         loadRegistrations(nextUser.id);
+        if (event === "SIGNED_IN") {
+          // Idempotent server-side (profiles.welcome_email_sent) — safe to
+          // call on every login, not just a brand-new account.
+          fetch("/api/emails/welcome", { method: "POST" }).catch(() => {});
+        }
       } else {
         setRegistrations([]);
       }
@@ -173,16 +209,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
       const bibNumber = randomBib();
       const { data, error } = await supabase
         .from("registrations")
-        .insert({ run_id: runId, user_id: user.id, bib_number: bibNumber, paid })
-        .select("run_id, bib_number, paid, created_at")
+        .insert({
+          run_id: runId,
+          user_id: user.id,
+          user_email: user.email,
+          bib_number: bibNumber,
+          paid,
+        })
+        .select(REGISTRATION_COLUMNS)
         .single();
       if (error) throw error;
-      const entry: Registration = {
-        runId: data.run_id,
-        bibNumber: data.bib_number,
-        paid: data.paid,
-        createdAt: data.created_at,
-      };
+      const entry = mapRegistration(data);
       setRegistrations((prev) => [
         ...prev.filter((r) => r.runId !== runId),
         entry,
@@ -211,7 +248,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       }}
     >
       <RegistrationsContext.Provider
-        value={{ registrations, isRegistered, register }}
+        value={{ registrations, isRegistered, register, refreshRegistrations }}
       >
         {children}
       </RegistrationsContext.Provider>

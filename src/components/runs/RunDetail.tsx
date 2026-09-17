@@ -137,11 +137,16 @@ export default function RunDetail({ run }: { run: Run }) {
                 <h2 className="mb-3 font-display text-2xl tracking-wide text-ink">
                   Your Ticket
                 </h2>
-                <Ticket
-                  run={run}
-                  bibNumber={myTicket?.bibNumber ?? "V-0000"}
-                  runnerName={user?.name ?? "Runner"}
-                />
+                {myTicket && (
+                  <Ticket
+                    run={run}
+                    registrationId={myTicket.id}
+                    bibNumber={myTicket.bibNumber}
+                    runnerName={user?.name ?? "Runner"}
+                    startedAt={myTicket.startedAt}
+                    finishedAt={myTicket.finishedAt}
+                  />
+                )}
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

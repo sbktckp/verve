@@ -1,0 +1,150 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { ADMIN_EMAILS } from "@/lib/admin";
+import { mapRun, type RunRow } from "@/lib/mappers";
+import { sendEmail } from "@/lib/email/send";
+import { raceCompletionEmail, raceStartEmail } from "@/lib/email/templates";
+
+function formatElapsed(ms: number) {
+  const totalMin = ms / 60000;
+  const h = Math.floor(totalMin / 60);
+  const m = Math.floor(totalMin % 60);
+  const s = Math.round((totalMin % 1) * 60);
+  return h > 0
+    ? `${h}h ${m}m ${s}s`
+    : `${m}m ${s.toString().padStart(2, "0")}s`;
+}
+
+function formatPace(elapsedMin: number, distanceKm: number) {
+  const paceMinPerKm = elapsedMin / distanceKm;
+  const min = Math.floor(paceMinPerKm);
+  const sec = Math.round((paceMinPerKm - min) * 60);
+  return `${min}:${sec.toString().padStart(2, "0")}`;
+}
+
+export async function POST(request: Request) {
+  const { registrationId } = await request.json();
+  if (!registrationId) {
+    return NextResponse.json(
+      { error: "registrationId is required" },
+      { status: 400 }
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user?.email || !ADMIN_EMAILS.includes(user.email)) {
+    return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+  }
+
+  const { data: registration, error: regError } = await supabase
+    .from("registrations")
+    .select("id, run_id, user_id, user_email, bib_number, started_at, finished_at")
+    .eq("id", registrationId)
+    .maybeSingle();
+  if (regError || !registration) {
+    return NextResponse.json(
+      { error: "Ticket not found" },
+      { status: 404 }
+    );
+  }
+
+  const { data: runRow } = await supabase
+    .from("runs_with_spots")
+    .select("*")
+    .eq("id", registration.run_id)
+    .maybeSingle();
+  if (!runRow) {
+    return NextResponse.json({ error: "Run not found" }, { status: 404 });
+  }
+  const run = mapRun(runRow as RunRow);
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("name")
+    .eq("id", registration.user_id)
+    .maybeSingle();
+  const runnerName = profile?.name ?? "Runner";
+
+  if (registration.finished_at) {
+    return NextResponse.json({
+      action: "already-finished",
+      runnerName,
+      bibNumber: registration.bib_number,
+      runTitle: run.title,
+    });
+  }
+
+  if (!registration.started_at) {
+    const startedAt = new Date().toISOString();
+    const { error: updateError } = await supabase
+      .from("registrations")
+      .update({ started_at: startedAt })
+      .eq("id", registration.id);
+    if (updateError) {
+      return NextResponse.json({ error: updateError.message }, { status: 500 });
+    }
+
+    if (registration.user_email) {
+      const { subject, html } = raceStartEmail(run, registration.bib_number);
+      sendEmail({ to: registration.user_email, subject, html }).catch((e) =>
+        console.error("Failed to send race-start email:", e)
+      );
+    }
+
+    return NextResponse.json({
+      action: "started",
+      runnerName,
+      bibNumber: registration.bib_number,
+      runTitle: run.title,
+      startedAt,
+    });
+  }
+
+  // Second scan: stop the clock.
+  const finishedAt = new Date();
+  const startedAt = new Date(registration.started_at);
+  const elapsedMs = finishedAt.getTime() - startedAt.getTime();
+  const elapsedMin = elapsedMs / 60000;
+
+  const { error: updateError } = await supabase
+    .from("registrations")
+    .update({ finished_at: finishedAt.toISOString() })
+    .eq("id", registration.id);
+  if (updateError) {
+    return NextResponse.json({ error: updateError.message }, { status: 500 });
+  }
+
+  // Reuse the same strava_activities table the manual-verification flow
+  // writes to, so this run's stats show up automatically everywhere
+  // (profile stats, leaderboard, insights).
+  await supabase.from("strava_activities").insert({
+    user_id: registration.user_id,
+    name: run.title,
+    date: run.date,
+    distance_km: run.distanceKm,
+    duration_min: elapsedMin,
+    elevation_m: 0,
+  });
+
+  const elapsedLabel = formatElapsed(elapsedMs);
+  const paceLabel = formatPace(elapsedMin, run.distanceKm);
+
+  if (registration.user_email) {
+    const { subject, html } = raceCompletionEmail(run, elapsedLabel, paceLabel);
+    sendEmail({ to: registration.user_email, subject, html }).catch((e) =>
+      console.error("Failed to send race-completion email:", e)
+    );
+  }
+
+  return NextResponse.json({
+    action: "finished",
+    runnerName,
+    bibNumber: registration.bib_number,
+    runTitle: run.title,
+    elapsedLabel,
+    paceLabel,
+  });
+}

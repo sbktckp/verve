@@ -197,8 +197,11 @@ export default function ProfilePage() {
               <Ticket
                 key={reg.runId}
                 run={run}
+                registrationId={reg.id}
                 bibNumber={reg.bibNumber}
                 runnerName={user.name}
+                startedAt={reg.startedAt}
+                finishedAt={reg.finishedAt}
               />
             ))}
           </div>
