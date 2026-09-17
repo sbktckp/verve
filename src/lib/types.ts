@@ -22,6 +22,14 @@ export type Announcement = {
   pinned?: boolean;
 };
 
+export type Comment = {
+  id: string;
+  announcementId: string;
+  author: string;
+  body: string;
+  date: string;
+};
+
 export type Ticket = {
   id: string;
   runId: string;

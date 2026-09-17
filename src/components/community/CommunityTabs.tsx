@@ -10,6 +10,7 @@ import LeaderboardList from "@/components/community/LeaderboardList";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
+import { ADMIN_EMAILS } from "@/lib/admin";
 import type { Announcement, LeaderboardEntry } from "@/lib/types";
 
 type Tab = "announcements" | "leaderboard" | "directory" | "gallery";
@@ -33,6 +34,7 @@ export default function CommunityTabs({
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const { user } = useAuth();
+  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email);
 
   async function post() {
     if (!draft.trim() || !user) return;
@@ -88,7 +90,7 @@ export default function CommunityTabs({
               <p className="text-xs uppercase tracking-widest text-ink/45">
                 Community feed
               </p>
-              {user && (
+              {isAdmin && (
                 <Button
                   variant="outline-brick"
                   size="md"

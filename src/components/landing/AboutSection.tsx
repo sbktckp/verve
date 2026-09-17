@@ -4,7 +4,7 @@ import CountUp from "@/components/ui/CountUp";
 
 const stats = [
   { value: "900+", label: "Active runners" },
-  { value: "4x", label: "Sessions / week" },
+  { value: "4", label: "Runs / month" },
   { value: "20+", label: "Events hosted" },
 ];
 
