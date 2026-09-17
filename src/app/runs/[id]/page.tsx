@@ -1,6 +1,21 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import RunDetail from "@/components/runs/RunDetail";
 import { getRun } from "@/lib/supabase/queries";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const run = await getRun(id);
+  if (!run) return {};
+  return {
+    title: run.title,
+    description: run.description,
+  };
+}
 
 export default async function RunDetailPage({
   params,
