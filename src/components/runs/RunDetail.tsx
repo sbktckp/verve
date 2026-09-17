@@ -16,6 +16,7 @@ import { formatRunDate } from "@/lib/format";
 import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
+import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import { useAuth, useRegistrations } from "@/lib/store";
 import type { Run } from "@/lib/types";
 
@@ -183,6 +184,9 @@ export default function RunDetail({ run }: { run: Run }) {
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                {!isFull && (
+                  <RegistrationCountdown date={run.date} time={run.time} />
+                )}
                 <Button
                   onClick={startRegister}
                   variant="brick"
