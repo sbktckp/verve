@@ -2,7 +2,7 @@ insert into public.runs (
   id, title, date, time, location, distance_km, fee_inr, spots_total,
   description, pace, image
 ) values (
-  'verve-reborn',
+  'verve-turf-reborn',
   'Verve Reborn',
   '2026-09-19',
   '7:00 AM',
