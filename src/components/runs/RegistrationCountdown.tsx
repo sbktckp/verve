@@ -3,41 +3,18 @@
 import { useEffect, useState } from "react";
 import { Hourglass } from "lucide-react";
 
-// Registration closes 30 minutes before the gun goes off, so runners have
-// bibs assigned and are checked in before the run starts.
-const CUTOFF_BEFORE_START_MIN = 30;
+// Flag-off for Verve Turf Social: 7:00 PM IST on 19 Sept 2026.
+const FLAG_OFF_MS = new Date("2026-09-19T19:00:00+05:30").getTime();
 
-function parseDeadline(date: string, time: string): number {
-  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(time.trim());
-  if (!match) return NaN;
-  let hours = parseInt(match[1], 10);
-  const minutes = parseInt(match[2], 10);
-  const meridiem = match[3].toUpperCase();
-  if (meridiem === "PM" && hours !== 12) hours += 12;
-  if (meridiem === "AM" && hours === 12) hours = 0;
-  const startMs = new Date(
-    `${date}T${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00+05:30`
-  ).getTime();
-  return startMs - CUTOFF_BEFORE_START_MIN * 60 * 1000;
-}
-
-export default function RegistrationCountdown({
-  date,
-  time,
-}: {
-  date: string;
-  time: string;
-}) {
-  const deadline = parseDeadline(date, time);
+export default function RegistrationCountdown() {
   const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
-    if (Number.isNaN(deadline)) return;
-    const tick = () => setRemaining(Math.max(0, deadline - Date.now()));
+    const tick = () => setRemaining(Math.max(0, FLAG_OFF_MS - Date.now()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [deadline]);
+  }, []);
 
   // Avoid a hydration mismatch: server render has no clock, so render
   // nothing until the client has computed the real remaining time.
@@ -54,7 +31,7 @@ export default function RegistrationCountdown({
       <Hourglass className="h-4 w-4 shrink-0 text-brick" />
       <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-widest text-brick">
-          Time left to register
+          Time left to flag off
         </p>
         <p className="mt-0.5 font-display text-lg tracking-wide text-ink sm:text-xl">
           {days > 0 && `${days}d `}

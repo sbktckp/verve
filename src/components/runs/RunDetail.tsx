@@ -131,7 +131,7 @@ export default function RunDetail({ run }: { run: Run }) {
           <DetailStat
             icon={Users}
             label="Spots"
-            value={isFull ? "Full" : `${spotsLeft} left`}
+            value={isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
           />
           <DetailStat
             icon={TicketIcon}
@@ -192,9 +192,7 @@ export default function RunDetail({ run }: { run: Run }) {
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {!isFull && (
-                  <RegistrationCountdown date={run.date} time={run.time} />
-                )}
+                {!isFull && <RegistrationCountdown />}
                 <Button
                   onClick={startRegister}
                   variant="brick"
