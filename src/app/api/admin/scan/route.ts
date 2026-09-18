@@ -23,10 +23,10 @@ function formatPace(elapsedMin: number, distanceKm: number) {
 }
 
 export async function POST(request: Request) {
-  const { registrationId } = await request.json();
-  if (!registrationId) {
+  const { registrationId, runId, bibNumber } = await request.json();
+  if (!registrationId && !(runId && bibNumber)) {
     return NextResponse.json(
-      { error: "registrationId is required" },
+      { error: "registrationId or (runId and bibNumber) is required" },
       { status: 400 }
     );
   }
@@ -39,11 +39,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
 
-  const { data: registration, error: regError } = await supabase
-    .from("registrations")
-    .select("id, run_id, user_id, user_email, bib_number, started_at, finished_at")
-    .eq("id", registrationId)
-    .maybeSingle();
+  // Bib numbers aren't guaranteed globally unique, only meaningful within a
+  // single run, so the manual fallback (used when the QR won't scan) always
+  // looks a runner up scoped to the run it's being entered from rather than
+  // by bib alone.
+  const lookup = registrationId
+    ? supabase
+        .from("registrations")
+        .select(
+          "id, run_id, user_id, user_email, bib_number, started_at, finished_at"
+        )
+        .eq("id", registrationId)
+        .maybeSingle()
+    : supabase
+        .from("registrations")
+        .select(
+          "id, run_id, user_id, user_email, bib_number, started_at, finished_at"
+        )
+        .eq("run_id", runId)
+        .eq("bib_number", bibNumber)
+        .maybeSingle();
+
+  const { data: registration, error: regError } = await lookup;
   if (regError || !registration) {
     return NextResponse.json(
       { error: "Ticket not found" },

@@ -24,6 +24,7 @@ export type RunRow = {
   pace: string;
   image: string;
   more_info_url: string | null;
+  visible_to_email?: string | null;
 };
 
 export function mapRun(row: RunRow): Run {

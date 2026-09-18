@@ -5,17 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { ADMIN_EMAILS } from "@/lib/admin";
 import { getRun } from "@/lib/supabase/queries";
 import { formatRunDateLong } from "@/lib/format";
-
-type RegistrationRow = {
-  id: string;
-  user_id: string;
-  user_email: string | null;
-  bib_number: string;
-  paid: boolean;
-  created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
-};
+import LiveRegistrations, {
+  type RegistrationRow,
+} from "@/components/admin/LiveRegistrations";
 
 export default async function AdminRunRegistrationsPage({
   params,
@@ -78,70 +70,12 @@ export default async function AdminRunRegistrationsPage({
         {formatRunDateLong(run.date)} · {run.time} · {rows.length} registered
       </p>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
-        {rows.length === 0 ? (
-          <p className="p-6 text-sm text-ink/50">No registrations yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/45">
-                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
-                    Name
-                  </th>
-                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
-                    Email
-                  </th>
-                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
-                    Bib
-                  </th>
-                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
-                    Paid
-                  </th>
-                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
-                    Registered
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="border-b border-ink/5 last:border-0"
-                  >
-                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
-                      {nameByUserId.get(r.user_id) ?? "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {r.user_email ?? "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {r.bib_number}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          r.paid
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-amber-100 text-amber-700"
-                        }`}
-                      >
-                        {r.paid ? "Paid" : "Unpaid"}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-ink/50">
-                      {new Date(r.created_at).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                      })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <LiveRegistrations
+        runId={id}
+        distanceKm={run.distanceKm}
+        initialRows={rows}
+        initialNames={Object.fromEntries(nameByUserId)}
+      />
     </div>
   );
 }

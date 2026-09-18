@@ -9,6 +9,7 @@ import {
   type RunRow,
 } from "@/lib/mappers";
 import type { Announcement, LeaderboardEntry, Run } from "@/lib/types";
+import { ADMIN_EMAILS } from "@/lib/admin";
 
 // The `runs_with_spots`/`announcements`/`leaderboard` schema may not be
 // migrated onto the connected Supabase project yet (PGRST205 = table not
@@ -18,8 +19,23 @@ function isMissingSchemaError(error: { code?: string } | null): boolean {
   return error?.code === "PGRST205" || error?.code === "42P01";
 }
 
+// `runs_with_spots` is deliberately not security_invoker (see its
+// definition), so it returns every run regardless of RLS — including ones
+// flagged `visible_to_email` for a single private tester (e.g. a QR/bib
+// scan dry run). That gate has to be enforced here instead: everyone sees
+// public runs, but a `visible_to_email` run only shows for that email or
+// for an admin managing it.
+function isVisible(row: RunRow, viewerEmail: string | null, isAdmin: boolean) {
+  return !row.visible_to_email || isAdmin || row.visible_to_email === viewerEmail;
+}
+
 export async function getRuns(): Promise<Run[]> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email);
+
   const { data, error } = await supabase
     .from("runs_with_spots")
     .select("*")
@@ -28,11 +44,18 @@ export async function getRuns(): Promise<Run[]> {
     if (isMissingSchemaError(error)) return [];
     throw error;
   }
-  return ((data as RunRow[]) ?? []).map(mapRun);
+  return ((data as RunRow[]) ?? [])
+    .filter((row) => isVisible(row, user?.email ?? null, isAdmin))
+    .map(mapRun);
 }
 
 export async function getRun(id: string): Promise<Run | null> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isAdmin = !!user?.email && ADMIN_EMAILS.includes(user.email);
+
   const { data, error } = await supabase
     .from("runs_with_spots")
     .select("*")
@@ -42,7 +65,10 @@ export async function getRun(id: string): Promise<Run | null> {
     if (isMissingSchemaError(error)) return null;
     throw error;
   }
-  return data ? mapRun(data as RunRow) : null;
+  if (!data) return null;
+  const row = data as RunRow;
+  if (!isVisible(row, user?.email ?? null, isAdmin)) return null;
+  return mapRun(row);
 }
 
 export async function getAnnouncements(): Promise<Announcement[]> {
