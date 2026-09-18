@@ -75,7 +75,11 @@ export default function EventAnnouncementCard({
       </motion.div>
 
       {/* Sports */}
-      <motion.div variants={item} className="mt-5 px-5 sm:px-6">
+      <motion.div
+        variants={item}
+        className={`mt-5 px-5 sm:px-6 ${meta.sponsor ? "" : "pb-5 sm:pb-6"}`}
+      >
+
         <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">
           Then, play any (or all)
         </p>
