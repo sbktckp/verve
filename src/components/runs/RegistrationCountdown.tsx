@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { Hourglass } from "lucide-react";
 
-// Flag-off for Verve Turf Social: 7:00 PM IST on 19 Sept 2026.
-const FLAG_OFF_MS = new Date("2026-09-19T19:00:00+05:30").getTime();
+// Flag-off for Verve Turf Social: 7:00 AM IST on 19 Sept 2026.
+const FLAG_OFF_MS = new Date("2026-09-19T07:00:00+05:30").getTime();
 
 export default function RegistrationCountdown() {
   const [remaining, setRemaining] = useState<number | null>(null);
