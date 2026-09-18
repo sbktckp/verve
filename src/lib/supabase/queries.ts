@@ -21,12 +21,17 @@ function isMissingSchemaError(error: { code?: string } | null): boolean {
 
 // `runs_with_spots` is deliberately not security_invoker (see its
 // definition), so it returns every run regardless of RLS — including ones
-// flagged `visible_to_email` for a single private tester (e.g. a QR/bib
-// scan dry run). That gate has to be enforced here instead: everyone sees
-// public runs, but a `visible_to_email` run only shows for that email or
-// for an admin managing it.
+// flagged `visible_to_email` for private testers (e.g. a QR/bib scan dry
+// run). That gate has to be enforced here instead: everyone sees public
+// runs, but a `visible_to_email` run only shows for one of its listed
+// emails (comma-separated) or for an admin managing it.
 function isVisible(row: RunRow, viewerEmail: string | null, isAdmin: boolean) {
-  return !row.visible_to_email || isAdmin || row.visible_to_email === viewerEmail;
+  if (!row.visible_to_email || isAdmin) return true;
+  if (!viewerEmail) return false;
+  return row.visible_to_email
+    .split(",")
+    .map((e) => e.trim())
+    .includes(viewerEmail);
 }
 
 export async function getRuns(): Promise<Run[]> {
