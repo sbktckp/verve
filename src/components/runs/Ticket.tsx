@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, Flag, Timer as TimerIcon, X } from "lucide-react";
+import { CheckCircle2, Flag, Hourglass, Timer as TimerIcon, X } from "lucide-react";
 import QRCode from "qrcode";
 import Sunburst from "@/components/ui/Sunburst";
 import type { Run } from "@/lib/types";
@@ -13,6 +13,7 @@ export default function Ticket({
   registrationId,
   bibNumber,
   runnerName = "Runner",
+  checkedInAt = null,
   startedAt = null,
   finishedAt = null,
 }: {
@@ -20,6 +21,7 @@ export default function Ticket({
   registrationId: string;
   bibNumber: string;
   runnerName?: string;
+  checkedInAt?: string | null;
   startedAt?: string | null;
   finishedAt?: string | null;
 }) {
@@ -45,10 +47,11 @@ export default function Ticket({
         <Info label="Location" value={run.location} className="col-span-2" />
       </div>
 
-      {(startedAt || finishedAt) && (
+      {(checkedInAt || startedAt || finishedAt) && (
         <div className="border-t border-dashed border-cream/25 p-5">
           <RaceStatus
             distanceKm={run.distanceKm}
+            checkedInAt={checkedInAt}
             startedAt={startedAt}
             finishedAt={finishedAt}
           />
@@ -177,10 +180,12 @@ function TicketQr({ registrationId }: { registrationId: string }) {
 // registrations RLS), so a runner can't fake or alter it from their end.
 function RaceStatus({
   distanceKm,
+  checkedInAt,
   startedAt,
   finishedAt,
 }: {
   distanceKm: number;
+  checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
 }) {
@@ -192,7 +197,20 @@ function RaceStatus({
     return () => clearInterval(id);
   }, [startedAt, finishedAt]);
 
-  if (!startedAt) return null;
+  if (!startedAt) {
+    if (!checkedInAt) return null;
+    return (
+      <div className="flex items-center gap-3">
+        <Hourglass className="h-5 w-5 shrink-0 animate-pulse text-amber-400" />
+        <div>
+          <p className="text-sm font-semibold">You&apos;re checked in</p>
+          <p className="mt-1 text-xs text-cream/60">
+            Ready — the timer starts when the run kicks off.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const endMs = finishedAt ? new Date(finishedAt).getTime() : now;
   const elapsedMs = Math.max(0, endMs - new Date(startedAt).getTime());

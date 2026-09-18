@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Flag, PlayCircle, XCircle, Camera, ImagePlus } from "lucide-react";
 
 type ScanResult =
+  | { action: "checked-in"; runnerName: string; bibNumber: string; runTitle: string }
+  | {
+      action: "already-checked-in";
+      runnerName: string;
+      bibNumber: string;
+      runTitle: string;
+    }
   | { action: "started"; runnerName: string; bibNumber: string; runTitle: string }
   | {
       action: "finished";
@@ -198,7 +205,8 @@ export default function ScannerView() {
         Scan Ticket
       </h1>
       <p className="mt-2 text-sm text-ink/60">
-        First scan starts a runner&apos;s timer, second scan finishes it.
+        First scan checks a runner in (ready), the run start sets off
+        everyone&apos;s timer, and the next scan after that finishes it.
       </p>
 
       <div className="relative mt-6 min-h-[320px] overflow-hidden rounded-2xl border border-ink/10 bg-white">
@@ -265,6 +273,8 @@ export default function ScannerView() {
                     ? "text-emerald-600"
                     : result.action === "started"
                     ? "text-brick"
+                    : result.action === "checked-in"
+                    ? "text-amber-700"
                     : "text-ink/50"
                 }`}
               >
@@ -276,6 +286,9 @@ export default function ScannerView() {
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
                 )}
                 <p className="text-sm font-semibold">
+                  {result.action === "checked-in" && "Checked in — ready"}
+                  {result.action === "already-checked-in" &&
+                    "Already checked in, waiting for start"}
                   {result.action === "started" && "Timer started"}
                   {result.action === "finished" && "Timer finished"}
                   {result.action === "already-finished" &&

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Flag, PlayCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Flag, PlayCircle, Timer, XCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export type RegistrationRow = {
@@ -11,6 +11,7 @@ export type RegistrationRow = {
   bib_number: string;
   paid: boolean;
   created_at: string;
+  checked_in_at: string | null;
   started_at: string | null;
   finished_at: string | null;
 };
@@ -36,10 +37,12 @@ function formatPace(elapsedMs: number, distanceKm: number) {
 
 function LiveStatus({
   distanceKm,
+  checkedInAt,
   startedAt,
   finishedAt,
 }: {
   distanceKm: number;
+  checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
 }) {
@@ -51,8 +54,17 @@ function LiveStatus({
     return () => clearInterval(id);
   }, [startedAt, finishedAt]);
 
+  if (!checkedInAt) {
+    return <span className="text-ink/40">Not checked in</span>;
+  }
+
   if (!startedAt) {
-    return <span className="text-ink/40">Not started</span>;
+    return (
+      <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700">
+        <Timer className="h-3.5 w-3.5 shrink-0" />
+        Ready
+      </span>
+    );
   }
 
   const endMs = finishedAt ? new Date(finishedAt).getTime() : now;
@@ -80,16 +92,20 @@ export default function LiveRegistrations({
   distanceKm,
   initialRows,
   initialNames,
+  initialRunStartedAt,
 }: {
   runId: string;
   distanceKm: number;
   initialRows: RegistrationRow[];
   initialNames: Record<string, string>;
+  initialRunStartedAt: string | null;
 }) {
   const [rows, setRows] = useState(initialRows);
   const [names, setNames] = useState(initialNames);
+  const [runStartedAt, setRunStartedAt] = useState(initialRunStartedAt);
   const [bibInput, setBibInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [startingRun, setStartingRun] = useState(false);
   const [message, setMessage] = useState<
     { type: "success" | "error"; text: string } | null
   >(null);
@@ -97,15 +113,20 @@ export default function LiveRegistrations({
 
   const refresh = useCallback(async () => {
     const supabase = createClient();
-    const { data: regs } = await supabase
-      .from("registrations")
-      .select(
-        "id, user_id, user_email, bib_number, paid, created_at, started_at, finished_at"
-      )
-      .eq("run_id", runId)
-      .order("created_at", { ascending: true });
-    if (!mountedRef.current || !regs) return;
-    setRows(regs as RegistrationRow[]);
+    const [{ data: regs }, { data: runRow }] = await Promise.all([
+      supabase
+        .from("registrations")
+        .select(
+          "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
+        )
+        .eq("run_id", runId)
+        .order("created_at", { ascending: true }),
+      supabase.from("runs").select("started_at").eq("id", runId).maybeSingle(),
+    ]);
+    if (!mountedRef.current) return;
+    if (regs) setRows(regs as RegistrationRow[]);
+    if (runRow) setRunStartedAt(runRow.started_at);
+    if (!regs) return;
 
     const userIds = [...new Set(regs.map((r) => r.user_id as string))];
     if (userIds.length) {
@@ -150,6 +171,10 @@ export default function LiveRegistrations({
       const label =
         data.action === "started"
           ? `Bib ${data.bibNumber} — timer started for ${data.runnerName}`
+          : data.action === "checked-in"
+          ? `Bib ${data.bibNumber} — checked in (ready) for ${data.runnerName}`
+          : data.action === "already-checked-in"
+          ? `Bib ${data.bibNumber} already checked in, waiting for start`
           : data.action === "finished"
           ? `Bib ${data.bibNumber} — finished in ${data.elapsedLabel} for ${data.runnerName}`
           : `Bib ${data.bibNumber} already finished`;
@@ -163,8 +188,64 @@ export default function LiveRegistrations({
     }
   }
 
+  async function handleStartRun() {
+    if (startingRun || runStartedAt) return;
+    setStartingRun(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/runs/${runId}/start`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({ type: "error", text: data.error ?? "Couldn't start the run" });
+        return;
+      }
+      setMessage({
+        type: "success",
+        text:
+          data.action === "already-started"
+            ? "Run was already started"
+            : `Run started — timer began for ${data.startedCount} checked-in runner(s)`,
+      });
+      await refresh();
+    } catch {
+      setMessage({ type: "error", text: "Network error, try again" });
+    } finally {
+      if (mountedRef.current) setStartingRun(false);
+    }
+  }
+
+  const readyCount = rows.filter(
+    (r) => r.checked_in_at && !r.started_at && !r.finished_at
+  ).length;
+
   return (
     <div>
+      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+            Race status
+          </p>
+          <p className="mt-1 text-sm font-medium text-ink">
+            {runStartedAt
+              ? `Started at ${new Date(runStartedAt).toLocaleTimeString()}`
+              : `Not started · ${readyCount} checked in and ready`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleStartRun}
+          disabled={startingRun || !!runStartedAt}
+          className="rounded-full bg-brick px-5 py-2.5 text-sm font-semibold text-cream disabled:opacity-50"
+        >
+          {runStartedAt
+            ? "Run started"
+            : startingRun
+            ? "Starting…"
+            : "Start run"}
+        </button>
+      </div>
       <form
         onSubmit={handleManualCheckIn}
         className="mt-8 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:flex-row sm:items-center"
@@ -266,6 +347,7 @@ export default function LiveRegistrations({
                     <td className="whitespace-nowrap px-5 py-3">
                       <LiveStatus
                         distanceKm={distanceKm}
+                        checkedInAt={r.checked_in_at}
                         startedAt={r.started_at}
                         finishedAt={r.finished_at}
                       />

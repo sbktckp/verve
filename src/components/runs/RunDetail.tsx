@@ -65,6 +65,7 @@ export default function RunDetail({ run }: { run: Run }) {
     bibNumber: string;
     paid: boolean;
     createdAt: string;
+    checkedInAt: string | null;
     startedAt: string | null;
     finishedAt: string | null;
   }) {
@@ -183,6 +184,7 @@ export default function RunDetail({ run }: { run: Run }) {
                     registrationId={myTicket.id}
                     bibNumber={myTicket.bibNumber}
                     runnerName={user?.name ?? "Runner"}
+                    checkedInAt={myTicket.checkedInAt}
                     startedAt={myTicket.startedAt}
                     finishedAt={myTicket.finishedAt}
                   />

@@ -200,6 +200,7 @@ export default function ProfilePage() {
                 registrationId={reg.id}
                 bibNumber={reg.bibNumber}
                 runnerName={user.name}
+                checkedInAt={reg.checkedInAt}
                 startedAt={reg.startedAt}
                 finishedAt={reg.finishedAt}
               />

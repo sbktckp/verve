@@ -27,10 +27,16 @@ export default async function AdminRunRegistrationsPage({
   const run = await getRun(id);
   if (!run) notFound();
 
+  const { data: runRow } = await supabase
+    .from("runs")
+    .select("started_at")
+    .eq("id", id)
+    .maybeSingle();
+
   const { data: registrations } = await supabase
     .from("registrations")
     .select(
-      "id, user_id, user_email, bib_number, paid, created_at, started_at, finished_at"
+      "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
     )
     .eq("run_id", id)
     .order("created_at", { ascending: true });
@@ -75,6 +81,7 @@ export default async function AdminRunRegistrationsPage({
         distanceKm={run.distanceKm}
         initialRows={rows}
         initialNames={Object.fromEntries(nameByUserId)}
+        initialRunStartedAt={runRow?.started_at ?? null}
       />
     </div>
   );

@@ -15,6 +15,7 @@ type Registration = {
   bibNumber: string;
   paid: boolean;
   createdAt: string;
+  checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
 };
@@ -89,6 +90,7 @@ export default function CheckoutModal({
               bib_number: string;
               paid: boolean;
               created_at: string;
+              checked_in_at: string | null;
               started_at: string | null;
               finished_at: string | null;
             };
@@ -101,6 +103,7 @@ export default function CheckoutModal({
                   bibNumber: row.bib_number,
                   paid: row.paid,
                   createdAt: row.created_at,
+                  checkedInAt: row.checked_in_at,
                   startedAt: row.started_at,
                   finishedAt: row.finished_at,
                 }),

@@ -23,6 +23,7 @@ type Registration = {
   bibNumber: string;
   paid: boolean;
   createdAt: string;
+  checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
 };
@@ -60,7 +61,7 @@ const RegistrationsContext = createContext<RegistrationsContextValue | null>(
 );
 
 const REGISTRATION_COLUMNS =
-  "id, run_id, bib_number, paid, created_at, started_at, finished_at";
+  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at";
 
 function mapRegistration(r: {
   id: string;
@@ -68,6 +69,7 @@ function mapRegistration(r: {
   bib_number: string;
   paid: boolean;
   created_at: string;
+  checked_in_at: string | null;
   started_at: string | null;
   finished_at: string | null;
 }): Registration {
@@ -77,6 +79,7 @@ function mapRegistration(r: {
     bibNumber: r.bib_number,
     paid: r.paid,
     createdAt: r.created_at,
+    checkedInAt: r.checked_in_at,
     startedAt: r.started_at,
     finishedAt: r.finished_at,
   };
@@ -120,7 +123,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
     if (user) await loadRegistrations(user.id);
   }, [user, loadRegistrations]);
 
-  const hasActiveRace = registrations.some((r) => r.startedAt && !r.finishedAt);
+  // Poll while a runner is checked in but waiting on the admin to start the
+  // run, or once it's running, so "ready" flips to a live timer and a live
+  // timer flips to "finished" without the runner having to reload.
+  const hasActiveRace = registrations.some(
+    (r) => (r.checkedInAt || r.startedAt) && !r.finishedAt
+  );
   useEffect(() => {
     if (!hasActiveRace) return;
     const id = setInterval(refreshRegistrations, 15000);

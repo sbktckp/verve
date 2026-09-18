@@ -47,14 +47,14 @@ export async function POST(request: Request) {
     ? supabase
         .from("registrations")
         .select(
-          "id, run_id, user_id, user_email, bib_number, started_at, finished_at"
+          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at"
         )
         .eq("id", registrationId)
         .maybeSingle()
     : supabase
         .from("registrations")
         .select(
-          "id, run_id, user_id, user_email, bib_number, started_at, finished_at"
+          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at"
         )
         .eq("run_id", runId)
         .eq("bib_number", bibNumber)
@@ -77,6 +77,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Run not found" }, { status: 404 });
   }
   const run = mapRun(runRow as RunRow);
+  const runStartedAt = (runRow as RunRow & { started_at: string | null })
+    .started_at;
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -94,29 +96,54 @@ export async function POST(request: Request) {
     });
   }
 
-  if (!registration.started_at) {
-    const startedAt = new Date().toISOString();
+  if (!registration.checked_in_at) {
+    // First-ever scan: check the runner in. If the admin has already
+    // started the run, a fresh check-in is a late arrival, so their clock
+    // starts immediately rather than waiting on a start that already
+    // happened. Otherwise they're just marked present ("ready") and their
+    // clock starts later, in bulk, when the run is started.
+    const now = new Date().toISOString();
+    const startedAt = runStartedAt ? now : null;
+
     const { error: updateError } = await supabase
       .from("registrations")
-      .update({ started_at: startedAt })
+      .update({ checked_in_at: now, ...(startedAt ? { started_at: startedAt } : {}) })
       .eq("id", registration.id);
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });
     }
 
-    if (registration.user_email) {
-      const { subject, html } = raceStartEmail(run, registration.bib_number);
-      sendEmail({ to: registration.user_email, subject, html }).catch((e) =>
-        console.error("Failed to send race-start email:", e)
-      );
+    if (startedAt) {
+      if (registration.user_email) {
+        const { subject, html } = raceStartEmail(run, registration.bib_number);
+        sendEmail({ to: registration.user_email, subject, html }).catch((e) =>
+          console.error("Failed to send race-start email:", e)
+        );
+      }
+      return NextResponse.json({
+        action: "started",
+        runnerName,
+        bibNumber: registration.bib_number,
+        runTitle: run.title,
+        startedAt,
+      });
     }
 
     return NextResponse.json({
-      action: "started",
+      action: "checked-in",
       runnerName,
       bibNumber: registration.bib_number,
       runTitle: run.title,
-      startedAt,
+    });
+  }
+
+  if (!registration.started_at) {
+    // Checked in, but the admin hasn't started the run yet — nothing to do.
+    return NextResponse.json({
+      action: "already-checked-in",
+      runnerName,
+      bibNumber: registration.bib_number,
+      runTitle: run.title,
     });
   }
 

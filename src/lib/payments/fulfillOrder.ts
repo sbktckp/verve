@@ -14,6 +14,7 @@ type RegistrationRow = {
   bib_number: string;
   paid: boolean;
   created_at: string;
+  checked_in_at: string | null;
   started_at: string | null;
   finished_at: string | null;
 };
@@ -64,7 +65,9 @@ export async function fulfillRazorpayOrder(
       razorpay_order_id: razorpayOrderId,
       razorpay_payment_id: razorpayPaymentId,
     })
-    .select("id, run_id, bib_number, paid, created_at, started_at, finished_at")
+    .select(
+      "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
+    )
     .single();
 
   if (error) {
@@ -74,7 +77,9 @@ export async function fulfillRazorpayOrder(
     if (error.code === "23505") {
       const { data: already } = await supabase
         .from("registrations")
-        .select("id, run_id, bib_number, paid, created_at, started_at, finished_at")
+        .select(
+          "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
+        )
         .eq("run_id", runId)
         .eq("user_id", userId)
         .maybeSingle();
