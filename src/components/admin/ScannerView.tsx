@@ -286,7 +286,7 @@ export default function ScannerView() {
                   <CheckCircle2 className="h-5 w-5 shrink-0" />
                 )}
                 <p className="text-sm font-semibold">
-                  {result.action === "checked-in" && "Checked in — ready"}
+                  {result.action === "checked-in" && "Checked in, ready"}
                   {result.action === "already-checked-in" &&
                     "Already checked in, waiting for start"}
                   {result.action === "started" && "Timer started"}

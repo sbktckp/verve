@@ -170,13 +170,13 @@ export default function LiveRegistrations({
       }
       const label =
         data.action === "started"
-          ? `Bib ${data.bibNumber} — timer started for ${data.runnerName}`
+          ? `Bib ${data.bibNumber}: timer started for ${data.runnerName}`
           : data.action === "checked-in"
-          ? `Bib ${data.bibNumber} — checked in (ready) for ${data.runnerName}`
+          ? `Bib ${data.bibNumber}: checked in (ready) for ${data.runnerName}`
           : data.action === "already-checked-in"
           ? `Bib ${data.bibNumber} already checked in, waiting for start`
           : data.action === "finished"
-          ? `Bib ${data.bibNumber} — finished in ${data.elapsedLabel} for ${data.runnerName}`
+          ? `Bib ${data.bibNumber}: finished in ${data.elapsedLabel} for ${data.runnerName}`
           : `Bib ${data.bibNumber} already finished`;
       setMessage({ type: "success", text: label });
       setBibInput("");
@@ -206,7 +206,7 @@ export default function LiveRegistrations({
         text:
           data.action === "already-started"
             ? "Run was already started"
-            : `Run started — timer began for ${data.startedCount} checked-in runner(s)`,
+            : `Run started. Timer began for ${data.startedCount} checked-in runner(s)`,
       });
       await refresh();
     } catch {

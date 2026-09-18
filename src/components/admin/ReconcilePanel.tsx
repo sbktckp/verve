@@ -75,7 +75,7 @@ export default function ReconcilePanel() {
             <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               {result.created.length === 0
-                ? "Nothing was missing — every captured payment already has a ticket."
+                ? "Nothing was missing. Every captured payment already has a ticket."
                 : `Created ${result.created.length} missing registration${result.created.length === 1 ? "" : "s"}`}
             </p>
             {result.created.length > 0 && (
@@ -93,7 +93,7 @@ export default function ReconcilePanel() {
           {result.skipped.length > 0 && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-semibold text-amber-800">
-                {result.skipped.length} payment{result.skipped.length === 1 ? "" : "s"} skipped — needs a manual look
+                {result.skipped.length} payment{result.skipped.length === 1 ? "" : "s"} skipped, needs a manual look
               </p>
               <ul className="mt-3 divide-y divide-amber-200/70 text-sm">
                 {result.skipped.map((s) => (

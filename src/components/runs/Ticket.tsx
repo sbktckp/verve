@@ -205,7 +205,7 @@ function RaceStatus({
         <div>
           <p className="text-sm font-semibold">You&apos;re checked in</p>
           <p className="mt-1 text-xs text-cream/60">
-            Ready — the timer starts when the run kicks off.
+            Ready. The timer starts when the run kicks off.
           </p>
         </div>
       </div>
