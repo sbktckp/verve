@@ -215,6 +215,18 @@ export default function RunDetail({ run }: { run: Run }) {
             )}
           </AnimatePresence>
         </div>
+        <div className="mt-6 text-center">
+          <a
+            href={`mailto:patilsmit2006@gmail.com?subject=${encodeURIComponent(
+              `Payment issue - ${run.title}`
+            )}&body=${encodeURIComponent(
+              `Hi,\n\nI'm having a payment-related issue with this run (e.g. money deducted but no ticket received).\n\nRun: ${run.title}\nDate: ${run.date}\n\nDetails:\n`
+            )}`}
+            className="text-xs font-semibold text-ink/50 underline underline-offset-4 hover:text-brick"
+          >
+            Facing a payment issue? Contact us
+          </a>
+        </div>
       </div>
 
       <AnimatePresence>
