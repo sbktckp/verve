@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, Users, Info } from "lucide-react";
+import { Home, CalendarDays, Users, Info, ShieldCheck } from "lucide-react";
 import { clsx } from "clsx";
+import { useAuth } from "@/lib/store";
+import { ADMIN_EMAILS } from "@/lib/admin";
 
-const items = [
+const baseItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/runs", label: "Runs", icon: CalendarDays },
   { href: "/community", label: "Community", icon: Users },
@@ -14,6 +16,11 @@ const items = [
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email);
+  const items = isAdmin
+    ? [...baseItems, { href: "/admin", label: "Admin", icon: ShieldCheck }]
+    : baseItems;
 
   return (
     <nav

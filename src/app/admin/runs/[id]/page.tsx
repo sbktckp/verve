@@ -82,47 +82,64 @@ export default async function AdminRunRegistrationsPage({
         {rows.length === 0 ? (
           <p className="p-6 text-sm text-ink/50">No registrations yet.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/45">
-                <th className="px-5 py-3 font-semibold">Name</th>
-                <th className="px-5 py-3 font-semibold">Email</th>
-                <th className="px-5 py-3 font-semibold">Bib</th>
-                <th className="px-5 py-3 font-semibold">Paid</th>
-                <th className="px-5 py-3 font-semibold">Registered</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-b border-ink/5 last:border-0">
-                  <td className="px-5 py-3 font-medium text-ink">
-                    {nameByUserId.get(r.user_id) ?? "—"}
-                  </td>
-                  <td className="px-5 py-3 text-ink/70">
-                    {r.user_email ?? "—"}
-                  </td>
-                  <td className="px-5 py-3 text-ink/70">{r.bib_number}</td>
-                  <td className="px-5 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                        r.paid
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-amber-100 text-amber-700"
-                      }`}
-                    >
-                      {r.paid ? "Paid" : "Unpaid"}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3 text-ink/50">
-                    {new Date(r.created_at).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/45">
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Name
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Email
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Bib
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Paid
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Registered
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr
+                    key={r.id}
+                    className="border-b border-ink/5 last:border-0"
+                  >
+                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
+                      {nameByUserId.get(r.user_id) ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
+                      {r.user_email ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
+                      {r.bib_number}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          r.paid
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-700"
+                        }`}
+                      >
+                        {r.paid ? "Paid" : "Unpaid"}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/50">
+                      {new Date(r.created_at).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
