@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Flag, Timer as TimerIcon } from "lucide-react";
+import { createPortal } from "react-dom";
+import { CheckCircle2, Flag, Timer as TimerIcon, X } from "lucide-react";
 import QRCode from "qrcode";
 import Sunburst from "@/components/ui/Sunburst";
 import type { Run } from "@/lib/types";
@@ -93,10 +94,13 @@ function Info({
 
 function TicketQr({ registrationId }: { registrationId: string }) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(registrationId, { margin: 0, width: 112 }).then((url) => {
+    // Generate once at a size that still looks crisp blown up full-screen —
+    // the thumbnail just scales it down.
+    QRCode.toDataURL(registrationId, { margin: 1, width: 640 }).then((url) => {
       if (!cancelled) setDataUrl(url);
     });
     return () => {
@@ -104,11 +108,65 @@ function TicketQr({ registrationId }: { registrationId: string }) {
     };
   }, [registrationId]);
 
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [expanded]);
+
   return (
-    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-cream p-1.5">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {dataUrl && <img src={dataUrl} alt="Check-in QR code" className="h-full w-full" />}
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => dataUrl && setExpanded(true)}
+        disabled={!dataUrl}
+        aria-label="Enlarge check-in QR code"
+        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-cream p-1.5 transition-transform active:scale-95"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {dataUrl && <img src={dataUrl} alt="Check-in QR code" className="h-full w-full" />}
+      </button>
+
+      {expanded &&
+        dataUrl &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-ink/95 p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Check-in QR code, enlarged"
+            onClick={() => setExpanded(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              aria-label="Close"
+              className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-cream/10 text-cream"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div
+              className="w-full max-w-sm rounded-3xl bg-cream p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={dataUrl} alt="Check-in QR code" className="h-full w-full" />
+            </div>
+            <p className="text-sm font-medium text-cream/70">
+              Hold steady for the scanner · tap anywhere to close
+            </p>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 
