@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Flag, PlayCircle, Timer, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Flag,
+  PlayCircle,
+  ScrollText,
+  Timer,
+  Trophy,
+  XCircle,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export type RegistrationRow = {
@@ -17,6 +25,15 @@ export type RegistrationRow = {
 };
 
 const POLL_MS = 5000;
+
+type LogKind = "register" | "checkin" | "start" | "finish";
+
+const LOG_STYLE: Record<LogKind, string> = {
+  register: "text-ink/60",
+  checkin: "font-medium text-amber-700",
+  start: "font-semibold text-brick",
+  finish: "font-semibold text-emerald-700",
+};
 
 function formatElapsed(ms: number) {
   const totalSec = Math.floor(Math.max(0, ms) / 1000);
@@ -220,6 +237,38 @@ export default function LiveRegistrations({
     (r) => r.checked_in_at && !r.started_at && !r.finished_at
   ).length;
 
+  // Same distance for everyone, so the lowest elapsed time is also the best pace.
+  const leaderboard = rows
+    .filter((r) => r.started_at && r.finished_at)
+    .map((r) => ({
+      row: r,
+      elapsedMs:
+        new Date(r.finished_at as string).getTime() -
+        new Date(r.started_at as string).getTime(),
+    }))
+    .sort((a, b) => a.elapsedMs - b.elapsedMs);
+
+  const logEvents: { at: string; text: string; kind: LogKind }[] = [];
+  if (runStartedAt) {
+    logEvents.push({ at: runStartedAt, text: "Run started", kind: "start" });
+  }
+  for (const r of rows) {
+    const who = `${names[r.user_id] ?? r.user_email ?? "Runner"} (${r.bib_number})`;
+    logEvents.push({ at: r.created_at, text: `${who} registered`, kind: "register" });
+    if (r.checked_in_at) {
+      logEvents.push({ at: r.checked_in_at, text: `${who} checked in`, kind: "checkin" });
+    }
+    if (r.finished_at) {
+      const elapsed = r.started_at
+        ? ` in ${formatElapsed(
+            new Date(r.finished_at).getTime() - new Date(r.started_at).getTime()
+          )}`
+        : "";
+      logEvents.push({ at: r.finished_at, text: `${who} finished${elapsed}`, kind: "finish" });
+    }
+  }
+  logEvents.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+
   return (
     <div>
       <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -357,6 +406,70 @@ export default function LiveRegistrations({
               </tbody>
             </table>
           </div>
+        )}
+      </div>
+
+      <h2 className="mt-10 flex items-center gap-2 font-display text-2xl tracking-wide text-ink">
+        <Trophy className="h-5 w-5 text-brick" /> Leaderboard
+      </h2>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
+        {leaderboard.length === 0 ? (
+          <p className="p-6 text-sm text-ink/50">No finishers yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/45">
+                  <th className="px-5 py-3 font-semibold">Rank</th>
+                  <th className="px-5 py-3 font-semibold">Name</th>
+                  <th className="px-5 py-3 font-semibold">Bib</th>
+                  <th className="px-5 py-3 font-semibold">Time</th>
+                  <th className="px-5 py-3 font-semibold">Pace</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leaderboard.map(({ row, elapsedMs }, i) => (
+                  <tr key={row.id} className="border-b border-ink/5 last:border-0">
+                    <td className="whitespace-nowrap px-5 py-3 font-bold text-brick">
+                      {i + 1}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
+                      {names[row.user_id] ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
+                      {row.bib_number}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
+                      {formatElapsed(elapsedMs)}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 font-semibold text-ink">
+                      {formatPace(elapsedMs, distanceKm)}/km
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <h2 className="mt-10 flex items-center gap-2 font-display text-2xl tracking-wide text-ink">
+        <ScrollText className="h-5 w-5 text-brick" /> Run log
+      </h2>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
+        {logEvents.length === 0 ? (
+          <p className="p-6 text-sm text-ink/50">Nothing has happened yet.</p>
+        ) : (
+          <ul className="max-h-96 divide-y divide-ink/5 overflow-y-auto">
+            {logEvents.map((e, i) => (
+              <li key={i} className="flex items-baseline gap-3 px-5 py-2.5 text-sm">
+                <span className="w-20 shrink-0 tabular-nums text-xs text-ink/45">
+                  {new Date(e.at).toLocaleTimeString()}
+                </span>
+                <span className={LOG_STYLE[e.kind]}>{e.text}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

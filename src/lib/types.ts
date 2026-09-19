@@ -77,3 +77,13 @@ export type LeaderboardEntry = {
   runsAttended: number;
   isYou?: boolean;
 };
+
+export type DirectoryEntry = {
+  id: string;
+  name: string;
+  initials: string;
+  runTitle: string;
+  distanceKm: number;
+  // null = checked in at the turf but did not run
+  elapsedSeconds: number | null;
+};

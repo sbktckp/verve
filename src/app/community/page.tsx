@@ -1,11 +1,16 @@
 import Reveal from "@/components/ui/Reveal";
 import CommunityTabs from "@/components/community/CommunityTabs";
-import { getAnnouncements, getLeaderboard } from "@/lib/supabase/queries";
+import {
+  getAnnouncements,
+  getDirectory,
+  getLeaderboard,
+} from "@/lib/supabase/queries";
 
 export default async function CommunityPage() {
-  const [announcements, leaderboard] = await Promise.all([
+  const [announcements, leaderboard, directory] = await Promise.all([
     getAnnouncements(),
     getLeaderboard(),
+    getDirectory(),
   ]);
 
   return (
@@ -22,6 +27,7 @@ export default async function CommunityPage() {
       <CommunityTabs
         initialAnnouncements={announcements}
         leaderboard={leaderboard}
+        directory={directory}
       />
     </div>
   );

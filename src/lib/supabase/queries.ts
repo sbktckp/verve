@@ -8,7 +8,12 @@ import {
   type LeaderboardRow,
   type RunRow,
 } from "@/lib/mappers";
-import type { Announcement, LeaderboardEntry, Run } from "@/lib/types";
+import type {
+  Announcement,
+  DirectoryEntry,
+  LeaderboardEntry,
+  Run,
+} from "@/lib/types";
 import { ADMIN_EMAILS } from "@/lib/admin";
 
 // The `runs_with_spots`/`announcements`/`leaderboard` schema may not be
@@ -122,4 +127,28 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   return ((data as LeaderboardRow[]) ?? []).map((row) =>
     mapLeaderboardEntry(row, user?.id)
   );
+}
+
+export async function getDirectory(): Promise<DirectoryEntry[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("run_directory")
+    .select("registration_id, name, run_title, distance_km, elapsed_seconds");
+  if (error) {
+    if (isMissingSchemaError(error)) return [];
+    throw error;
+  }
+  return (data ?? []).map((row) => ({
+    id: row.registration_id as string,
+    name: row.name as string,
+    initials: (row.name as string)
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase(),
+    runTitle: row.run_title as string,
+    distanceKm: Number(row.distance_km),
+    elapsedSeconds: row.elapsed_seconds as number | null,
+  }));
 }
