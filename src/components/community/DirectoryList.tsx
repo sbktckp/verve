@@ -32,16 +32,17 @@ function Person({
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{entry.name}</p>
-        <p className="truncate text-xs text-ink/45">{entry.runTitle}</p>
       </div>
       {right}
     </div>
   );
 }
 
-export default function DirectoryList({
+function RunGroup({
+  title,
   entries,
 }: {
+  title: string;
   entries: DirectoryEntry[];
 }) {
   const ran = entries
@@ -55,6 +56,56 @@ export default function DirectoryList({
     .filter((e) => e.elapsedSeconds === null)
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  return (
+    <section>
+      <h3 className="font-display text-2xl tracking-wide text-ink">{title}</h3>
+
+      <p className="mb-3 mt-4 text-xs font-bold uppercase tracking-widest text-brick">
+        Ran ({ran.length})
+      </p>
+      <div className="space-y-2">
+        {ran.map((e, i) => (
+          <Person
+            key={e.id}
+            entry={e}
+            right={
+              <div className="shrink-0 text-right">
+                <p className="font-display text-lg text-ink">
+                  <span className="mr-2 text-sm text-brick">#{i + 1}</span>
+                  {formatTime(e.elapsedSeconds as number)}
+                </p>
+                <p className="text-xs text-ink/45">
+                  {formatPace(e.elapsedSeconds as number, e.distanceKm)}/km
+                </p>
+              </div>
+            }
+          />
+        ))}
+        {ran.length === 0 && (
+          <p className="text-sm text-ink/50">No finishers yet.</p>
+        )}
+      </div>
+
+      <p className="mb-3 mt-6 text-xs font-bold uppercase tracking-widest text-ink/50">
+        Came to the turf, didn&apos;t run ({turfOnly.length})
+      </p>
+      <div className="space-y-2">
+        {turfOnly.map((e) => (
+          <Person key={e.id} entry={e} />
+        ))}
+        {turfOnly.length === 0 && (
+          <p className="text-sm text-ink/50">Nobody yet.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function DirectoryList({
+  entries,
+}: {
+  entries: DirectoryEntry[];
+}) {
   if (entries.length === 0) {
     return (
       <p className="text-center text-sm text-ink/50">
@@ -64,49 +115,16 @@ export default function DirectoryList({
     );
   }
 
-  return (
-    <div className="space-y-8">
-      <section>
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-brick">
-          Ran ({ran.length})
-        </h3>
-        <div className="space-y-2">
-          {ran.map((e, i) => (
-            <Person
-              key={e.id}
-              entry={e}
-              right={
-                <div className="shrink-0 text-right">
-                  <p className="font-display text-lg text-ink">
-                    <span className="mr-2 text-sm text-brick">#{i + 1}</span>
-                    {formatTime(e.elapsedSeconds as number)}
-                  </p>
-                  <p className="text-xs text-ink/45">
-                    {formatPace(e.elapsedSeconds as number, e.distanceKm)}/km
-                  </p>
-                </div>
-              }
-            />
-          ))}
-          {ran.length === 0 && (
-            <p className="text-sm text-ink/50">No finishers yet.</p>
-          )}
-        </div>
-      </section>
+  const byRun = new Map<string, DirectoryEntry[]>();
+  for (const e of entries) {
+    byRun.set(e.runTitle, [...(byRun.get(e.runTitle) ?? []), e]);
+  }
 
-      <section>
-        <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-ink/50">
-          Came to the turf, didn&apos;t run ({turfOnly.length})
-        </h3>
-        <div className="space-y-2">
-          {turfOnly.map((e) => (
-            <Person key={e.id} entry={e} />
-          ))}
-          {turfOnly.length === 0 && (
-            <p className="text-sm text-ink/50">Nobody yet.</p>
-          )}
-        </div>
-      </section>
+  return (
+    <div className="space-y-10">
+      {[...byRun].map(([title, group]) => (
+        <RunGroup key={title} title={title} entries={group} />
+      ))}
     </div>
   );
 }
