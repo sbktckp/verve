@@ -17,15 +17,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const [{ data: runRow }, { data: existing }] = await Promise.all([
-    supabase.from("runs_with_spots").select("*").eq("id", runId).maybeSingle(),
-    supabase
-      .from("registrations")
-      .select("id")
-      .eq("run_id", runId)
-      .eq("user_id", user.id)
-      .maybeSingle(),
-  ]);
+  const [{ data: runRow }, { data: runMeta }, { data: existing }] =
+    await Promise.all([
+      supabase
+        .from("runs_with_spots")
+        .select("*")
+        .eq("id", runId)
+        .maybeSingle(),
+      supabase.from("runs").select("started_at").eq("id", runId).maybeSingle(),
+      supabase
+        .from("registrations")
+        .select("id")
+        .eq("run_id", runId)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
   if (!runRow) {
     return NextResponse.json({ error: "Run not found" }, { status: 404 });
   }
@@ -33,7 +39,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Already registered" }, { status: 409 });
   }
 
-  const run = mapRun(runRow as RunRow);
+  const run = mapRun(runRow as RunRow, runMeta?.started_at);
+  if (run.registrationClosed) {
+    return NextResponse.json(
+      { error: "Registration for this run is closed" },
+      { status: 400 },
+    );
+  }
   if (run.feeInr <= 0) {
     return NextResponse.json({ error: "This run is free" }, { status: 400 });
   }
@@ -48,7 +60,7 @@ export async function POST(request: Request) {
   if (amountPaise < 100) {
     return NextResponse.json(
       { error: "Amount must be at least ₹1" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -64,7 +76,7 @@ export async function POST(request: Request) {
     console.error("Razorpay order creation failed:", e);
     return NextResponse.json(
       { error: "Could not create payment order" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 

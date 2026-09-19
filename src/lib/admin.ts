@@ -5,4 +5,5 @@
 export const ADMIN_EMAILS = [
   "patilsmit2006@gmail.com",
   "admin2@example.com",
+  "admin3@example.com",
 ];

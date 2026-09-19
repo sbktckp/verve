@@ -40,6 +40,7 @@ export default function RunDetail({ run }: { run: Run }) {
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
+  const closed = run.registrationClosed;
   const registered = isRegistered(run.id);
   const myTicket = registrations.find((r) => r.runId === run.id);
 
@@ -131,7 +132,7 @@ export default function RunDetail({ run }: { run: Run }) {
           <DetailStat
             icon={Users}
             label="Spots"
-            value={isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
+            value={closed ? "Closed" : isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
           />
           <DetailStat
             icon={TicketIcon}
@@ -192,15 +193,17 @@ export default function RunDetail({ run }: { run: Run }) {
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {!isFull && <RegistrationCountdown />}
+                {!isFull && !closed && <RegistrationCountdown />}
                 <Button
                   onClick={startRegister}
                   variant="brick"
                   size="lg"
                   className="w-full"
-                  disabled={isFull || registering}
+                  disabled={closed || isFull || registering}
                 >
-                  {isFull
+                  {closed
+                    ? "Registration closed"
+                    : isFull
                     ? "Run is full"
                     : run.feeInr === 0
                     ? "RSVP - Free"

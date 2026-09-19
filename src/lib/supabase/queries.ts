@@ -39,6 +39,17 @@ function isVisible(row: RunRow, viewerEmail: string | null, isAdmin: boolean) {
     .includes(viewerEmail);
 }
 
+// runs_with_spots predates runs.started_at and does not expose it, so read it
+// straight from the (publicly selectable) runs table.
+async function getStartedAtByRun(
+  supabase: Awaited<ReturnType<typeof createClient>>
+) {
+  const { data } = await supabase.from("runs").select("id, started_at");
+  return new Map(
+    (data ?? []).map((r) => [r.id as string, r.started_at as string | null])
+  );
+}
+
 export async function getRuns(): Promise<Run[]> {
   const supabase = await createClient();
   const {
@@ -54,9 +65,10 @@ export async function getRuns(): Promise<Run[]> {
     if (isMissingSchemaError(error)) return [];
     throw error;
   }
+  const startedAt = await getStartedAtByRun(supabase);
   return ((data as RunRow[]) ?? [])
     .filter((row) => isVisible(row, user?.email ?? null, isAdmin))
-    .map(mapRun);
+    .map((row) => mapRun(row, startedAt.get(row.id)));
 }
 
 export async function getRun(id: string): Promise<Run | null> {
@@ -78,7 +90,8 @@ export async function getRun(id: string): Promise<Run | null> {
   if (!data) return null;
   const row = data as RunRow;
   if (!isVisible(row, user?.email ?? null, isAdmin)) return null;
-  return mapRun(row);
+  const startedAt = await getStartedAtByRun(supabase);
+  return mapRun(row, startedAt.get(row.id));
 }
 
 export async function getAnnouncements(): Promise<Announcement[]> {

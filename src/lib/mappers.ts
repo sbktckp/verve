@@ -27,7 +27,20 @@ export type RunRow = {
   visible_to_email?: string | null;
 };
 
-export function mapRun(row: RunRow): Run {
+// Registration and payment shut once the admin starts the run, or once its
+// date (IST) is in the past, whichever comes first.
+export function isRegistrationClosed(
+  date: string,
+  startedAt: string | null | undefined
+): boolean {
+  if (startedAt) return true;
+  const todayIst = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  return date < todayIst;
+}
+
+export function mapRun(row: RunRow, startedAt?: string | null): Run {
   return {
     id: row.id,
     title: row.title,
@@ -42,6 +55,7 @@ export function mapRun(row: RunRow): Run {
     pace: row.pace,
     image: row.image,
     moreInfoUrl: row.more_info_url,
+    registrationClosed: isRegistrationClosed(row.date, startedAt),
   };
 }
 

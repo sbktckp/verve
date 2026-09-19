@@ -15,6 +15,7 @@ const imageGradients: Record<string, string> = {
 export default function RunCard({ run }: { run: Run }) {
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
+  const closed = run.registrationClosed;
 
   return (
     <Link
@@ -75,8 +76,8 @@ export default function RunCard({ run }: { run: Run }) {
           </div>
           <div className="flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 shrink-0" />
-            <span className={isFull ? "font-semibold text-brick" : ""}>
-              {isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
+            <span className={closed || isFull ? "font-semibold text-brick" : ""}>
+              {closed ? "Completed" : isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
             </span>
           </div>
         </div>

@@ -12,6 +12,7 @@ export type Run = {
   pace: string;
   image: string; // gradient key, used to pick a themed placeholder
   moreInfoUrl: string | null;
+  registrationClosed: boolean; // run has started or its date has passed
 };
 
 export type EventMeta = {
