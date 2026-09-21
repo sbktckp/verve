@@ -6,6 +6,7 @@ import type {
   Run,
   StravaActivity,
 } from "./types";
+import { formatPace, paceSecPerKm } from "./stats";
 
 // Row shapes as they come back from Supabase (snake_case) — kept minimal,
 // only the columns each mapper actually reads.
@@ -91,12 +92,12 @@ export type LeaderboardRow = {
   total_km: number;
   runs_attended: number;
   avatar_url?: string | null;
+  total_seconds?: number | null;
 };
 
 export function mapLeaderboardEntry(
   row: LeaderboardRow,
-  currentUserId?: string,
-  paceSecPerKm: number | null = null
+  currentUserId?: string
 ): LeaderboardEntry {
   return {
     id: row.user_id,
@@ -109,7 +110,10 @@ export function mapLeaderboardEntry(
       .toUpperCase(),
     totalKm: Number(row.total_km),
     runsAttended: row.runs_attended,
-    paceSecPerKm,
+    paceSecPerKm: paceSecPerKm(
+      Number(row.total_seconds ?? 0),
+      Number(row.total_km)
+    ),
     avatarUrl: row.avatar_url ?? null,
     isYou: row.user_id === currentUserId,
   };
@@ -125,17 +129,16 @@ export type StravaActivityRow = {
 };
 
 export function mapStravaActivity(row: StravaActivityRow): StravaActivity {
-  const paceMinPerKm = row.duration_min / row.distance_km;
-  const min = Math.floor(paceMinPerKm);
-  const sec = Math.round((paceMinPerKm - min) * 60);
+  const durationMin = Number(row.duration_min);
+  const distanceKm = Number(row.distance_km);
   return {
     id: row.id,
     name: row.name,
     date: row.date,
-    distanceKm: row.distance_km,
-    durationMin: row.duration_min,
-    paceMinKm: `${min}:${sec.toString().padStart(2, "0")}`,
-    elevationM: row.elevation_m,
+    distanceKm,
+    durationMin,
+    paceMinKm: formatPace(paceSecPerKm(durationMin * 60, distanceKm)),
+    elevationM: Number(row.elevation_m),
   };
 }
 

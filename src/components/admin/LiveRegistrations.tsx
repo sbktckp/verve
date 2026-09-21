@@ -11,6 +11,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  formatDuration,
+  formatPace as formatPaceLabel,
+  paceSecPerKm,
+} from "@/lib/stats";
 
 export type RegistrationRow = {
   id: string;
@@ -35,21 +40,16 @@ const LOG_STYLE: Record<LogKind, string> = {
   finish: "font-semibold text-emerald-700",
 };
 
+// Live clock: floor so a running timer never shows a second early.
 function formatElapsed(ms: number) {
-  const totalSec = Math.floor(Math.max(0, ms) / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return h > 0
-    ? `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
-    : `${m}:${s.toString().padStart(2, "0")}`;
+  return formatDuration(Math.floor(Math.max(0, ms) / 1000));
 }
 
+// Final results round to whole seconds, matching the stored result.
 function formatPace(elapsedMs: number, distanceKm: number) {
-  const paceMinPerKm = elapsedMs / 60000 / distanceKm;
-  const min = Math.floor(paceMinPerKm);
-  const sec = Math.round((paceMinPerKm - min) * 60);
-  return `${min}:${sec.toString().padStart(2, "0")}`;
+  return formatPaceLabel(
+    paceSecPerKm(Math.round(Math.max(0, elapsedMs) / 1000), distanceKm)
+  );
 }
 
 function LiveStatus({

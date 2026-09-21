@@ -122,27 +122,11 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
     throw error;
   }
 
-  // Tie-breaker: average pace over each runner's timed club runs.
-  const { data: timed } = await supabase
-    .from("run_directory")
-    .select("user_id, distance_km, elapsed_seconds")
-    .not("elapsed_seconds", "is", null);
-  const totals = new Map<string, { sec: number; km: number }>();
-  for (const t of timed ?? []) {
-    const cur = totals.get(t.user_id as string) ?? { sec: 0, km: 0 };
-    cur.sec += t.elapsed_seconds as number;
-    cur.km += Number(t.distance_km);
-    totals.set(t.user_id as string, cur);
-  }
-
-  return ((data as LeaderboardRow[]) ?? []).map((row) => {
-    const t = totals.get(row.user_id);
-    return mapLeaderboardEntry(
-      row,
-      user?.id,
-      t && t.km > 0 ? t.sec / t.km : null
-    );
-  });
+  // Pace comes from the view's total_seconds / total_km (same rows, so it is
+  // a true distance-weighted average of exactly the distance being ranked).
+  return ((data as LeaderboardRow[]) ?? []).map((row) =>
+    mapLeaderboardEntry(row, user?.id)
+  );
 }
 
 export async function getRunResults(runId: string): Promise<RunResult[]> {

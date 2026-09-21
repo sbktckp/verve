@@ -1,33 +1,25 @@
 import { Trophy } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import type { RunResult } from "@/lib/types";
-
-function formatTime(totalSec: number) {
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  return h > 0
-    ? `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`
-    : `${m}:${s.toString().padStart(2, "0")}`;
-}
-
-function formatPace(totalSec: number, distanceKm: number) {
-  const perKm = totalSec / distanceKm;
-  const min = Math.floor(perKm / 60);
-  const sec = Math.round(perKm % 60);
-  return sec === 60
-    ? `${min + 1}:00`
-    : `${min}:${sec.toString().padStart(2, "0")}`;
-}
+import {
+  compareRacePace,
+  formatDuration,
+  formatPace,
+  paceSecPerKm,
+  rankEntries,
+} from "@/lib/stats";
 
 export default function RunLeaderboard({ results }: { results: RunResult[] }) {
-  const finishers = results
-    .filter((r) => r.elapsedSeconds !== null)
-    .sort(
-      (a, b) =>
-        (a.elapsedSeconds as number) / a.distanceKm -
-        (b.elapsedSeconds as number) / b.distanceKm
-    );
+  // Fastest pace first; identical times share a rank.
+  const finishers = rankEntries(
+    results.filter((r) => r.elapsedSeconds !== null),
+    (a, b) =>
+      compareRacePace(
+        { elapsedSeconds: a.elapsedSeconds as number, distanceKm: a.distanceKm },
+        { elapsedSeconds: b.elapsedSeconds as number, distanceKm: b.distanceKm }
+      ),
+    (a, b) => a.name.localeCompare(b.name)
+  );
   const turfOnly = results
     .filter((r) => r.elapsedSeconds === null)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -55,10 +47,10 @@ export default function RunLeaderboard({ results }: { results: RunResult[] }) {
                 </tr>
               </thead>
               <tbody>
-                {finishers.map((r, i) => (
+                {finishers.map(({ item: r, rank }) => (
                   <tr key={r.id} className="border-b border-ink/5 last:border-0">
                     <td className="whitespace-nowrap px-5 py-3 font-bold text-brick">
-                      {i + 1}
+                      {rank}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
                       <span className="flex items-center gap-2.5">
@@ -71,10 +63,13 @@ export default function RunLeaderboard({ results }: { results: RunResult[] }) {
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {formatTime(r.elapsedSeconds as number)}
+                      {formatDuration(r.elapsedSeconds as number)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 font-semibold text-ink">
-                      {formatPace(r.elapsedSeconds as number, r.distanceKm)}/km
+                      {formatPace(
+                        paceSecPerKm(r.elapsedSeconds as number, r.distanceKm)
+                      )}
+                      /km
                     </td>
                   </tr>
                 ))}

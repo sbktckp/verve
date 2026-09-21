@@ -24,13 +24,17 @@ import {
   type StravaActivityRow,
 } from "@/lib/mappers";
 import type { Run, StravaActivity, AttendanceEntry } from "@/lib/types";
+import {
+  averagePaceSecPerKm,
+  compareOverall,
+  compareRacePace,
+  formatPace,
+  formatTotalTime,
+  ordinal,
+  paceSecPerKm,
+  rankEntries,
+} from "@/lib/stats";
 
-function ordinal(n: number) {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  const suffix = { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
-  return `${n}${suffix}`;
-}
 
 export default function ProfilePage() {
   const { user, ready, signOut } = useAuth();
@@ -74,17 +78,32 @@ export default function ProfilePage() {
         setActivities(rows.map(mapStravaActivity));
       });
 
+    // Same comparator as the community leaderboard, so the position shown
+    // here always matches the rank on that page.
     supabase
       .from("leaderboard")
-      .select("user_id, total_km")
+      .select("user_id, total_km, total_seconds")
       .then(({ data }) => {
-        const rows = (data as { user_id: string; total_km: number }[]) ?? [];
-        const mine = rows.find((r) => r.user_id === user.id);
+        const rows =
+          (data as {
+            user_id: string;
+            total_km: number;
+            total_seconds: number | null;
+          }[]) ?? [];
+        const ranked = rankEntries(
+          rows.map((r) => ({
+            id: r.user_id,
+            totalKm: Number(r.total_km),
+            paceSecPerKm: paceSecPerKm(
+              Number(r.total_seconds ?? 0),
+              Number(r.total_km)
+            ),
+          })),
+          compareOverall
+        );
+        const mine = ranked.find((r) => r.item.id === user.id);
         if (!mine) return;
-        const ahead = rows.filter(
-          (r) => Number(r.total_km) > Number(mine.total_km)
-        ).length;
-        setStanding({ position: ahead + 1, total: rows.length });
+        setStanding({ position: mine.rank, total: rows.length });
       });
 
     supabase
@@ -110,14 +129,24 @@ export default function ProfilePage() {
           total: number;
         }[] = [];
         for (const [runId, rows] of byRun) {
-          const mine = rows.find((r) => r.user_id === user.id);
+          const ranked = rankEntries(rows, (a, b) =>
+            compareRacePace(
+              {
+                elapsedSeconds: a.elapsed_seconds,
+                distanceKm: Number(a.distance_km),
+              },
+              {
+                elapsedSeconds: b.elapsed_seconds,
+                distanceKm: Number(b.distance_km),
+              }
+            )
+          );
+          const mine = ranked.find((r) => r.item.user_id === user.id);
           if (!mine) continue;
-          const pace = (r: Row) => r.elapsed_seconds / Number(r.distance_km);
-          const ahead = rows.filter((r) => pace(r) < pace(mine)).length;
           out.push({
             runId,
-            title: mine.run_title,
-            position: ahead + 1,
+            title: mine.item.run_title,
+            position: mine.rank,
             total: rows.length,
           });
         }
@@ -162,15 +191,19 @@ export default function ProfilePage() {
   });
 
   const hasVerifiedActivity = activities.length > 0;
-  const totalDurationMin = activities.reduce((s, a) => s + a.durationMin, 0);
+  const totalSeconds = activities.reduce((s, a) => s + a.durationMin * 60, 0);
   const monthlyStats = {
-    totalKm: Math.round(activities.reduce((s, a) => s + a.distanceKm, 0) * 10) / 10,
+    totalKm: Math.round(activities.reduce((s, a) => s + a.distanceKm, 0) * 100) / 100,
     totalRuns: activities.length,
-    avgPace: hasVerifiedActivity ? activities[0].paceMinKm : "-",
-    totalTimeLabel:
-      totalDurationMin >= 60
-        ? `${Math.floor(totalDurationMin / 60)}h ${Math.round(totalDurationMin % 60)}m`
-        : `${Math.round(totalDurationMin)}m`,
+    // Distance-weighted: total time / total distance across every run.
+    avgPace: hasVerifiedActivity
+      ? formatPace(
+          averagePaceSecPerKm(
+            activities.map((a) => ({ seconds: a.durationMin * 60, km: a.distanceKm }))
+          )
+        )
+      : "-",
+    totalTimeLabel: formatTotalTime(totalSeconds),
   };
 
   return (

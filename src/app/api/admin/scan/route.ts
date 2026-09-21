@@ -4,23 +4,8 @@ import { ADMIN_EMAILS } from "@/lib/admin";
 import { mapRun, type RunRow } from "@/lib/mappers";
 import { sendEmail } from "@/lib/email/send";
 import { raceCompletionEmail, raceStartEmail } from "@/lib/email/templates";
+import { formatDurationLong, formatPace, paceSecPerKm } from "@/lib/stats";
 
-function formatElapsed(ms: number) {
-  const totalMin = ms / 60000;
-  const h = Math.floor(totalMin / 60);
-  const m = Math.floor(totalMin % 60);
-  const s = Math.round((totalMin % 1) * 60);
-  return h > 0
-    ? `${h}h ${m}m ${s}s`
-    : `${m}m ${s.toString().padStart(2, "0")}s`;
-}
-
-function formatPace(elapsedMin: number, distanceKm: number) {
-  const paceMinPerKm = elapsedMin / distanceKm;
-  const min = Math.floor(paceMinPerKm);
-  const sec = Math.round((paceMinPerKm - min) * 60);
-  return `${min}:${sec.toString().padStart(2, "0")}`;
-}
 
 export async function POST(request: Request) {
   const { registrationId, runId, bibNumber } = await request.json();
@@ -150,8 +135,12 @@ export async function POST(request: Request) {
   // Second scan: stop the clock.
   const finishedAt = new Date();
   const startedAt = new Date(registration.started_at);
-  const elapsedMs = finishedAt.getTime() - startedAt.getTime();
-  const elapsedMin = elapsedMs / 60000;
+  // Whole seconds, rounded once: the same value the run_directory view
+  // derives, so the email, the leaderboard and the stored activity agree.
+  const elapsedSec = Math.max(
+    0,
+    Math.round((finishedAt.getTime() - startedAt.getTime()) / 1000)
+  );
 
   const { error: updateError } = await supabase
     .from("registrations")
@@ -169,12 +158,12 @@ export async function POST(request: Request) {
     name: run.title,
     date: run.date,
     distance_km: run.distanceKm,
-    duration_min: elapsedMin,
+    duration_min: elapsedSec / 60,
     elevation_m: 0,
   });
 
-  const elapsedLabel = formatElapsed(elapsedMs);
-  const paceLabel = formatPace(elapsedMin, run.distanceKm);
+  const elapsedLabel = formatDurationLong(elapsedSec);
+  const paceLabel = formatPace(paceSecPerKm(elapsedSec, run.distanceKm));
 
   if (registration.user_email) {
     const { subject, html } = raceCompletionEmail(run, elapsedLabel, paceLabel);

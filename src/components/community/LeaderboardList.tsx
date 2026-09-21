@@ -5,6 +5,7 @@ import Sunburst from "@/components/ui/Sunburst";
 import Avatar from "@/components/ui/Avatar";
 import { useAuth } from "@/lib/store";
 import type { LeaderboardEntry } from "@/lib/types";
+import { compareOverall, formatPace, rankEntries } from "@/lib/stats";
 
 const RANK_ACCENT: Record<number, string> = {
   1: "text-brick",
@@ -12,28 +13,21 @@ const RANK_ACCENT: Record<number, string> = {
   3: "text-ink/50",
 };
 
-function formatPace(secPerKm: number) {
-  const min = Math.floor(secPerKm / 60);
-  const sec = Math.round(secPerKm % 60);
-  return sec === 60
-    ? `${min + 1}:00`
-    : `${min}:${sec.toString().padStart(2, "0")}`;
-}
-
 export default function LeaderboardList({
   entries,
 }: {
   entries: LeaderboardEntry[];
 }) {
   const { user } = useAuth();
-  // Distance first; equal distance is settled by faster average pace.
-  const sorted = [...entries].sort(
-    (a, b) =>
-      b.totalKm - a.totalKm ||
-      (a.paceSecPerKm ?? Infinity) - (b.paceSecPerKm ?? Infinity)
+  // Distance first; equal distance is settled by faster average pace. Exact
+  // ties share a rank (display order within a tie: more runs, then name).
+  const ranked = rankEntries(
+    entries,
+    compareOverall,
+    (a, b) => b.runsAttended - a.runsAttended || a.name.localeCompare(b.name)
   );
 
-  if (sorted.length === 0) {
+  if (ranked.length === 0) {
     return (
       <p className="text-center text-sm text-ink/50">
         No mileage logged yet - connect Strava from your profile to show up
@@ -44,8 +38,7 @@ export default function LeaderboardList({
 
   return (
     <div className="space-y-2">
-      {sorted.map((entry, i) => {
-        const rank = i + 1;
+      {ranked.map(({ item: entry, rank }) => {
         const displayName = entry.isYou && user ? user.name : entry.name;
         return (
           <div
@@ -88,12 +81,12 @@ export default function LeaderboardList({
               <p className="text-xs text-ink/45">
                 {entry.runsAttended} runs
                 {entry.paceSecPerKm !== null &&
-                  ` · ${formatPace(entry.paceSecPerKm)}/km`}
+                  ` · ${formatPace(entry.paceSecPerKm)}/km avg`}
               </p>
             </div>
 
             <p className="shrink-0 font-display text-lg text-ink">
-              {entry.totalKm.toFixed(1)}
+              {(Math.round(entry.totalKm * 100) / 100).toFixed(2)}
               <span className="ml-1 text-xs font-sans font-normal text-ink/45">km</span>
             </p>
           </div>
