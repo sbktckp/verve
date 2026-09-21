@@ -62,11 +62,11 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-display text-[16vw] leading-[0.85] tracking-tight sm:text-7xl md:text-8xl lg:text-[8.5rem]"
+            className="font-display text-[12vw] leading-[0.85] tracking-tight sm:text-6xl md:text-7xl lg:text-[6.5rem]"
           >
-            RUN WITH
+            VERVE FOR ALL,
             <br />
-            <span className="text-outline">THE PACK</span>
+            <span className="text-outline">ALL OF VERVE</span>
           </motion.h1>
 
           <motion.p
