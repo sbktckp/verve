@@ -10,12 +10,16 @@ import {
 } from "react";
 import type { Session, User as SupabaseUser } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { prepareAvatar } from "@/lib/avatar";
 
 type User = {
   id: string;
   name: string;
   email: string;
+  // effective picture: an uploaded one, else the Google one
   avatarUrl: string | null;
+  googleAvatarUrl: string | null;
+  avatarCustom: boolean;
 };
 type Registration = {
   id: string;
@@ -45,6 +49,8 @@ type AuthContextValue = {
     nonce: string
   ) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  updateAvatar: (file: File) => Promise<{ error: string | null }>;
+  resetAvatar: () => Promise<{ error: string | null }>;
 };
 
 type RegistrationsContextValue = {
@@ -99,7 +105,31 @@ function toUser(supabaseUser: SupabaseUser | null | undefined): User | null {
     (supabaseUser.user_metadata?.avatar_url as string | undefined) ||
     (supabaseUser.user_metadata?.picture as string | undefined) ||
     null;
-  return { id: supabaseUser.id, name, email: supabaseUser.email ?? "", avatarUrl };
+  return {
+    id: supabaseUser.id,
+    name,
+    email: supabaseUser.email ?? "",
+    avatarUrl,
+    googleAvatarUrl: avatarUrl,
+    avatarCustom: false,
+  };
+}
+
+const AVATAR_BUCKET = "avatars";
+
+function isValidAvatarUrl(url: string | null | undefined): url is string {
+  return !!url && url.length <= 2048 && /^https:\/\//.test(url);
+}
+
+// Path of one of our own uploaded avatar files inside the bucket, or null
+// for anything else (e.g. a Google URL).
+function ownedAvatarPath(url: string | null, userId: string): string | null {
+  if (!url) return null;
+  const marker = `/${AVATAR_BUCKET}/`;
+  const i = url.indexOf(marker);
+  if (i === -1) return null;
+  const path = decodeURIComponent(url.slice(i + marker.length).split("?")[0]);
+  return path.startsWith(`${userId}/`) ? path : null;
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -123,6 +153,55 @@ export function AppProviders({ children }: { children: ReactNode }) {
     if (user) await loadRegistrations(user.id);
   }, [user, loadRegistrations]);
 
+  // The picture shown across the app lives on profiles.avatar_url. The auth
+  // session only knows the Google picture, so overlay the profile on top, and
+  // keep the Google picture in sync unless the member uploaded their own.
+  const loadProfile = useCallback(
+    async (u: User) => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("avatar_url, avatar_custom")
+        .eq("id", u.id)
+        .maybeSingle();
+      // Columns missing (migration not applied) or a transient error: keep
+      // showing the Google picture from the session.
+      if (error || !data) return;
+      const custom = !!data.avatar_custom;
+      let url: string | null = data.avatar_url ?? null;
+      if (
+        !custom &&
+        isValidAvatarUrl(u.googleAvatarUrl) &&
+        u.googleAvatarUrl !== url
+      ) {
+        const { error: syncError } = await supabase
+          .from("profiles")
+          .update({ avatar_url: u.googleAvatarUrl })
+          .eq("id", u.id);
+        if (!syncError) url = u.googleAvatarUrl;
+      }
+      setUser((prev) =>
+        prev && prev.id === u.id
+          ? {
+              ...prev,
+              avatarUrl: url ?? prev.googleAvatarUrl,
+              avatarCustom: custom,
+            }
+          : prev
+      );
+    },
+    [supabase]
+  );
+
+  // Auth events re-emit the session (token refresh etc.); keep the profile
+  // picture we already resolved rather than reverting to the Google one.
+  const applyAuthUser = useCallback((next: User | null) => {
+    setUser((prev) =>
+      next && prev && prev.id === next.id
+        ? { ...next, avatarUrl: prev.avatarUrl, avatarCustom: prev.avatarCustom }
+        : next
+    );
+  }, []);
+
   // Poll while a runner is checked in but waiting on the admin to start the
   // run, or once it's running, so "ready" flips to a live timer and a live
   // timer flips to "finished" without the runner having to reload.
@@ -138,18 +217,22 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       const nextUser = toUser(session?.user);
-      setUser(nextUser);
+      applyAuthUser(nextUser);
       setReady(true);
-      if (nextUser) loadRegistrations(nextUser.id);
+      if (nextUser) {
+        loadRegistrations(nextUser.id);
+        loadProfile(nextUser);
+      }
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
       const nextUser = toUser(session?.user);
-      setUser(nextUser);
+      applyAuthUser(nextUser);
       if (nextUser) {
         loadRegistrations(nextUser.id);
+        loadProfile(nextUser);
         if (event === "SIGNED_IN") {
           // Idempotent server-side (profiles.welcome_email_sent) — safe to
           // call on every login, not just a brand-new account.
@@ -161,7 +244,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     });
 
     return () => subscription.unsubscribe();
-  }, [supabase, loadRegistrations]);
+  }, [supabase, loadRegistrations, loadProfile, applyAuthUser]);
 
   const signInWithPassword = useCallback(
     async (email: string, password: string) => {
@@ -206,6 +289,69 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
   }, [supabase]);
+
+  const updateAvatar = useCallback(
+    async (file: File) => {
+      if (!user) return { error: "Sign in first." };
+      let blob: Blob;
+      try {
+        blob = await prepareAvatar(file);
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : "Invalid image." };
+      }
+
+      const path = `${user.id}/avatar-${Date.now()}.jpg`;
+      const { error: uploadError } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .upload(path, blob, {
+          contentType: "image/jpeg",
+          cacheControl: "31536000",
+        });
+      if (uploadError) return { error: uploadError.message };
+
+      const { data: pub } = supabase.storage
+        .from(AVATAR_BUCKET)
+        .getPublicUrl(path);
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: pub.publicUrl, avatar_custom: true })
+        .eq("id", user.id);
+      if (updateError) {
+        // Don't leave an orphaned file behind.
+        await supabase.storage.from(AVATAR_BUCKET).remove([path]);
+        return { error: updateError.message };
+      }
+
+      const oldPath = ownedAvatarPath(user.avatarUrl, user.id);
+      if (oldPath && oldPath !== path) {
+        // Best effort: the new picture is already saved.
+        await supabase.storage.from(AVATAR_BUCKET).remove([oldPath]);
+      }
+      setUser((prev) =>
+        prev ? { ...prev, avatarUrl: pub.publicUrl, avatarCustom: true } : prev
+      );
+      return { error: null };
+    },
+    [supabase, user]
+  );
+
+  const resetAvatar = useCallback(async () => {
+    if (!user) return { error: "Sign in first." };
+    const google = isValidAvatarUrl(user.googleAvatarUrl)
+      ? user.googleAvatarUrl
+      : null;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ avatar_url: google, avatar_custom: false })
+      .eq("id", user.id);
+    if (error) return { error: error.message };
+    const oldPath = ownedAvatarPath(user.avatarUrl, user.id);
+    if (oldPath) await supabase.storage.from(AVATAR_BUCKET).remove([oldPath]);
+    setUser((prev) =>
+      prev ? { ...prev, avatarUrl: google, avatarCustom: false } : prev
+    );
+    return { error: null };
+  }, [supabase, user]);
 
   const isRegistered = useCallback(
     (runId: string) => registrations.some((r) => r.runId === runId),
@@ -261,6 +407,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
         signUpWithPassword,
         signInWithGoogleIdToken,
         signOut,
+        updateAvatar,
+        resetAvatar,
       }}
     >
       <RegistrationsContext.Provider

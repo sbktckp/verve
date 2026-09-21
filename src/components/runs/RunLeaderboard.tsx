@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import Avatar from "@/components/ui/Avatar";
 import type { RunResult } from "@/lib/types";
 
 function formatTime(totalSec: number) {
@@ -60,7 +61,14 @@ export default function RunLeaderboard({ results }: { results: RunResult[] }) {
                       {i + 1}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
-                      {r.name}
+                      <span className="flex items-center gap-2.5">
+                        <Avatar
+                          name={r.name}
+                          src={r.avatarUrl}
+                          className="h-7 w-7 text-[10px]"
+                        />
+                        {r.name}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
                       {formatTime(r.elapsedSeconds as number)}
@@ -89,7 +97,14 @@ export default function RunLeaderboard({ results }: { results: RunResult[] }) {
           </summary>
           <ul className="mt-3 space-y-1.5 text-sm text-ink/70">
             {turfOnly.map((r) => (
-              <li key={r.id}>{r.name}</li>
+              <li key={r.id} className="flex items-center gap-2.5">
+                <Avatar
+                  name={r.name}
+                  src={r.avatarUrl}
+                  className="h-7 w-7 text-[10px]"
+                />
+                {r.name}
+              </li>
             ))}
           </ul>
         </details>

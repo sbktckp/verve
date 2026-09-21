@@ -90,6 +90,7 @@ export type LeaderboardRow = {
   name: string;
   total_km: number;
   runs_attended: number;
+  avatar_url?: string | null;
 };
 
 export function mapLeaderboardEntry(
@@ -109,6 +110,7 @@ export function mapLeaderboardEntry(
     totalKm: Number(row.total_km),
     runsAttended: row.runs_attended,
     paceSecPerKm,
+    avatarUrl: row.avatar_url ?? null,
     isYou: row.user_id === currentUserId,
   };
 }

@@ -78,6 +78,7 @@ export type LeaderboardEntry = {
   runsAttended: number;
   // average pace over timed runs, seconds per km; null if never timed
   paceSecPerKm: number | null;
+  avatarUrl: string | null;
   isYou?: boolean;
 };
 
@@ -85,6 +86,7 @@ export type RunResult = {
   id: string;
   name: string;
   initials: string;
+  avatarUrl: string | null;
   distanceKm: number;
   // null = checked in at the turf but did not run
   elapsedSeconds: number | null;

@@ -149,7 +149,7 @@ export async function getRunResults(runId: string): Promise<RunResult[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("run_directory")
-    .select("registration_id, name, distance_km, elapsed_seconds")
+    .select("*")
     .eq("run_id", runId);
   if (error) {
     if (isMissingSchemaError(error)) return [];
@@ -165,6 +165,7 @@ export async function getRunResults(runId: string): Promise<RunResult[]> {
       .slice(0, 2)
       .toUpperCase(),
     distanceKm: Number(row.distance_km),
+    avatarUrl: (row.avatar_url as string | null | undefined) ?? null,
     elapsedSeconds: row.elapsed_seconds as number | null,
   }));
 }

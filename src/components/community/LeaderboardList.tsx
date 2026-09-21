@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import Sunburst from "@/components/ui/Sunburst";
+import Avatar from "@/components/ui/Avatar";
 import { useAuth } from "@/lib/store";
 import type { LeaderboardEntry } from "@/lib/types";
 
@@ -71,9 +72,11 @@ export default function LeaderboardList({
               )}
             </div>
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink/10 text-sm font-semibold text-ink">
-              {entry.initials}
-            </div>
+            <Avatar
+              name={displayName}
+              src={entry.isYou && user?.avatarUrl ? user.avatarUrl : entry.avatarUrl}
+              className="h-10 w-10"
+            />
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-ink">
