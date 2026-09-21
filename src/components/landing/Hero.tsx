@@ -8,6 +8,34 @@ import Sunburst from "@/components/ui/Sunburst";
 import RunnerGroup from "./RunnerGroup";
 import { useAuth } from "@/lib/store";
 
+const LINE_ONE = ["VERVE", "FOR", "ALL,"];
+const LINE_TWO = ["ALL", "OF", "VERVE"];
+
+// Each word rises out of a clipped box, so the headline reads as a
+// staggered "cut-in" instead of one block fading up.
+function Word({
+  children,
+  delay,
+  className,
+}: {
+  children: string;
+  delay: number;
+  className?: string;
+}) {
+  return (
+    <span className="inline-block overflow-hidden pb-[0.06em]">
+      <motion.span
+        initial={{ y: "110%", rotate: 4 }}
+        animate={{ y: "0%", rotate: 0 }}
+        transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+        className={`inline-block ${className ?? ""}`}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
 export default function Hero() {
   const { user, ready } = useAuth();
   const sectionRef = useRef<HTMLElement>(null);
@@ -45,7 +73,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-flex w-fit items-center gap-2 self-center rounded-full border border-cream/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-cream/80 sm:self-start"
+          className="inline-flex w-fit items-center gap-2 self-start rounded-full border border-cream/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-cream/80"
         >
           <motion.span
             animate={{ rotate: 360 }}
@@ -57,23 +85,47 @@ export default function Hero() {
           East India&apos;s Premier Running Club
         </motion.div>
 
-        <div className="mt-6 flex flex-1 flex-col items-center text-center sm:mt-8 sm:items-start sm:text-left">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-display text-[12vw] leading-[0.85] tracking-tight sm:text-6xl md:text-7xl lg:text-[6.5rem]"
+        <div className="mt-6 flex flex-1 flex-col items-start text-left sm:mt-8">
+          <h1
+            aria-label="Verve for all, all of Verve"
+            className="group font-display text-[min(10vw,7.5rem)] leading-[0.88] tracking-tight"
           >
-            VERVE FOR ALL,
-            <br />
-            <span className="text-outline">ALL OF VERVE</span>
-          </motion.h1>
+            <span className="flex flex-wrap gap-x-[0.25em]" aria-hidden>
+              {LINE_ONE.map((w, i) => (
+                <Word key={w} delay={0.05 + i * 0.09}>
+                  {w}
+                </Word>
+              ))}
+            </span>
+            <span
+              className="mt-[0.04em] flex flex-wrap items-center gap-x-[0.25em]"
+              aria-hidden
+            >
+              {LINE_TWO.map((w, i) => (
+                <Word
+                  key={w + i}
+                  delay={0.35 + i * 0.09}
+                  className="text-outline transition-colors duration-500 group-hover:text-cream"
+                >
+                  {w}
+                </Word>
+              ))}
+              <motion.span
+                initial={{ opacity: 0, scale: 0.4 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6, delay: 0.7 }}
+                className="inline-flex h-[0.7em] w-[0.7em] text-cream"
+              >
+                <Sunburst spin spikes={14} className="h-full w-full" />
+              </motion.span>
+            </span>
+          </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="mt-6 max-w-md text-balance text-base text-cream/85 sm:text-lg"
+            transition={{ duration: 0.6, delay: 0.75 }}
+            className="mt-8 max-w-md text-balance text-base text-cream/85 sm:text-lg"
           >
             Verve Run Club unites hundreds of runners across structured
             training sessions, race-day events, and a community built on
@@ -83,7 +135,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
+            transition={{ duration: 0.6, delay: 0.85 }}
             className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
           >
             {ready && user ? (
@@ -100,6 +152,34 @@ export default function Hero() {
 
         <RunnerGroup className="relative mt-10 h-40 w-full sm:h-56 md:h-64" />
       </motion.div>
+
+      {/* endless ticker repeating the tagline */}
+      <div
+        aria-hidden
+        className="relative z-10 overflow-hidden border-y border-cream/20 bg-ink/10 py-2.5"
+      >
+        <motion.div
+          animate={{ x: ["0%", "-50%"] }}
+          transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+          className="flex w-max whitespace-nowrap"
+        >
+          {[0, 1].map((k) => (
+            <div key={k} className="flex shrink-0 items-center">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <span
+                  key={i}
+                  className="flex items-center font-display text-lg tracking-widest text-cream/90 sm:text-xl"
+                >
+                  VERVE FOR ALL
+                  <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
+                  <span className="text-outline">ALL OF VERVE</span>
+                  <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </div>
 
       <motion.div
         initial={{ opacity: 0 }}
