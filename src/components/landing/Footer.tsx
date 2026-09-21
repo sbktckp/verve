@@ -8,6 +8,7 @@ const clubLinks = [
   { href: "/", label: "Home" },
   { href: "/runs", label: "Runs" },
   { href: "/community", label: "Community" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
 ];
 

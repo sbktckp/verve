@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, Users, Info, ShieldCheck } from "lucide-react";
+import { Home, CalendarDays, Users, Images, Info, ShieldCheck } from "lucide-react";
 import { clsx } from "clsx";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/store";
@@ -12,6 +12,7 @@ const baseItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/runs", label: "Runs", icon: CalendarDays },
   { href: "/community", label: "Community", icon: Users },
+  { href: "/gallery", label: "Gallery", icon: Images },
   { href: "/about", label: "About", icon: Info },
 ];
 
