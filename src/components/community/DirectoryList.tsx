@@ -1,4 +1,7 @@
+import { ChevronDown } from "lucide-react";
 import type { DirectoryEntry } from "@/lib/types";
+
+const TOP_N = 20;
 
 function formatTime(totalSec: number) {
   const h = Math.floor(totalSec / 3600);
@@ -41,27 +44,43 @@ function Person({
 function RunGroup({
   title,
   entries,
+  defaultOpen,
 }: {
   title: string;
   entries: DirectoryEntry[];
+  defaultOpen: boolean;
 }) {
-  const ran = entries
+  const allRan = entries
     .filter((e) => e.elapsedSeconds !== null)
     .sort(
       (a, b) =>
         (a.elapsedSeconds as number) / a.distanceKm -
         (b.elapsedSeconds as number) / b.distanceKm
     );
+  const ran = allRan.slice(0, TOP_N);
   const turfOnly = entries
     .filter((e) => e.elapsedSeconds === null)
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <section>
-      <h3 className="font-display text-2xl tracking-wide text-ink">{title}</h3>
+    <details
+      open={defaultOpen}
+      className="group rounded-2xl border border-ink/10 bg-white/40 p-4"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <div>
+          <h3 className="font-display text-2xl tracking-wide text-ink">
+            {title}
+          </h3>
+          <p className="text-xs text-ink/45">
+            {allRan.length} ran, {turfOnly.length} at the turf
+          </p>
+        </div>
+        <ChevronDown className="h-5 w-5 shrink-0 text-ink/50 transition-transform group-open:rotate-180" />
+      </summary>
 
       <p className="mb-3 mt-4 text-xs font-bold uppercase tracking-widest text-brick">
-        Ran ({ran.length})
+        Ran ({allRan.length})
       </p>
       <div className="space-y-2">
         {ran.map((e, i) => (
@@ -84,6 +103,11 @@ function RunGroup({
         {ran.length === 0 && (
           <p className="text-sm text-ink/50">No finishers yet.</p>
         )}
+        {allRan.length > TOP_N && (
+          <p className="text-center text-xs text-ink/45">
+            Showing the top {TOP_N} of {allRan.length} finishers.
+          </p>
+        )}
       </div>
 
       <p className="mb-3 mt-6 text-xs font-bold uppercase tracking-widest text-ink/50">
@@ -97,7 +121,7 @@ function RunGroup({
           <p className="text-sm text-ink/50">Nobody yet.</p>
         )}
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -121,9 +145,14 @@ export default function DirectoryList({
   }
 
   return (
-    <div className="space-y-10">
-      {[...byRun].map(([title, group]) => (
-        <RunGroup key={title} title={title} entries={group} />
+    <div className="space-y-4">
+      {[...byRun].map(([title, group], i) => (
+        <RunGroup
+          key={title}
+          title={title}
+          entries={group}
+          defaultOpen={i === 0}
+        />
       ))}
     </div>
   );

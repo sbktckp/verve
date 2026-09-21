@@ -25,12 +25,23 @@ import {
 } from "@/lib/mappers";
 import type { Run, StravaActivity, AttendanceEntry } from "@/lib/types";
 
+function ordinal(n: number) {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  const suffix = { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
+  return `${n}${suffix}`;
+}
+
 export default function ProfilePage() {
   const { user, ready, signOut } = useAuth();
   const { registrations } = useRegistrations();
   const [runsById, setRunsById] = useState<Record<string, Run>>({});
   const [activities, setActivities] = useState<StravaActivity[]>([]);
   const [attendance, setAttendance] = useState<AttendanceEntry[]>([]);
+  const [standing, setStanding] = useState<{
+    position: number;
+    total: number;
+  } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -58,6 +69,19 @@ export default function ProfilePage() {
       .then(({ data }) => {
         const rows = (data as StravaActivityRow[]) ?? [];
         setActivities(rows.map(mapStravaActivity));
+      });
+
+    supabase
+      .from("leaderboard")
+      .select("user_id, total_km")
+      .then(({ data }) => {
+        const rows = (data as { user_id: string; total_km: number }[]) ?? [];
+        const mine = rows.find((r) => r.user_id === user.id);
+        if (!mine) return;
+        const ahead = rows.filter(
+          (r) => Number(r.total_km) > Number(mine.total_km)
+        ).length;
+        setStanding({ position: ahead + 1, total: rows.length });
       });
 
     supabase
@@ -148,6 +172,23 @@ export default function ProfilePage() {
           <LogOut className="h-5 w-5" />
         </button>
       </Reveal>
+
+      {standing && (
+        <Reveal delay={0.03} className="mt-8">
+          <div className="rounded-2xl border border-brick/30 bg-brick/5 p-4">
+            <p className="text-xs font-bold uppercase tracking-widest text-brick">
+              Your position
+            </p>
+            <p className="mt-1 text-sm text-ink">
+              You are currently{" "}
+              <span className="font-display text-xl">
+                {ordinal(standing.position)}
+              </span>{" "}
+              out of {standing.total} registered runners.
+            </p>
+          </div>
+        </Reveal>
+      )}
 
       <Reveal delay={0.05} className="mt-8">
         <StreakCard attendance={attendance} />
