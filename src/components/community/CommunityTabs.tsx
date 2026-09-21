@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
-import ComingSoon from "@/components/ui/ComingSoon";
 import AnnouncementCard from "@/components/community/AnnouncementCard";
 import LeaderboardList from "@/components/community/LeaderboardList";
 import Button from "@/components/ui/Button";
@@ -16,12 +15,11 @@ import type {
   LeaderboardEntry,
 } from "@/lib/types";
 
-type Tab = "announcements" | "leaderboard" | "gallery";
+type Tab = "announcements" | "leaderboard";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "announcements", label: "Feed" },
   { id: "leaderboard", label: "Leaders" },
-  { id: "gallery", label: "Gallery" },
 ];
 
 export default function CommunityTabs({
@@ -62,7 +60,7 @@ export default function CommunityTabs({
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1">
+      <div className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -146,13 +144,6 @@ export default function CommunityTabs({
             </p>
             <LeaderboardList entries={leaderboard} />
           </>
-        )}
-
-        {tab === "gallery" && (
-          <ComingSoon
-            title="Gallery"
-            description="Race-day photos and finish-line moments will live here soon."
-          />
         )}
       </div>
     </>
