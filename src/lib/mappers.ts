@@ -94,7 +94,8 @@ export type LeaderboardRow = {
 
 export function mapLeaderboardEntry(
   row: LeaderboardRow,
-  currentUserId?: string
+  currentUserId?: string,
+  paceSecPerKm: number | null = null
 ): LeaderboardEntry {
   return {
     id: row.user_id,
@@ -107,6 +108,7 @@ export function mapLeaderboardEntry(
       .toUpperCase(),
     totalKm: Number(row.total_km),
     runsAttended: row.runs_attended,
+    paceSecPerKm,
     isYou: row.user_id === currentUserId,
   };
 }

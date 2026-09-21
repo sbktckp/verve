@@ -76,6 +76,8 @@ export type LeaderboardEntry = {
   initials: string;
   totalKm: number;
   runsAttended: number;
+  // average pace over timed runs, seconds per km; null if never timed
+  paceSecPerKm: number | null;
   isYou?: boolean;
 };
 

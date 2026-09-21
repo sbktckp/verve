@@ -121,9 +121,28 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
     if (isMissingSchemaError(error)) return [];
     throw error;
   }
-  return ((data as LeaderboardRow[]) ?? []).map((row) =>
-    mapLeaderboardEntry(row, user?.id)
-  );
+
+  // Tie-breaker: average pace over each runner's timed club runs.
+  const { data: timed } = await supabase
+    .from("run_directory")
+    .select("user_id, distance_km, elapsed_seconds")
+    .not("elapsed_seconds", "is", null);
+  const totals = new Map<string, { sec: number; km: number }>();
+  for (const t of timed ?? []) {
+    const cur = totals.get(t.user_id as string) ?? { sec: 0, km: 0 };
+    cur.sec += t.elapsed_seconds as number;
+    cur.km += Number(t.distance_km);
+    totals.set(t.user_id as string, cur);
+  }
+
+  return ((data as LeaderboardRow[]) ?? []).map((row) => {
+    const t = totals.get(row.user_id);
+    return mapLeaderboardEntry(
+      row,
+      user?.id,
+      t && t.km > 0 ? t.sec / t.km : null
+    );
+  });
 }
 
 export async function getRunResults(runId: string): Promise<RunResult[]> {

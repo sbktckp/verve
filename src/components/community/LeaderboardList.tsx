@@ -11,13 +11,26 @@ const RANK_ACCENT: Record<number, string> = {
   3: "text-ink/50",
 };
 
+function formatPace(secPerKm: number) {
+  const min = Math.floor(secPerKm / 60);
+  const sec = Math.round(secPerKm % 60);
+  return sec === 60
+    ? `${min + 1}:00`
+    : `${min}:${sec.toString().padStart(2, "0")}`;
+}
+
 export default function LeaderboardList({
   entries,
 }: {
   entries: LeaderboardEntry[];
 }) {
   const { user } = useAuth();
-  const sorted = [...entries].sort((a, b) => b.totalKm - a.totalKm);
+  // Distance first; equal distance is settled by faster average pace.
+  const sorted = [...entries].sort(
+    (a, b) =>
+      b.totalKm - a.totalKm ||
+      (a.paceSecPerKm ?? Infinity) - (b.paceSecPerKm ?? Infinity)
+  );
 
   if (sorted.length === 0) {
     return (
@@ -69,7 +82,11 @@ export default function LeaderboardList({
                   <span className="ml-1.5 text-xs font-normal text-brick">(you)</span>
                 )}
               </p>
-              <p className="text-xs text-ink/45">{entry.runsAttended} runs</p>
+              <p className="text-xs text-ink/45">
+                {entry.runsAttended} runs
+                {entry.paceSecPerKm !== null &&
+                  ` · ${formatPace(entry.paceSecPerKm)}/km`}
+              </p>
             </div>
 
             <p className="shrink-0 font-display text-lg text-ink">

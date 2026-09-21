@@ -142,7 +142,7 @@ export default function CommunityTabs({
         {tab === "leaderboard" && (
           <>
             <p className="mb-4 text-xs uppercase tracking-widest text-ink/45">
-              Ranked by distance logged via Strava
+              Ranked by distance logged, then by pace
             </p>
             <LeaderboardList entries={leaderboard} />
           </>
