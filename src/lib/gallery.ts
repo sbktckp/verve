@@ -1,3 +1,5 @@
+import turfSocial from "./albums/verve-turf-social.json";
+
 export type GalleryPhoto = {
   id: string;
   src: string;
@@ -6,17 +8,51 @@ export type GalleryPhoto = {
   label: string;
   /** CSS object-position used when the photo is cropped into a print */
   focus: string;
+  /** tiny inline placeholder shown while the photo loads */
+  blur: string;
 };
 
-// Web-sized copies of the Verve Turf Social shots live in /public/gallery.
-export const GALLERY_PHOTOS: GalleryPhoto[] = [
-  { id: "0335", src: "/gallery/0335.webp", width: 1800, height: 1200, label: "The whole pack", focus: "50% 55%" },
-  { id: "0337", src: "/gallery/0337.webp", width: 1013, height: 1800, label: "Barefoot ball", focus: "50% 55%" },
-  { id: "0338", src: "/gallery/0338.webp", width: 1800, height: 1200, label: "Game on", focus: "50% 50%" },
-  { id: "0340", src: "/gallery/0340.webp", width: 1013, height: 1800, label: "Shoulder to shoulder", focus: "50% 55%" },
-  { id: "0341", src: "/gallery/0341.webp", width: 1012, height: 1800, label: "Locked in", focus: "50% 60%" },
-  { id: "0342", src: "/gallery/0342.webp", width: 1012, height: 1800, label: "Two wheels", focus: "50% 60%" },
-  { id: "0345", src: "/gallery/0345.webp", width: 1200, height: 1800, label: "Big touch", focus: "50% 65%" },
-  { id: "0346", src: "/gallery/0346.webp", width: 1350, height: 1800, label: "Squad goals", focus: "50% 70%" },
-  { id: "0347", src: "/gallery/0347.webp", width: 1350, height: 1800, label: "Full-time pose", focus: "50% 60%" },
+export type Album = {
+  slug: string;
+  /** other URLs that should redirect here */
+  aliases?: string[];
+  title: string;
+  tagline: string;
+  /** ISO date of the run, shown when known */
+  date?: string;
+  /** "pitch" boards get turf markings and a football line-up; "road" is plain asphalt */
+  board: "pitch" | "road";
+  /** photo ids used for the cover fan and hero prints (first = main cover) */
+  cover: [string, string, string];
+  photos: GalleryPhoto[];
+};
+
+type RawPhoto = Omit<GalleryPhoto, "src">;
+
+const load = (slug: string, raw: RawPhoto[]): GalleryPhoto[] =>
+  raw.map((p) => ({ ...p, src: `/albums/${slug}/${p.id}.webp` }));
+
+// ── Albums, newest run first. To add a run:
+//   1. node scripts/gallery-import.mjs <slug> <folder-of-photos>
+//   2. fill in the labels in src/lib/albums/<slug>.json
+//   3. add an entry below.
+export const ALBUMS: Album[] = [
+  {
+    slug: "verve-turf-social",
+    aliases: ["verve-turn-social"],
+    title: "Verve Turf Social",
+    tagline:
+      "Nine frames from the day the pack took over the pitch. Don't scroll past them politely. Grab them.",
+    date: "2026-09-19",
+    board: "pitch",
+    cover: ["01", "08", "03"],
+    photos: load("verve-turf-social", turfSocial),
+  },
 ];
+
+export function findAlbum(slug: string) {
+  return ALBUMS.find((a) => a.slug === slug || a.aliases?.includes(slug));
+}
+
+export const photoById = (album: Album, id: string) =>
+  album.photos.find((p) => p.id === id) ?? album.photos[0];

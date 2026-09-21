@@ -11,19 +11,23 @@ import {
 } from "framer-motion";
 import { clsx } from "clsx";
 import type { GalleryPhoto } from "@/lib/gallery";
-import Lightbox from "./Lightbox";
 
 const SPROCKETS = {
   backgroundImage:
     "repeating-linear-gradient(90deg, rgb(240 228 204 / 0.85) 0 9px, transparent 9px 22px)",
 };
 
-export default function Replay({ photos }: { photos: GalleryPhoto[] }) {
+export default function Replay({
+  photos,
+  onOpen,
+}: {
+  photos: GalleryPhoto[];
+  onOpen: (index: number) => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [travel, setTravel] = useState(0);
   const [active, setActive] = useState(0);
-  const [open, setOpen] = useState<number | null>(null);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -101,7 +105,7 @@ export default function Replay({ photos }: { photos: GalleryPhoto[] }) {
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setOpen(i)}
+                onClick={() => onOpen(i)}
                 aria-label={`Open ${p.label}`}
                 className={clsx(
                   "group shrink-0 bg-[#0f0c0a] px-3 transition-transform duration-500 ease-out hover:-translate-y-2 hover:rotate-0",
@@ -122,6 +126,8 @@ export default function Replay({ photos }: { photos: GalleryPhoto[] }) {
                     fill
                     sizes="(min-width: 640px) 45vw, 80vw"
                     draggable={false}
+                    placeholder="blur"
+                    blurDataURL={p.blur}
                     className="object-cover grayscale-[35%] transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
                   />
                 </div>
@@ -150,7 +156,6 @@ export default function Replay({ photos }: { photos: GalleryPhoto[] }) {
         </div>
       </div>
 
-      <Lightbox photos={photos} index={open} onChange={setOpen} />
     </section>
   );
 }

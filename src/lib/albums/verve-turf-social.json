@@ -1,0 +1,74 @@
+[
+  {
+    "id": "01",
+    "width": 1600,
+    "height": 1066,
+    "label": "The whole pack",
+    "focus": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoOAAkAA4BaJQBOgCHhryA1AAD9/TPglLmCHHRmHBRWPni0UlE0+ZxActZDZOrJyMEGLZZ2UxjwgAAA"
+  },
+  {
+    "id": "02",
+    "width": 900,
+    "height": 1600,
+    "label": "Barefoot ball",
+    "focus": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBACdASoOABkAPu1iqU2ppaOiMAgBMB2JQBOgBF1Hpj9w8xfy1lSCQAAA/IXUmIbZ55TdvTrlPgkLdPTc8BUV/XEvVTBypvCAfsHij2F6v7fN9TER2RcbA4x0ungRsrOP8DgM5vNrjkRIqeFdu9hKtwAAAA=="
+  },
+  {
+    "id": "03",
+    "width": 1600,
+    "height": 1067,
+    "label": "Game on",
+    "focus": "50% 50%",
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoOAAkAA4BaJQBOgCHpN5Dx7AAA/rYfLsa/YHjnNv8It+7rp04du+axBAJdFvcPjb5I1xGZYy1YqVL6pDIsgAAA"
+  },
+  {
+    "id": "04",
+    "width": 900,
+    "height": 1600,
+    "label": "Shoulder to shoulder",
+    "focus": "50% 55%",
+    "blur": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAQBACdASoOABkAPu1iqU2ppaOiMAgBMB2JYgDA3CK5/xn0xdIbjUFe+AD+2m1ZdMrLNfW0JXRBgNR4pDb0P97VIs+va4kHYtiQbOYZvtkxLIgK6+Ql0whtEJFiI8oDdsCCpD6Salq/lqsqTkyLPPZFAT9SudZJqMJlH3Zcg8tQAA=="
+  },
+  {
+    "id": "05",
+    "width": 900,
+    "height": 1600,
+    "label": "Locked in",
+    "focus": "50% 60%",
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoOABkAPu1iqU2ppaOiMAgBMB2JZQDG9B9AYfX5N+u6hwAA/qaqomMAN7jxloquctB/xDdN91NytIGsOftlkr5iGD4J3Xp7hFVVTeqdkFrXbuqkdqMa30hlFAdOp7CmCfIQgWqMAAA="
+  },
+  {
+    "id": "06",
+    "width": 900,
+    "height": 1600,
+    "label": "Two wheels",
+    "focus": "50% 60%",
+    "blur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADwAwCdASoOABkAPu1iqU2ppaOiMAgBMB2JQAALlf4KS2FJx1437j8AAP67BCGs1RfUI65E6auZ2NhEHxQ/X7nxNklgd6YbR5gOZrc+GlgAwB2uN+SDn2sJ9HuK+Fl5J4k9K0zBOHVsG0n2C1KWJwmL74TTFQa47QLT2uVUYFcl4FxeuTd9tronyZWQfsQIcUOSvnWKrCQAAA=="
+  },
+  {
+    "id": "07",
+    "width": 1067,
+    "height": 1600,
+    "label": "Big touch",
+    "focus": "50% 65%",
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQAwCdASoOABUAPu1iqU2ppaOiMAgBMB2JYwAAN3DiXWAAySYlPpKwah3N9yzhKDp5PMbUtZi4Xj424KPLDYJYziJcgz2f4VJtARpe2Zyv8vEBGVVGEaxkz+r9u8QAAAA="
+  },
+  {
+    "id": "08",
+    "width": 1200,
+    "height": 1600,
+    "label": "Squad goals",
+    "focus": "50% 70%",
+    "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoOABMAPu1iqU2ppaOiMAgBMB2JYwCdAB4bfz+yBda6CQAA/sP+iROcwjdWgyEv0Kl17rbXKdbHjXuxRRC96HdBb/4YPGERqkgy3Krq4FiPNUdZW8TLwAAA"
+  },
+  {
+    "id": "09",
+    "width": 1200,
+    "height": 1600,
+    "label": "Full-time pose",
+    "focus": "50% 60%",
+    "blur": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQAwCdASoOABMAPu1iqU2ppaOiMAgBMB2JQBOgBC1CdLI+i51AAP7e2vTL+iwVGWuXAvd3xV4OsZe5Ik825eRmkYYX9D2dm0jYko9Cjcp/3FobJhmtprIZUmB7TGSaEKMr2aa4VkoXdGIwccc10OVxURu4IgIIjo+AVMAA"
+  }
+]

@@ -1,0 +1,51 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { Album } from "@/lib/gallery";
+import PitchBoard from "./PitchBoard";
+import Replay from "./Replay";
+import Lightbox from "./Lightbox";
+
+// One lightbox shared by both views. The open photo is mirrored in the URL
+// hash (#photo-3) so a specific frame can be shared or reloaded.
+export default function AlbumExperience({ album }: { album: Album }) {
+  const [open, setOpen] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fromHash = () => {
+      const m = window.location.hash.match(/^#photo-(\d+)$/);
+      const n = m ? Number(m[1]) - 1 : null;
+      setOpen(n !== null && n >= 0 && n < album.photos.length ? n : null);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [album.photos.length]);
+
+  const change = useCallback((next: number | null) => {
+    setOpen(next);
+    const url =
+      window.location.pathname +
+      window.location.search +
+      (next === null ? "" : `#photo-${next + 1}`);
+    window.history.replaceState(null, "", url);
+  }, []);
+
+  return (
+    <>
+      <section
+        id="pitch"
+        className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-8 sm:py-20"
+      >
+        <h2 className="mb-6 font-display text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:mb-8 sm:text-6xl">
+          {album.board === "pitch" ? "The pitch" : "The table"}
+        </h2>
+        <PitchBoard photos={album.photos} board={album.board} onOpen={change} />
+      </section>
+
+      <Replay photos={album.photos} onOpen={change} />
+
+      <Lightbox photos={album.photos} index={open} onChange={change} />
+    </>
+  );
+}

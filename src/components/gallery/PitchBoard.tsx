@@ -10,7 +10,6 @@ import {
   type MotionValue,
 } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/gallery";
-import Lightbox from "./Lightbox";
 import { Grid3x3, Shuffle, Users } from "lucide-react";
 import { clsx } from "clsx";
 
@@ -32,6 +31,16 @@ const FORMATION: [number, number][] = [
   [3, 0.32],
   [3, 0.68],
 ];
+
+function RoadLines({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={className}>
+      {[33, 66].map((y) => (
+        <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="#f0e4cc" strokeOpacity="0.35" strokeWidth="0.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+      ))}
+    </svg>
+  );
+}
 
 const rnd = (i: number, seed: number) => {
   const s = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
@@ -59,7 +68,7 @@ function computeLayout(
       };
     }
     if (mode === "lineup") {
-      const [line, lat] = FORMATION[i];
+      const [line, lat] = FORMATION[i] ?? [1, 0.5];
       const depth = 0.13 + line * 0.245;
       const cx = (portrait ? lat : depth) * W;
       const cy = (portrait ? 1 - depth : lat) * H;
@@ -69,12 +78,13 @@ function computeLayout(
         r: (rnd(i + 120, seed) - 0.5) * 5,
       };
     }
-    // contact sheet: 3 × 3
+    // contact sheet: 3 columns, as many rows as needed
+    const rows = Math.ceil(heights.length / 3);
     const col = i % 3;
     const row = Math.floor(i / 3);
     return {
       x: ((col + 0.5) / 3) * W - w / 2,
-      y: ((row + 0.5) / 3) * H - h / 2,
+      y: ((row + 0.5) / rows) * H - h / 2,
       r: 0,
     };
   });
@@ -146,6 +156,7 @@ function Print({
   const x = useMotionValue(pile.x);
   const y = useMotionValue(pile.y);
   const r = useMotionValue(pile.r);
+  const down = useRef<{ x: number; y: number; t: number } | null>(null);
 
   useEffect(() => {
     if (!dealt) {
@@ -175,8 +186,31 @@ function Print({
       dragElastic={0.12}
       dragMomentum
       dragTransition={{ power: 0.18, timeConstant: 260 }}
-      onPointerDown={onFront}
-      onTap={onOpen}
+      tabIndex={0}
+      aria-label={`Open ${photo.label}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      onPointerDown={(e) => {
+        down.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+        onFront();
+      }}
+      // A quick, nearly stationary press is a tap (opens the photo).
+      // Anything that travelled or lingered was a drag and never opens it.
+      onPointerUp={(e) => {
+        const d = down.current;
+        down.current = null;
+        if (
+          d &&
+          Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8 &&
+          performance.now() - d.t < 450
+        )
+          onOpen();
+      }}
+      onPointerCancel={() => (down.current = null)}
       whileHover={{ scale: 1.05 }}
       whileDrag={{ scale: 1.1, cursor: "grabbing" }}
       style={{ x, y, rotate: r, zIndex: z, width: w, height: h }}
@@ -192,6 +226,8 @@ function Print({
           fill
           sizes="(min-width: 640px) 200px, 34vw"
           draggable={false}
+          placeholder="blur"
+          blurDataURL={photo.blur}
           className="object-cover"
           style={{ objectPosition: photo.focus }}
         />
@@ -207,20 +243,30 @@ function Print({
   );
 }
 
-const MODES: { id: Mode; label: string; icon: typeof Shuffle }[] = [
+const ALL_MODES: { id: Mode; label: string; icon: typeof Shuffle }[] = [
   { id: "scatter", label: "Scatter", icon: Shuffle },
   { id: "lineup", label: "Line-up", icon: Users },
   { id: "sheet", label: "Sheet", icon: Grid3x3 },
 ];
 
-export default function PitchBoard({ photos }: { photos: GalleryPhoto[] }) {
+export default function PitchBoard({
+  photos,
+  board,
+  onOpen,
+}: {
+  photos: GalleryPhoto[];
+  board: "pitch" | "road";
+  onOpen: (index: number) => void;
+}) {
+  const MODES = ALL_MODES.filter(
+    (m) => m.id !== "lineup" || (board === "pitch" && photos.length === FORMATION.length)
+  );
   const boardRef = useRef<HTMLDivElement>(null);
   const inView = useInView(boardRef, { once: true, margin: "-15% 0px" });
   const [size, setSize] = useState<{ W: number; H: number; portrait: boolean } | null>(null);
   const [mode, setMode] = useState<Mode>("scatter");
   const [seed, setSeed] = useState(1);
   const [zs, setZs] = useState(() => photos.map((_, i) => i + 1));
-  const [open, setOpen] = useState<number | null>(null);
   const zTop = useRef(photos.length + 1);
 
   useLayoutEffect(() => {
@@ -276,7 +322,7 @@ export default function PitchBoard({ photos }: { photos: GalleryPhoto[] }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <p className="max-w-sm text-sm text-ink/70">
           <span className="font-bold text-ink">Drag the prints. Toss them.</span>{" "}
-          Tap one to blow it up. Or call the coach and set them up.
+          Tap one to blow it up. {board === "pitch" ? "Or call the coach and set them up." : "Or lay them out in a neat sheet."}
         </p>
         <div
           role="tablist"
@@ -310,14 +356,23 @@ export default function PitchBoard({ photos }: { photos: GalleryPhoto[] }) {
 
       <div
         ref={boardRef}
-        className="relative mt-5 aspect-[5/8] w-full overflow-hidden rounded-3xl border-4 border-ink bg-[#25552f] sm:aspect-[16/10]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 12.5%, transparent 12.5% 25%)",
-        }}
+        className="relative mt-5 aspect-[5/8] w-full overflow-hidden rounded-3xl border-4 border-ink sm:aspect-[16/10]"
+        style={
+          board === "pitch"
+            ? {
+                backgroundColor: "#25552f",
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 12.5%, transparent 12.5% 25%)",
+              }
+            : { backgroundColor: "#2b2622" }
+        }
       >
         <div className="grain-overlay" />
-        <PitchLines className="pointer-events-none absolute inset-0 h-full w-full" />
+        {board === "pitch" ? (
+          <PitchLines className="pointer-events-none absolute inset-0 h-full w-full" />
+        ) : (
+          <RoadLines className="pointer-events-none absolute inset-0 h-full w-full" />
+        )}
 
         <motion.p
           aria-hidden
@@ -343,7 +398,7 @@ export default function PitchBoard({ photos }: { photos: GalleryPhoto[] }) {
               onFront={() => bringToFront(i)}
               onOpen={() => {
                 bringToFront(i);
-                setOpen(i);
+                onOpen(i);
               }}
             />
           ))}
@@ -355,7 +410,6 @@ export default function PitchBoard({ photos }: { photos: GalleryPhoto[] }) {
         )}
       </div>
 
-      <Lightbox photos={photos} index={open} onChange={setOpen} />
     </div>
   );
 }
