@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { ArrowRight, CalendarClock, Megaphone, Pin } from "lucide-react";
+import { CalendarClock, Megaphone, Pin } from "lucide-react";
 import type { Announcement } from "@/lib/types";
 import { formatRunDate, formatRunDateLong } from "@/lib/format";
 import CommentsSection from "@/components/community/CommentsSection";
 
 export default function AnnouncementCard({ a }: { a: Announcement }) {
   const isEvent = a.kind === "event" && !!a.meta;
-  const href = isEvent && a.slug ? `/directory/${a.slug}` : null;
 
   return (
     <div className="rounded-2xl border border-ink/10 bg-white/60 p-4 sm:p-5">
@@ -33,16 +31,6 @@ export default function AnnouncementCard({ a }: { a: Announcement }) {
               <CalendarClock className="h-3.5 w-3.5" />
               {formatRunDateLong(a.meta!.eventDate)}
             </p>
-          )}
-
-          {href && (
-            <Link
-              href={href}
-              className="mt-2.5 flex items-center gap-1 text-xs font-semibold text-brick hover:underline"
-            >
-              View route, sports & details
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           )}
 
           <CommentsSection announcementId={a.id} className="mt-3" />

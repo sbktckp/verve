@@ -10,7 +10,7 @@ import {
 } from "@/lib/mappers";
 import type {
   Announcement,
-  DirectoryEntry,
+  RunResult,
   LeaderboardEntry,
   Run,
 } from "@/lib/types";
@@ -108,22 +108,6 @@ export async function getAnnouncements(): Promise<Announcement[]> {
   return ((data as AnnouncementRow[]) ?? []).map(mapAnnouncement);
 }
 
-export async function getAnnouncementBySlug(
-  slug: string
-): Promise<Announcement | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("announcements")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (error) {
-    if (isMissingSchemaError(error)) return null;
-    throw error;
-  }
-  return data ? mapAnnouncement(data as AnnouncementRow) : null;
-}
-
 export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   const supabase = await createClient();
   const {
@@ -142,11 +126,12 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   );
 }
 
-export async function getDirectory(): Promise<DirectoryEntry[]> {
+export async function getRunResults(runId: string): Promise<RunResult[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("run_directory")
-    .select("registration_id, name, run_title, distance_km, elapsed_seconds");
+    .select("registration_id, name, distance_km, elapsed_seconds")
+    .eq("run_id", runId);
   if (error) {
     if (isMissingSchemaError(error)) return [];
     throw error;
@@ -160,7 +145,6 @@ export async function getDirectory(): Promise<DirectoryEntry[]> {
       .join("")
       .slice(0, 2)
       .toUpperCase(),
-    runTitle: row.run_title as string,
     distanceKm: Number(row.distance_km),
     elapsedSeconds: row.elapsed_seconds as number | null,
   }));

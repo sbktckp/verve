@@ -7,34 +7,29 @@ import Reveal from "@/components/ui/Reveal";
 import ComingSoon from "@/components/ui/ComingSoon";
 import AnnouncementCard from "@/components/community/AnnouncementCard";
 import LeaderboardList from "@/components/community/LeaderboardList";
-import DirectoryList from "@/components/community/DirectoryList";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_EMAILS } from "@/lib/admin";
 import type {
   Announcement,
-  DirectoryEntry,
   LeaderboardEntry,
 } from "@/lib/types";
 
-type Tab = "announcements" | "leaderboard" | "directory" | "gallery";
+type Tab = "announcements" | "leaderboard" | "gallery";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "announcements", label: "Feed" },
   { id: "leaderboard", label: "Leaders" },
-  { id: "directory", label: "Directory" },
   { id: "gallery", label: "Gallery" },
 ];
 
 export default function CommunityTabs({
   initialAnnouncements,
   leaderboard,
-  directory,
 }: {
   initialAnnouncements: Announcement[];
   leaderboard: LeaderboardEntry[];
-  directory: DirectoryEntry[];
 }) {
   const [tab, setTab] = useState<Tab>("announcements");
   const [announcements, setAnnouncements] = useState(initialAnnouncements);
@@ -67,7 +62,7 @@ export default function CommunityTabs({
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-4 gap-1 rounded-full bg-ink/5 p-1">
+      <div className="mt-6 grid grid-cols-3 gap-1 rounded-full bg-ink/5 p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -152,8 +147,6 @@ export default function CommunityTabs({
             <LeaderboardList entries={leaderboard} />
           </>
         )}
-
-        {tab === "directory" && <DirectoryList entries={directory} />}
 
         {tab === "gallery" && (
           <ComingSoon

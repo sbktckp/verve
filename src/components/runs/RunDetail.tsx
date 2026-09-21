@@ -18,7 +18,8 @@ import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import { useAuth, useRegistrations } from "@/lib/store";
-import type { Run } from "@/lib/types";
+import RunLeaderboard from "@/components/runs/RunLeaderboard";
+import type { Run, RunResult } from "@/lib/types";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -29,7 +30,13 @@ const imageGradients: Record<string, string> = {
   quad: "from-amber-500/60 via-brick to-brick-dark",
 };
 
-export default function RunDetail({ run }: { run: Run }) {
+export default function RunDetail({
+  run,
+  results,
+}: {
+  run: Run;
+  results: RunResult[];
+}) {
   const router = useRouter();
   const { user, ready } = useAuth();
   const { isRegistered, register, addRegistration, registrations } =
@@ -167,6 +174,8 @@ export default function RunDetail({ run }: { run: Run }) {
             </a>
           )}
         </div>
+
+        <RunLeaderboard results={results} />
 
         <div className="mt-10">
           <AnimatePresence mode="wait">
