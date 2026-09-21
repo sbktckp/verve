@@ -42,6 +42,9 @@ export default function ProfilePage() {
     position: number;
     total: number;
   } | null>(null);
+  const [runStandings, setRunStandings] = useState<
+    { runId: string; title: string; position: number; total: number }[]
+  >([]);
 
   useEffect(() => {
     if (!user) return;
@@ -82,6 +85,43 @@ export default function ProfilePage() {
           (r) => Number(r.total_km) > Number(mine.total_km)
         ).length;
         setStanding({ position: ahead + 1, total: rows.length });
+      });
+
+    supabase
+      .from("run_directory")
+      .select("user_id, run_id, run_title, distance_km, elapsed_seconds")
+      .not("elapsed_seconds", "is", null)
+      .then(({ data }) => {
+        type Row = {
+          user_id: string;
+          run_id: string;
+          run_title: string;
+          distance_km: number;
+          elapsed_seconds: number;
+        };
+        const byRun = new Map<string, Row[]>();
+        for (const r of (data as Row[]) ?? []) {
+          byRun.set(r.run_id, [...(byRun.get(r.run_id) ?? []), r]);
+        }
+        const out: {
+          runId: string;
+          title: string;
+          position: number;
+          total: number;
+        }[] = [];
+        for (const [runId, rows] of byRun) {
+          const mine = rows.find((r) => r.user_id === user.id);
+          if (!mine) continue;
+          const pace = (r: Row) => r.elapsed_seconds / Number(r.distance_km);
+          const ahead = rows.filter((r) => pace(r) < pace(mine)).length;
+          out.push({
+            runId,
+            title: mine.run_title,
+            position: ahead + 1,
+            total: rows.length,
+          });
+        }
+        setRunStandings(out);
       });
 
     supabase
@@ -173,19 +213,41 @@ export default function ProfilePage() {
         </button>
       </Reveal>
 
-      {standing && (
+      {(standing || runStandings.length > 0) && (
         <Reveal delay={0.03} className="mt-8">
           <div className="rounded-2xl border border-brick/30 bg-brick/5 p-4">
             <p className="text-xs font-bold uppercase tracking-widest text-brick">
               Your position
             </p>
-            <p className="mt-1 text-sm text-ink">
-              You are currently{" "}
-              <span className="font-display text-xl">
-                {ordinal(standing.position)}
-              </span>{" "}
-              out of {standing.total} registered runners.
-            </p>
+            {standing && (
+              <p className="mt-1 text-sm text-ink">
+                Overall in Verve, you are currently{" "}
+                <span className="font-display text-xl">
+                  {ordinal(standing.position)}
+                </span>{" "}
+                out of {standing.total} registered runners.
+              </p>
+            )}
+            {runStandings.length > 0 && (
+              <ul className="mt-3 space-y-1.5 border-t border-brick/20 pt-3">
+                {runStandings.map((r) => (
+                  <li
+                    key={r.runId}
+                    className="flex items-baseline justify-between gap-3 text-sm text-ink"
+                  >
+                    <span className="min-w-0 truncate">{r.title}</span>
+                    <span className="shrink-0">
+                      <span className="font-display text-lg">
+                        {ordinal(r.position)}
+                      </span>{" "}
+                      <span className="text-ink/50">
+                        of {r.total} finishers
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </Reveal>
       )}
