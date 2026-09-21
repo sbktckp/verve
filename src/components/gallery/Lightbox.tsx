@@ -180,6 +180,10 @@ export default function Lightbox({
                 <button
                   key={p.id}
                   type="button"
+                  ref={(el) => {
+                    if (el && i === index)
+                      el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+                  }}
                   aria-label={`Show ${p.label}`}
                   onClick={() => {
                     setDir(i > (index ?? 0) ? 1 : -1);

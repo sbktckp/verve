@@ -31,6 +31,11 @@ export default function AlbumExperience({ album }: { album: Album }) {
     window.history.replaceState(null, "", url);
   }, []);
 
+  // The board only ever holds the featured frames; taps map back to the full album.
+  const featured = album.photos.filter((p) => p.featured);
+  const openFeatured = (i: number) =>
+    change(album.photos.findIndex((p) => p.id === featured[i].id));
+
   return (
     <>
       <section
@@ -40,7 +45,10 @@ export default function AlbumExperience({ album }: { album: Album }) {
         <h2 className="mb-6 font-display text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:mb-8 sm:text-6xl">
           {album.board === "pitch" ? "The pitch" : "The table"}
         </h2>
-        <PitchBoard photos={album.photos} board={album.board} onOpen={change} />
+        <p className="-mt-3 mb-6 max-w-md text-sm text-ink/60 sm:-mt-4 sm:mb-8">
+          The highlights. Every frame is in the film below.
+        </p>
+        <PitchBoard photos={featured} board={album.board} onOpen={openFeatured} />
       </section>
 
       <Replay photos={album.photos} onOpen={change} />

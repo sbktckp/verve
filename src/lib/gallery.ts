@@ -10,6 +10,10 @@ export type GalleryPhoto = {
   focus: string;
   /** tiny inline placeholder shown while the photo loads */
   blur: string;
+  /** section of the day this frame belongs to (photos are stored in chapter order) */
+  chapter: string;
+  /** shown on the draggable board; keep this to ~9 so it never feels crowded */
+  featured: boolean;
 };
 
 export type Album = {
@@ -42,7 +46,7 @@ export const ALBUMS: Album[] = [
     aliases: ["verve-turn-social"],
     title: "Verve Turf Social",
     tagline:
-      "Nine frames from the day the pack took over the pitch. Don't scroll past them politely. Grab them.",
+      "A 3 km run, then football, cricket and pickleball. The day the pack took over. Don't scroll past it politely. Grab it.",
     date: "2026-09-19",
     board: "pitch",
     cover: ["01", "08", "03"],

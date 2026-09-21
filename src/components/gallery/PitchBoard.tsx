@@ -118,11 +118,11 @@ function PitchLines({ className }: { className?: string }) {
       </svg>
       <svg
         aria-hidden
-        viewBox="0 0 100 160"
+        viewBox="0 0 100 180"
         preserveAspectRatio="none"
         className={clsx("sm:hidden", className)}
       >
-        <g transform="translate(100 0) rotate(90)">{lines}</g>
+        <g transform="translate(100 0) rotate(90) scale(1.125 1)">{lines}</g>
       </svg>
     </>
   );
@@ -356,7 +356,7 @@ export default function PitchBoard({
 
       <div
         ref={boardRef}
-        className="relative mt-5 aspect-[5/8] w-full overflow-hidden rounded-3xl border-4 border-ink sm:aspect-[16/10]"
+        className="relative mt-5 aspect-[5/9] w-full overflow-hidden rounded-3xl border-4 border-ink sm:aspect-[16/10]"
         style={
           board === "pitch"
             ? {

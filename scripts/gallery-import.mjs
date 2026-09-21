@@ -1,13 +1,16 @@
-// Usage: node scripts/gallery-import.mjs <album-slug> <folder-with-photos>
+// Usage: node scripts/gallery-import.mjs <album-slug> <folder-with-photos> [--append]
 // Resizes photos to web WebP into public/gallery/<slug>/ and writes
 // src/lib/albums/<slug>.json (dimensions + tiny blur placeholders).
 // Then edit the JSON labels and register the album in src/lib/gallery.ts.
+// --append keeps the album's existing photos and adds the new ones after them.
 // HEIC is not supported here: convert those to JPEG first.
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 
-const [slug, srcDir] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const append = args.includes("--append");
+const [slug, srcDir] = args.filter((a) => !a.startsWith("--"));
 if (!slug || !srcDir) {
   console.error("Usage: node scripts/gallery-import.mjs <album-slug> <folder>");
   process.exit(1);
@@ -22,9 +25,10 @@ const files = fs
   .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
   .sort();
 
-const photos = [];
+const photos = append ? [...prev] : [];
+const start = append ? Math.max(0, ...prev.map((p) => Number(p.id))) : 0;
 for (const [i, f] of files.entries()) {
-  const id = String(i + 1).padStart(2, "0");
+  const id = String(start + i + 1).padStart(2, "0");
   const img = sharp(path.join(srcDir, f)).rotate();
   const info = await img
     .clone()
@@ -34,13 +38,15 @@ for (const [i, f] of files.entries()) {
   const blur = (
     await img.clone().resize(14).webp({ quality: 40 }).toBuffer()
   ).toString("base64");
-  const old = prev.find((p) => p.id === id);
+  const old = append ? undefined : prev.find((p) => p.id === id);
   photos.push({
     id,
     width: info.width,
     height: info.height,
     label: old?.label ?? "",
     focus: old?.focus ?? "50% 50%",
+    chapter: old?.chapter ?? "",
+    featured: old?.featured ?? false,
     blur: `data:image/webp;base64,${blur}`,
   });
   console.log(id, f, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)}KB`);
