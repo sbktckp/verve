@@ -90,7 +90,7 @@ export default function CommunityTabs({
         ))}
       </div>
 
-      <div className="mt-8">
+      <div key={tab} className="tab-in mt-8">
         {tab === "announcements" && (
           <>
             <div className="mb-4 flex items-center justify-between">

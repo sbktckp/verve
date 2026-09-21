@@ -66,3 +66,82 @@ body {
   -webkit-text-stroke: 1.5px var(--color-cream);
   color: transparent;
 }
+
+/* ── motion & feel ─────────────────────────────────────────────────────── */
+::selection {
+  background: var(--color-brick);
+  color: var(--color-cream);
+}
+
+/* Route change: opacity + small rise. Plain CSS animation (no lingering
+   transform) so fixed-position modals inside pages aren't affected. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tab panels swapping content */
+.tab-in {
+  animation: page-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Buttons: lift on hover, press on tap, light sweep across on hover */
+.btn-fx {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.btn-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.28) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-fx:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -8px rgb(26 21 18 / 0.45);
+  }
+  .btn-fx:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.7s ease;
+  }
+}
+.btn-fx:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .page-in,
+  .tab-in {
+    animation: none;
+  }
+  .btn-fx,
+  .btn-fx::after {
+    transition: none;
+  }
+}

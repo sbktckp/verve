@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, CalendarDays, Users, Info, ShieldCheck } from "lucide-react";
 import { clsx } from "clsx";
+import { motion } from "framer-motion";
 import { useAuth } from "@/lib/store";
 import { ADMIN_EMAILS } from "@/lib/admin";
 
@@ -36,12 +37,22 @@ export default function BottomNav() {
               <Link
                 href={href}
                 className={clsx(
-                  "flex h-16 min-w-11 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-wide transition-colors",
+                  "relative flex h-16 min-w-11 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-wide transition-colors active:scale-90",
                   active ? "text-brick" : "text-ink/50"
                 )}
               >
+                {active && (
+                  <motion.span
+                    layoutId="bottomnav-pill"
+                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-brick"
+                    transition={{ type: "spring", stiffness: 500, damping: 36 }}
+                  />
+                )}
                 <Icon
-                  className="h-6 w-6"
+                  className={clsx(
+                    "h-6 w-6 transition-transform duration-300",
+                    active && "-translate-y-0.5 scale-110"
+                  )}
                   strokeWidth={active ? 2.5 : 2}
                   fill={active ? "currentColor" : "none"}
                   fillOpacity={active ? 0.12 : 0}

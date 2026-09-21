@@ -39,7 +39,7 @@ type ButtonAsLink = CommonProps & {
 export default function Button(props: ButtonAsButton | ButtonAsLink) {
   const { children, variant = "brick", size = "md", className } = props;
   const classes = clsx(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide uppercase text-xs sm:text-sm transition-colors duration-150 select-none whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide uppercase text-xs sm:text-sm btn-fx select-none whitespace-nowrap",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick",
     "disabled:opacity-40 disabled:pointer-events-none",
     variantClasses[variant],

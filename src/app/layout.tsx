@@ -4,6 +4,7 @@ import "./globals.css";
 import BottomNav from "@/components/layout/BottomNav";
 import TopNav from "@/components/layout/TopNav";
 import { AppProviders } from "@/lib/store";
+import MotionProvider from "@/components/ui/MotionProvider";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -37,9 +38,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
         <AppProviders>
-          <TopNav />
-          <main className="flex-1 pb-20 md:pb-0">{children}</main>
-          <BottomNav />
+          <MotionProvider>
+            <TopNav />
+            <main className="flex-1 pb-20 md:pb-0">{children}</main>
+            <BottomNav />
+          </MotionProvider>
         </AppProviders>
       </body>
     </html>

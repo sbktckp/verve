@@ -43,7 +43,7 @@ export default function RunsTabs({
         ))}
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div key={tab} className="tab-in mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {runs.map((run, i) => (
           <Reveal key={run.id} delay={Math.min(i * 0.06, 0.3)}>
             <RunCard run={run} />
