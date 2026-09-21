@@ -5,8 +5,6 @@ import Sunburst from "@/components/ui/Sunburst";
 import { useAuth } from "@/lib/store";
 import type { LeaderboardEntry } from "@/lib/types";
 
-const TOP_N = 20;
-
 const RANK_ACCENT: Record<number, string> = {
   1: "text-brick",
   2: "text-ink/70",
@@ -19,8 +17,7 @@ export default function LeaderboardList({
   entries: LeaderboardEntry[];
 }) {
   const { user } = useAuth();
-  const all = [...entries].sort((a, b) => b.totalKm - a.totalKm);
-  const sorted = all.slice(0, TOP_N);
+  const sorted = [...entries].sort((a, b) => b.totalKm - a.totalKm);
 
   if (sorted.length === 0) {
     return (
@@ -82,12 +79,6 @@ export default function LeaderboardList({
           </div>
         );
       })}
-      {all.length > TOP_N && (
-        <p className="pt-2 text-center text-xs text-ink/45">
-          Showing the top {TOP_N} of {all.length} runners. Find your own
-          position on your profile.
-        </p>
-      )}
     </div>
   );
 }
