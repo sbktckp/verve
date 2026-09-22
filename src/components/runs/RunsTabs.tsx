@@ -53,7 +53,7 @@ export default function RunsTabs({
 
       {runs.length === 0 && (
         <p className="mt-16 text-center text-sm text-ink/50">
-          Nothing here yet.
+          Nothing here yet, it&apos;s giving empty. Check back soon.
         </p>
       )}
     </>

@@ -31,7 +31,7 @@ export default function RegistrationCountdown() {
       <Hourglass className="h-4 w-4 shrink-0 text-brick" />
       <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-widest text-brick">
-          Time left to flag off
+          Time left to flag off, let&apos;s gooo
         </p>
         <p className="mt-0.5 font-display text-lg tracking-wide text-ink sm:text-xl">
           {days > 0 && `${days}d `}

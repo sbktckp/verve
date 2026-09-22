@@ -25,7 +25,7 @@ export default function StreakCard({
             {streak} {streak === 1 ? "week" : "weeks"}
           </p>
           <p className="mt-1 text-sm text-ink/60">
-            Current streak · {attendance.length} runs attended all-time
+            Current streak, keep it going · {attendance.length} runs attended all-time
           </p>
         </div>
       </div>

@@ -46,7 +46,7 @@ export default function AlbumExperience({ album }: { album: Album }) {
           {album.board === "pitch" ? "The pitch" : "The table"}
         </h2>
         <p className="-mt-3 mb-6 max-w-md text-sm text-ink/60 sm:-mt-4 sm:mb-8">
-          The highlights. Every frame is in the film below.
+          The highlights, no filler. Every frame is in the film below.
         </p>
         <PitchBoard photos={featured} board={album.board} onOpen={openFeatured} />
       </section>

@@ -174,7 +174,7 @@ export default async function AlbumPage({ params }: Params) {
             Be in the next one
           </h2>
           <p className="mx-auto mt-4 max-w-md text-ink/70">
-            Every frame here started with someone showing up. Your turn.
+            Every frame here started with someone showing up. Your turn, no cap.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button href="/runs" variant="brick" size="lg">

@@ -176,7 +176,7 @@ function AuthForm() {
               <MailCheck className="h-7 w-7" />
             </div>
             <h1 className="mt-4 font-display text-2xl tracking-wide">
-              Confirm your email
+              Confirm your email, almost there
             </h1>
             <p className="mt-3 text-sm text-cream/80">
               We&apos;ve sent a confirmation link to{" "}

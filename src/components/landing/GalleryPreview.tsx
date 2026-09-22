@@ -24,10 +24,11 @@ export default function GalleryPreview() {
             From the pack
           </span>
           <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight text-cream sm:text-5xl">
-            Moments off the road
+            Receipts, not just vibes
           </h2>
           <p className="mt-4 max-w-xl text-base text-cream/70 sm:text-lg">
-            Runs, football, cricket, pickleball — the whole day, one pack.
+            Runs, football, cricket, pickleball — the whole day, one pack,
+            zero cap.
             {album.title && ` From ${album.title}.`}
           </p>
         </Reveal>
@@ -62,7 +63,7 @@ export default function GalleryPreview() {
 
       <Reveal delay={0.2} className="mt-10 flex justify-center px-6 sm:mt-14">
         <Button href="/gallery" variant="outline-cream" size="lg">
-          See the full gallery <ArrowRight className="h-4 w-4" />
+          See the whole gallery <ArrowRight className="h-4 w-4" />
         </Button>
       </Reveal>
     </section>

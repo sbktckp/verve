@@ -98,7 +98,7 @@ export default function CommentsSection({
             </div>
           ))}
           {loaded && comments.length === 0 && (
-            <p className="text-sm text-ink/40">No comments yet.</p>
+            <p className="text-sm text-ink/40">No comments yet, say something.</p>
           )}
 
           {user ? (

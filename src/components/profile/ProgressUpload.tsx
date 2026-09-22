@@ -90,7 +90,7 @@ export default function ProgressUpload({
 
   return (
     <div className="rounded-2xl border border-ink/10 bg-white p-5">
-      <p className="text-sm font-semibold text-ink">Upload your progress</p>
+      <p className="text-sm font-semibold text-ink">Upload your progress, flex those stats</p>
       <p className="mt-1 text-sm text-ink/60">
         Share a screenshot of your Strava activity stats. The Verve team
         reviews it and updates your stats here once it&apos;s verified.

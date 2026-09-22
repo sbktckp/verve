@@ -222,7 +222,7 @@ export default function CheckoutModal({
                   <ShieldCheck className="h-8 w-8" />
                 </motion.div>
                 <p className="mt-4 text-sm font-semibold text-ink">
-                  Payment successful
+                  Payment successful, let&apos;s gooo
                 </p>
                 <p className="mt-1 text-xs text-ink/50">Generating your ticket…</p>
               </motion.div>

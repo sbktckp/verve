@@ -14,7 +14,7 @@ export default async function CommunityPreview() {
           Community
         </span>
         <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-          What&apos;s happening in the pack
+          The tea on what&apos;s happening
         </h2>
       </Reveal>
 
@@ -41,7 +41,7 @@ export default async function CommunityPreview() {
 
       <Reveal delay={0.2} className="mt-10 flex justify-center sm:mt-14">
         <Button href="/community" variant="outline-brick" size="lg">
-          Visit Community <ArrowRight className="h-4 w-4" />
+          Pull up to Community <ArrowRight className="h-4 w-4" />
         </Button>
       </Reveal>
     </section>

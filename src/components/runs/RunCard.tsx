@@ -81,7 +81,7 @@ export default function RunCard({ run }: { run: Run }) {
           <div className="flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 shrink-0" />
             <span className={closed || isFull ? "font-semibold text-brick" : ""}>
-              {closed ? "Completed" : isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
+              {closed ? "Completed" : isFull ? "Full, sorry bestie" : spotsLeft <= 5 ? "Few spots left, hurry" : "Filling fast"}
             </span>
           </div>
         </div>

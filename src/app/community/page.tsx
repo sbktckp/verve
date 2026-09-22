@@ -18,7 +18,7 @@ export default async function CommunityPage() {
           Verve
         </span>
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-          Community
+          The Fam
         </h1>
       </Reveal>
 

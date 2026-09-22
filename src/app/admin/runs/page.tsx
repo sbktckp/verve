@@ -29,7 +29,7 @@ export default async function AdminRunsPage() {
 
       <div className="mt-6 space-y-3">
         {runs.length === 0 && (
-          <p className="text-sm text-ink/50">No runs yet.</p>
+          <p className="text-sm text-ink/50">No runs yet, it&apos;s quiet in here.</p>
         )}
         {runs.map((run) => (
           <Link

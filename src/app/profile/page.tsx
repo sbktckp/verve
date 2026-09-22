@@ -172,11 +172,11 @@ export default function ProfilePage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="font-display text-3xl tracking-wide text-ink">
-          Sign in to see your profile
+          Sign in to see your profile, bestie
         </p>
         <p className="max-w-xs text-sm text-ink/50">
           Your stats, tickets, and Strava connection live here once
-          you&apos;re signed in.
+          you&apos;re signed in. No cap, it&apos;s worth it.
         </p>
         <Button href="/auth?next=/profile" variant="brick" size="lg">
           Sign In
@@ -294,7 +294,7 @@ export default function ProfilePage() {
         </h2>
         {myRuns.length === 0 ? (
           <p className="mt-3 text-sm text-ink/50">
-            No registrations yet.{" "}
+            No registrations yet, lowkey sus.{" "}
             <Link href="/runs" className="font-medium text-brick underline underline-offset-2">
               Find a run
             </Link>

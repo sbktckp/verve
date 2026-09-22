@@ -202,7 +202,7 @@ export default function ScannerView() {
         Admin
       </span>
       <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink">
-        Scan Ticket
+        Scan Ticket, let&apos;s gooo
       </h1>
       <p className="mt-2 text-sm text-ink/60">
         First scan checks a runner in (ready), the run start sets off
@@ -218,7 +218,7 @@ export default function ScannerView() {
         {justScanned && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-emerald-500/90 text-cream">
             <CheckCircle2 className="h-14 w-14" />
-            <p className="text-lg font-bold">Scanned!</p>
+            <p className="text-lg font-bold">Scanned, let&apos;s gooo!</p>
           </div>
         )}
 

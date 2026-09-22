@@ -30,8 +30,8 @@ export default function LeaderboardList({
   if (ranked.length === 0) {
     return (
       <p className="text-center text-sm text-ink/50">
-        No mileage logged yet - connect Strava from your profile to show up
-        here.
+        No mileage logged yet, lowkey empty in here - connect Strava from
+        your profile to show up.
       </p>
     );
   }

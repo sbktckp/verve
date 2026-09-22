@@ -99,7 +99,7 @@ export default function TopNav() {
                 )}
               </Link>
               <Button href="/runs" variant="brick" size="md">
-                Join a Run
+                Lock In a Run
               </Button>
             </>
           ) : (

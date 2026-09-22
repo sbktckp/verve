@@ -213,9 +213,9 @@ export default function RunDetail({
                   {closed
                     ? "Registration closed"
                     : isFull
-                    ? "Run is full"
+                    ? "Run is full, no cap"
                     : run.feeInr === 0
-                    ? "RSVP - Free"
+                    ? "RSVP - Free, lock in"
                     : `Register - ₹${run.feeInr}`}
                 </Button>
                 {!user && ready && (

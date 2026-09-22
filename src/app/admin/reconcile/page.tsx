@@ -19,7 +19,7 @@ export default async function AdminReconcilePage() {
         Admin
       </span>
       <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-        Reconcile Payments
+        Reconcile Payments, no cap
       </h1>
       <p className="mt-2 text-sm text-ink/60">
         Cross-checks every captured Razorpay payment against registrations

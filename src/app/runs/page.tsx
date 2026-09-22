@@ -19,7 +19,7 @@ export default async function RunsPage() {
           Calendar
         </span>
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-          Runs
+          Runs, let&apos;s gooo
         </h1>
       </Reveal>
 

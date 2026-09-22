@@ -7,7 +7,7 @@ export default function StravaComingSoon() {
         <Activity className="h-6 w-6" />
       </div>
       <div>
-        <p className="font-semibold text-ink">Strava integration: coming soon</p>
+        <p className="font-semibold text-ink">Strava integration: coming soon, hold tight</p>
         <p className="mt-1 max-w-sm text-sm text-ink/50">
           Automatic Strava sync isn&apos;t live yet. Until then, upload a
           screenshot of your Strava stats below and the Verve team will

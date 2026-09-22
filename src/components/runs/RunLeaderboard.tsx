@@ -34,7 +34,7 @@ export default function RunLeaderboard({ results }: { results: RunResult[] }) {
 
       <div className="mt-3 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
         {finishers.length === 0 ? (
-          <p className="p-6 text-sm text-ink/50">No finishers yet.</p>
+          <p className="p-6 text-sm text-ink/50">No finishers yet, be the first fr.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

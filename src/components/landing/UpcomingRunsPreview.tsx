@@ -20,7 +20,7 @@ export default async function UpcomingRunsPreview() {
               Upcoming
             </span>
             <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">
-              Next runs on the calendar
+              Next runs, don&apos;t miss out
             </h2>
           </div>
         </Reveal>
@@ -39,7 +39,7 @@ export default async function UpcomingRunsPreview() {
 
         <Reveal delay={0.15} className="mt-10 flex justify-center sm:mt-14">
           <Button href="/runs" variant="outline-cream" size="lg">
-            See all runs <ArrowRight className="h-4 w-4" />
+            See all runs, lock in <ArrowRight className="h-4 w-4" />
           </Button>
         </Reveal>
       </div>

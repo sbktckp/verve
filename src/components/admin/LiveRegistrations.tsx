@@ -344,7 +344,7 @@ export default function LiveRegistrations({
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
         {rows.length === 0 ? (
-          <p className="p-6 text-sm text-ink/50">No registrations yet.</p>
+          <p className="p-6 text-sm text-ink/50">No registrations yet, it&apos;s giving empty.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

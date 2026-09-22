@@ -16,14 +16,14 @@ export default function AboutSection() {
           About Verve
         </span>
         <h2 className="mt-3 max-w-2xl font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl md:text-6xl">
-          More than a running club. A movement.
+          More than a running club. It&apos;s a whole movement.
         </h2>
         <p className="mt-5 max-w-xl text-base text-ink/70 sm:text-lg">
           What began as a small group chasing sunrise miles has grown into
-          one of East India&apos;s most active running communities. Nine
-          hundred runners strong, spanning every pace and background, brought
-          together by a shared standard: show up, put in the work, and lift
-          each other up along the way.
+          one of East India&apos;s most active running communities, lowkey
+          unmatched. Nine hundred runners strong, spanning every pace and
+          background, brought together by a shared standard: show up, put in
+          the work, and hype each other up the whole way. That&apos;s just how we do it.
         </p>
       </Reveal>
 

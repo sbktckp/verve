@@ -81,7 +81,7 @@ export default function EventAnnouncementCard({
       >
 
         <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">
-          Then, play any (or all)
+          Then, play any (or all), no rules
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           {meta.sports.map((sport) => {

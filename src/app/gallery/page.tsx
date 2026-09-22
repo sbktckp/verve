@@ -29,8 +29,8 @@ export default function GalleryIndexPage() {
           </span>
         </h1>
         <p className="mt-5 max-w-md text-base text-ink/70 sm:text-lg">
-          One roll per run. Pick one, then drag the prints around, or scroll the
-          film.
+          One roll per run, zero cap. Pick one, then drag the prints around,
+          or scroll the film.
         </p>
       </Reveal>
 

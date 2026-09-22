@@ -30,7 +30,7 @@ export default function Ticket({
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-cream/25 p-5">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Confirmed
+            <CheckCircle2 className="h-3.5 w-3.5" /> Confirmed, you&apos;re locked in
           </p>
           <h3 className="mt-1 font-display text-2xl leading-none tracking-wide">
             {run.title}
@@ -205,7 +205,7 @@ function RaceStatus({
         <div>
           <p className="text-sm font-semibold">You&apos;re checked in</p>
           <p className="mt-1 text-xs text-cream/60">
-            Ready. The timer starts when the run kicks off.
+            Ready, no cap. The timer starts when the run kicks off.
           </p>
         </div>
       </div>

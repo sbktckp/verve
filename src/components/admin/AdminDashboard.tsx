@@ -55,7 +55,7 @@ export default function AdminDashboard() {
             Admin
           </span>
           <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-            Progress Review
+            Progress Review, let&apos;s check the receipts
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
           <p className="text-sm text-ink/50">Loading submissions…</p>
         )}
         {!loading && submissions.length === 0 && (
-          <p className="text-sm text-ink/50">Nothing here.</p>
+          <p className="text-sm text-ink/50">Nothing here, all caught up.</p>
         )}
         {submissions.map((s) => (
           <SubmissionCard

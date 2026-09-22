@@ -20,20 +20,20 @@ export default function AboutPage() {
         </h2>
         <p className="mt-2 text-ink/70">
           Building one of East India&apos;s most respected running
-          communities, one session at a time.
+          communities, one session at a time, no cap.
         </p>
         <p className="mt-4 text-ink/70">
           Verve was founded in July 2025 on a simple premise: running
-          improves when it is done together. We set out to build a club
-          where structured training, honest effort, and genuine community
-          carry equal weight, where showing up matters as much as your
-          splits.
+          hits different when it is done together. We set out to build a
+          club where structured training, honest effort, and genuine
+          community carry equal weight, where showing up matters as much as
+          your splits.
         </p>
         <p className="mt-4 text-ink/70">
-          That premise resonated. In just over a year, Verve has grown from a
-          handful of early risers into a 900-strong community of runners,
-          spanning every experience level and background, united by a
-          shared commitment to the sport.
+          That premise resonated, fr fr. In just over a year, Verve has
+          grown from a handful of early risers into a 900-strong community
+          of runners, spanning every experience level and background,
+          united by a shared commitment to the sport.
         </p>
         <p className="mt-4 text-ink/70">
           We have hosted more than 20 organized events: training runs, race
@@ -45,7 +45,7 @@ export default function AboutPage() {
         <p className="mt-4 text-ink/70">
           Our belief remains the same as it was on day one: the best
           performances come from athletes who train with a community behind
-          them.
+          them. That&apos;s the whole vibe.
         </p>
       </Reveal>
 
@@ -57,8 +57,8 @@ export default function AboutPage() {
           Verve is led by a dedicated core of organizers and experienced
           volunteers who plan every training session, coordinate race-day
           logistics, and keep the community connected. Interested in helping
-          organize a run or taking on a larger role within the club? Speak
-          with any organizer at your next session.
+          organize a run or taking on a larger role within the club? Pull up
+          and speak with any organizer at your next session.
         </p>
         <div className="mt-6 overflow-hidden rounded-2xl">
           <Image
@@ -73,7 +73,7 @@ export default function AboutPage() {
 
       <Reveal delay={0.15} className="mt-10 flex justify-center">
         <Button href="/runs" variant="brick" size="lg">
-          Find a run
+          Find a run, lock in
         </Button>
       </Reveal>
     </div>

@@ -130,7 +130,7 @@ export default function CommunityTabs({
               ))}
               {announcements.length === 0 && (
                 <p className="text-center text-sm text-ink/50">
-                  No announcements yet.
+                  No announcements yet, stay tuned bestie.
                 </p>
               )}
             </div>

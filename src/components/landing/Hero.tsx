@@ -85,7 +85,7 @@ export default function Hero() {
           >
             <Sunburst className="h-3.5 w-3.5" spikes={10} />
           </motion.span>
-          East India&apos;s Premier Running Club
+          East India&apos;s Premier Running Club (no cap)
         </motion.div>
 
         <div className="mt-6 flex flex-1 flex-col gap-10 sm:mt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -132,8 +132,8 @@ export default function Hero() {
             className="mt-8 max-w-md text-balance text-base text-cream/85 sm:text-lg"
           >
             Verve Run Club unites hundreds of runners across structured
-            training sessions, race-day events, and a community built on
-            discipline and belonging. Every pace, every background, one pack.
+            training sessions, race-day events, and a community that&apos;s
+            actually built different. Every pace, every background, one pack, let&apos;s gooo.
           </motion.p>
 
           <motion.div

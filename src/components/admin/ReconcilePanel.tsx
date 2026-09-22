@@ -75,7 +75,7 @@ export default function ReconcilePanel() {
             <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               {result.created.length === 0
-                ? "Nothing was missing. Every captured payment already has a ticket."
+                ? "Nothing was missing, we're all good. Every captured payment already has a ticket."
                 : `Created ${result.created.length} missing registration${result.created.length === 1 ? "" : "s"}`}
             </p>
             {result.created.length > 0 && (
