@@ -88,8 +88,9 @@ export default function Hero() {
           East India&apos;s Premier Running Club
         </motion.div>
 
-        <div className="mt-6 flex flex-1 flex-col items-start text-left sm:mt-8">
-          <h1
+        <div className="mt-6 flex flex-1 flex-col gap-10 sm:mt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="flex flex-col items-start text-left">
+            <h1
             aria-label="Verve for all, all of Verve"
             className="group font-display text-[min(10vw,7.5rem)] leading-[0.88] tracking-tight"
           >
@@ -151,28 +152,30 @@ export default function Hero() {
               </Button>
             )}
           </motion.div>
+        </div>
 
           {heroPhoto && (
             <motion.div
               initial={{ opacity: 0, y: 20, rotate: 8 }}
               animate={{ opacity: 1, y: 0, rotate: -4 }}
               transition={{ duration: 0.7, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 w-[70%] max-w-[15rem] self-center sm:mt-10 sm:w-56 sm:self-end sm:-mr-2"
+              whileHover={{ rotate: 0, scale: 1.03 }}
+              className="w-[68%] max-w-[16rem] self-center sm:w-64 lg:w-[22rem] lg:max-w-none lg:shrink-0 xl:w-[25rem]"
             >
-              <div className="rounded-[3px] bg-[#faf4e6] p-1.5 pb-5 shadow-[0_18px_36px_-12px_rgb(0_0_0/0.55)]">
+              <div className="rounded-[4px] bg-[#faf4e6] p-2 pb-7 shadow-[0_24px_50px_-16px_rgb(0_0_0/0.55)] lg:p-3 lg:pb-9">
                 <div className="relative aspect-[3/2] overflow-hidden">
                   <Image
                     src={heroPhoto.src}
                     alt={heroPhoto.label}
                     fill
-                    sizes="(min-width: 640px) 224px, 70vw"
+                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 256px, 68vw"
                     placeholder="blur"
                     blurDataURL={heroPhoto.blur}
                     className="object-cover"
                     style={{ objectPosition: heroPhoto.focus }}
                   />
                 </div>
-                <p className="mt-2 text-center font-display text-sm uppercase tracking-wide text-ink/70">
+                <p className="mt-2.5 text-center font-display text-sm uppercase tracking-wide text-ink/70 lg:text-base">
                   {heroPhoto.label}
                 </p>
               </div>
