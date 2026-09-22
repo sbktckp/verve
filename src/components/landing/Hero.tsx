@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Button from "@/components/ui/Button";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import Sunburst from "@/components/ui/Sunburst";
 import RunnerGroup from "./RunnerGroup";
 import { useAuth } from "@/lib/store";
+import { ALBUMS, photoById } from "@/lib/gallery";
 
 const LINE_ONE = ["VERVE", "FOR", "ALL,"];
 const LINE_TWO = ["ALL", "OF", "VERVE"];
@@ -38,6 +40,7 @@ function Word({
 
 export default function Hero() {
   const { user, ready } = useAuth();
+  const heroPhoto = photoById(ALBUMS[0], "01");
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -148,6 +151,33 @@ export default function Hero() {
               </Button>
             )}
           </motion.div>
+
+          {heroPhoto && (
+            <motion.div
+              initial={{ opacity: 0, y: 20, rotate: 8 }}
+              animate={{ opacity: 1, y: 0, rotate: -4 }}
+              transition={{ duration: 0.7, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-8 w-[70%] max-w-[15rem] self-center sm:mt-10 sm:w-56 sm:self-end sm:-mr-2"
+            >
+              <div className="rounded-[3px] bg-[#faf4e6] p-1.5 pb-5 shadow-[0_18px_36px_-12px_rgb(0_0_0/0.55)]">
+                <div className="relative aspect-[3/2] overflow-hidden">
+                  <Image
+                    src={heroPhoto.src}
+                    alt={heroPhoto.label}
+                    fill
+                    sizes="(min-width: 640px) 224px, 70vw"
+                    placeholder="blur"
+                    blurDataURL={heroPhoto.blur}
+                    className="object-cover"
+                    style={{ objectPosition: heroPhoto.focus }}
+                  />
+                </div>
+                <p className="mt-2 text-center font-display text-sm uppercase tracking-wide text-ink/70">
+                  {heroPhoto.label}
+                </p>
+              </div>
+            </motion.div>
+          )}
         </div>
 
         <RunnerGroup className="relative mt-10 h-40 w-full sm:h-56 md:h-64" />
