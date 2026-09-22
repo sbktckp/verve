@@ -82,7 +82,7 @@ export default function ReconcilePanel() {
               <ul className="mt-3 divide-y divide-ink/5 text-sm">
                 {result.created.map((c) => (
                   <li key={c.paymentId} className="flex items-center justify-between gap-3 py-2">
-                    <span className="truncate text-ink/70">{c.email ?? "—"}</span>
+                    <span className="truncate text-ink/70">{c.email ?? "N/A"}</span>
                     <span className="shrink-0 font-medium text-ink">Bib {c.bibNumber}</span>
                   </li>
                 ))}

@@ -374,10 +374,10 @@ export default function LiveRegistrations({
                     className="border-b border-ink/5 last:border-0"
                   >
                     <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
-                      {names[r.user_id] ?? "—"}
+                      {names[r.user_id] ?? "N/A"}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {r.user_email ?? "—"}
+                      {r.user_email ?? "N/A"}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
                       {r.bib_number}
@@ -434,7 +434,7 @@ export default function LiveRegistrations({
                       {i + 1}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">
-                      {names[row.user_id] ?? "—"}
+                      {names[row.user_id] ?? "N/A"}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
                       {row.bib_number}

@@ -27,7 +27,7 @@ export default function GalleryPreview() {
             Receipts, not just vibes
           </h2>
           <p className="mt-4 max-w-xl text-base text-cream/70 sm:text-lg">
-            Runs, football, cricket, pickleball — the whole day, one pack,
+            Runs, football, cricket, pickleball, the whole day, one pack,
             zero cap.
             {album.title && ` From ${album.title}.`}
           </p>

@@ -23,7 +23,7 @@ export default async function AdminReconcilePage() {
       </h1>
       <p className="mt-2 text-sm text-ink/60">
         Cross-checks every captured Razorpay payment against registrations
-        and creates a ticket for any that are missing one — safe to run
+        and creates a ticket for any that are missing one, safe to run
         repeatedly, it never creates a duplicate.
       </p>
 

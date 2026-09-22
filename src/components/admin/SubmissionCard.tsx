@@ -191,7 +191,7 @@ export default function SubmissionCard({
               </div>
               <p className="text-xs text-ink/60">
                 {previewPace
-                  ? `Pace will be ${previewPace} /km — check it matches the screenshot.`
+                  ? `Pace will be ${previewPace} /km, check it matches the screenshot.`
                   : form.duration
                     ? "Time not understood. Use 27:28 or 1:02:03."
                     : "Pace is calculated from distance and time."}
