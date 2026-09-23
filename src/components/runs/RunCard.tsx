@@ -16,6 +16,8 @@ export default function RunCard({ run }: { run: Run }) {
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
+  const notYetOpen =
+    !!run.registrationOpensAt && new Date(run.registrationOpensAt) > new Date();
 
   return (
     <Link
@@ -81,7 +83,15 @@ export default function RunCard({ run }: { run: Run }) {
           <div className="flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 shrink-0" />
             <span className={closed || isFull ? "font-semibold text-brick" : ""}>
-              {closed ? "Completed" : isFull ? "Full, sorry bestie" : spotsLeft <= 5 ? "Few spots left, hurry" : "Filling fast"}
+              {closed
+                ? "Completed"
+                : notYetOpen
+                ? "Registration opens soon"
+                : isFull
+                ? "Full, sorry bestie"
+                : spotsLeft <= 5
+                ? "Few spots left, hurry"
+                : "Filling fast"}
             </span>
           </div>
         </div>

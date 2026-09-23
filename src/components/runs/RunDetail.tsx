@@ -143,7 +143,17 @@ export default function RunDetail({
           <DetailStat
             icon={Users}
             label="Spots"
-            value={closed ? "Closed" : isFull ? "Full" : spotsLeft <= 5 ? "Few spots left" : "Filling fast"}
+            value={
+              closed
+                ? "Closed"
+                : notYetOpen
+                ? "Opens soon"
+                : isFull
+                ? "Full"
+                : spotsLeft <= 5
+                ? "Few spots left"
+                : "Filling fast"
+            }
           />
           <DetailStat
             icon={TicketIcon}
