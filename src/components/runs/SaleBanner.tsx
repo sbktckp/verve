@@ -8,7 +8,7 @@ import type { Run } from "@/lib/types";
 // it never overstates urgency that isn't real.
 export default function SaleBanner({ run }: { run: Run }) {
   if (!run.priceHike) return null;
-  const { nextFee, spotsLeft } = run.priceHike;
+  const { regularFee, spotsLeft } = run.priceHike;
 
   return (
     <motion.div
@@ -27,7 +27,7 @@ export default function SaleBanner({ run }: { run: Run }) {
       <div className="mt-2 flex items-baseline gap-3">
         <span className="font-display text-4xl tracking-wide">₹{run.feeInr}</span>
         <span className="text-lg font-semibold text-cream/50 line-through">
-          ₹{nextFee}
+          ₹{regularFee}
         </span>
       </div>
       <p className="mt-1 text-sm font-bold text-amber-300">

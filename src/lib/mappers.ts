@@ -50,14 +50,19 @@ export function currentFee(row: RunRow): number {
 // Null once there's no further hike coming (sold through every tier).
 export function priceHikeInfo(
   row: RunRow
-): { nextFee: number; spotsLeft: number } | null {
+): { nextFee: number; regularFee: number; spotsLeft: number } | null {
   if (!row.price_tiers || row.price_tiers.length === 0) return null;
   const idx = row.price_tiers.findIndex((t) => row.spots_taken < t.upTo);
   if (idx === -1) return null;
   const currentTier = row.price_tiers[idx];
   const nextTier = row.price_tiers[idx + 1];
   if (!nextTier || nextTier.fee === currentTier.fee) return null;
-  return { nextFee: nextTier.fee, spotsLeft: currentTier.upTo - row.spots_taken };
+  return {
+    nextFee: nextTier.fee,
+    // Highest tier is the "regular" price the sale is measured against.
+    regularFee: Math.max(...row.price_tiers.map((t) => t.fee)),
+    spotsLeft: currentTier.upTo - row.spots_taken,
+  };
 }
 
 // Registration and payment shut once the admin starts the run, or once its

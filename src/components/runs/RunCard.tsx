@@ -63,7 +63,7 @@ export default function RunCard({ run }: { run: Run }) {
             </span>
             Early bird ₹{run.feeInr}
             <span className="font-semibold text-ink/50 line-through">
-              ₹{run.priceHike.nextFee}
+              ₹{run.priceHike.regularFee}
             </span>
           </span>
         ) : (
