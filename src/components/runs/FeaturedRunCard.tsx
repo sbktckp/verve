@@ -76,11 +76,6 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
               <span className="font-display text-5xl tracking-wide text-amber-300">
                 ₹{run.feeInr}
               </span>
-              {hike && (
-                <span className="text-xl font-semibold text-cream/50 line-through">
-                  ₹{hike.regularFee}
-                </span>
-              )}
             </div>
             {hike && (
               <p className="mt-1 text-sm font-bold text-amber-300">
