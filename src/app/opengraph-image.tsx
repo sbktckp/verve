@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { loadAnton, loadLogo } from "@/lib/og-assets";
 
 export const alt = "Verve Run Club";
 export const size = { width: 1200, height: 630 };
@@ -10,22 +9,6 @@ const BRICK = "#b23226";
 const BRICK_DARK = "#8f2720";
 const CREAM = "#f0e4cc";
 const INK = "#1a1512";
-
-async function loadAnton() {
-  const css = await fetch(
-    "https://fonts.googleapis.com/css2?family=Anton&display=swap"
-  ).then((r) => r.text());
-  const url = css.match(/src: url\(([^)]+)\)/)?.[1];
-  if (!url) return null;
-  return fetch(url).then((r) => r.arrayBuffer());
-}
-
-async function loadLogo() {
-  const buf = await readFile(
-    path.join(process.cwd(), "public/brand/logo-cream.png")
-  );
-  return `data:image/png;base64,${buf.toString("base64")}`;
-}
 
 export default async function Image() {
   const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
