@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import RunCard from "@/components/runs/RunCard";
+import FeaturedRunCard, { isOnSale } from "@/components/runs/FeaturedRunCard";
 import Reveal from "@/components/ui/Reveal";
 import type { Run } from "@/lib/types";
 
@@ -16,7 +17,9 @@ export default function RunsTabs({
   past: Run[];
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
-  const runs = tab === "upcoming" ? upcoming : past;
+  const allRuns = tab === "upcoming" ? upcoming : past;
+  const featured = tab === "upcoming" ? allRuns.find(isOnSale) : undefined;
+  const runs = allRuns.filter((r) => r !== featured);
 
   return (
     <>
@@ -44,6 +47,9 @@ export default function RunsTabs({
       </div>
 
       <div key={tab} className="tab-in mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Plain, not Reveal: it sits at the top of the page, where
+            whileInView can leave content stuck faded. */}
+        {featured && <FeaturedRunCard run={featured} />}
         {runs.map((run, i) => (
           <Reveal key={run.id} delay={Math.min(i * 0.06, 0.3)}>
             <RunCard run={run} />
@@ -51,7 +57,7 @@ export default function RunsTabs({
         ))}
       </div>
 
-      {runs.length === 0 && (
+      {allRuns.length === 0 && (
         <p className="mt-16 text-center text-sm text-ink/50">
           Nothing here yet, it&apos;s giving empty. Check back soon.
         </p>
