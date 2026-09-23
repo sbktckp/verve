@@ -122,7 +122,7 @@ export default function RunDetail({
             <div className="absolute inset-0 bg-ink/75" />
           </>
         )}
-        <div className="relative mx-auto w-full max-w-3xl px-6 text-cream sm:px-8">
+        <div className="relative mx-auto w-full max-w-3xl pl-16 pr-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
             {run.distanceKm > 0 ? `${run.distanceKm} km · ${run.pace}` : run.pace}
           </span>
