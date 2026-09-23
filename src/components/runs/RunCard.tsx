@@ -45,9 +45,11 @@ export default function RunCard({ run }: { run: Run }) {
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
           </>
         )}
-        <span className="relative rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
-          {run.distanceKm} km
-        </span>
+        {run.distanceKm > 0 && (
+          <span className="relative rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
+            {run.distanceKm} km
+          </span>
+        )}
         {run.feeInr === 0 ? (
           <span className="ml-auto rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-cream">
             Free

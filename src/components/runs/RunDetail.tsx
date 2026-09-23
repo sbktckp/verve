@@ -124,7 +124,7 @@ export default function RunDetail({
         )}
         <div className="relative mx-auto w-full max-w-3xl px-6 text-cream sm:px-8">
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
-            {run.distanceKm} km · {run.pace}
+            {run.distanceKm > 0 ? `${run.distanceKm} km · ${run.pace}` : run.pace}
           </span>
           <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl">
             {run.title}

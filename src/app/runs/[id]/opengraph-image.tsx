@@ -252,10 +252,14 @@ export default async function Image({
             </div>
           ) : (
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 20 }}>
-              <span style={{ display: "flex", color: CREAM, fontSize: 26, opacity: 0.85 }}>
-                {run.distanceKm} km
-              </span>
-              <span style={{ display: "flex", color: CREAM, fontSize: 26, opacity: 0.5 }}>·</span>
+              {run.distanceKm > 0 && (
+                <>
+                  <span style={{ display: "flex", color: CREAM, fontSize: 26, opacity: 0.85 }}>
+                    {run.distanceKm} km
+                  </span>
+                  <span style={{ display: "flex", color: CREAM, fontSize: 26, opacity: 0.5 }}>·</span>
+                </>
+              )}
               <span style={{ display: "flex", color: CREAM, fontSize: 26, opacity: 0.85 }}>
                 {run.location}
               </span>
