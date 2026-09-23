@@ -164,7 +164,13 @@ export default function RunDetail({
           <DetailStat
             icon={TicketIcon}
             label="Fee"
-            value={run.feeInr === 0 ? "Free" : `₹${run.feeInr}`}
+            value={
+              notYetOpen
+                ? "TBA"
+                : run.feeInr === 0
+                ? "Free"
+                : `₹${run.feeInr}`
+            }
           />
         </div>
 
