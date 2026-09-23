@@ -15,6 +15,7 @@ export type Run = {
   // run has no tiers). Drives "Only N left at ₹X".
   tierSpotsLeft: number | null;
   earlyBird: boolean; // lowest tier is the one on offer
+  secondWind: boolean; // the middle price tier is live
   spotsTotal: number;
   spotsTaken: number;
   description: string;

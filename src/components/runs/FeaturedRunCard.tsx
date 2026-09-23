@@ -49,7 +49,7 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
             </span>
-            {run.earlyBird ? "Early bird live" : "Selling fast"}
+            {run.earlyBird ? "Early bird live" : run.secondWind ? "Second Wind live" : "Selling fast"}
           </span>
 
           <h2 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">

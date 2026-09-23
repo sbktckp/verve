@@ -85,6 +85,13 @@ export function isEarlyBird(row: RunRow): boolean {
   return currentFee(row) === Math.min(...fees) && Math.min(...fees) !== Math.max(...fees);
 }
 
+// True while the middle tier is live (e.g. ₹129 between ₹99 and ₹149).
+export function isSecondWind(row: RunRow): boolean {
+  if (!row.price_tiers || row.price_tiers.length < 3) return false;
+  const idx = row.price_tiers.findIndex((t) => row.spots_taken < t.upTo);
+  return idx > 0 && idx < row.price_tiers.length - 1;
+}
+
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
 export function isRegistrationClosed(
@@ -112,6 +119,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     priceHike: priceHikeInfo(row),
     tierSpotsLeft: tierSpotsLeft(row),
     earlyBird: isEarlyBird(row),
+    secondWind: isSecondWind(row),
     spotsTotal: row.spots_total,
     spotsTaken: row.spots_taken,
     description: row.description,

@@ -8,14 +8,16 @@ import type { Run } from "@/lib/types";
 // overstates urgency. The seat count follows the tiers automatically:
 // "Only 30 left at ₹99", then "Only 30 left at ₹129", then the final tier.
 export default function SaleBanner({ run }: { run: Run }) {
-  const { priceHike, tierSpotsLeft, earlyBird } = run;
+  const { priceHike, tierSpotsLeft, earlyBird, secondWind } = run;
   if (tierSpotsLeft == null || tierSpotsLeft <= 0) return null;
 
   const label = earlyBird
     ? "Early bird live"
-    : priceHike
-      ? "Price rising"
-      : "Final spots";
+    : secondWind
+      ? "Second Wind live"
+      : priceHike
+        ? "Price rising"
+        : "Final spots";
 
   return (
     <motion.div

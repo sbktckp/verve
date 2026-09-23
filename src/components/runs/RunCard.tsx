@@ -61,7 +61,7 @@ export default function RunCard({ run }: { run: Run }) {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brick opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brick" />
             </span>
-            {run.earlyBird ? "Early bird" : "Now"} ₹{run.feeInr}
+            {run.earlyBird ? "Early bird" : run.secondWind ? "Second Wind" : "Now"} ₹{run.feeInr}
             <span className="font-semibold text-ink/50 line-through">
               ₹{run.priceHike.regularFee}
             </span>
