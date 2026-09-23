@@ -1,6 +1,13 @@
 import Reveal from "@/components/ui/Reveal";
 import RunsTabs from "@/components/runs/RunsTabs";
+import type { Metadata } from "next";
 import { getRuns } from "@/lib/supabase/queries";
+
+export const metadata: Metadata = {
+  title: "Runs | Verve Turf Social 2.0",
+  description:
+    "Run first, then the real main event: football, pickleball and cricket. Grab your spot for Verve Turf Social 2.0.",
+};
 
 export default async function RunsPage() {
   const runs = await getRuns();

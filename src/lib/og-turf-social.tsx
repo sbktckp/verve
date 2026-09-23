@@ -1,5 +1,6 @@
 import "server-only";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
@@ -57,7 +58,7 @@ function Tile({
 
 // Link-preview card for Verve Turf Social 2.0, built from real photos of
 // the first Turf Social. Used for /runs and the 2.0 run page.
-export async function renderTurfSocialOg() {
+export async function renderTurfSocialOg(): Promise<Response> {
   const [anton, logo, runners, football, cricket, pickleball] =
     await Promise.all([
       loadAnton(),
@@ -69,7 +70,7 @@ export async function renderTurfSocialOg() {
     ]);
   const display = anton ? "Anton" : "sans-serif";
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div
         style={{
@@ -253,4 +254,16 @@ export async function renderTurfSocialOg() {
         : undefined,
     }
   );
+
+  // WhatsApp and others drop previews over a few hundred KB; the PNG from
+  // ImageResponse is ~900 KB, so re-encode as JPEG.
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    },
+  });
 }
