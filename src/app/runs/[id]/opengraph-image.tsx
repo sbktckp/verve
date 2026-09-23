@@ -1,10 +1,15 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
 import { getRun } from "@/lib/supabase/queries";
 
 export const alt = "Verve Run Club";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// No static contentType export: a run with a real poster (run.image
+// starting with "/") is served as-is below (usually JPEG), while the
+// generated fallback is always PNG from ImageResponse. Each response's own
+// Content-Type header is authoritative either way.
 
 const BRICK = "#b23226";
 const BRICK_DARK = "#8f2720";
@@ -35,6 +40,17 @@ export default async function Image({
 }) {
   const { id } = await params;
   const run = await getRun(id);
+
+  // A real poster beats anything satori could draw, so serve it byte for
+  // byte, skipping font/logo loading entirely for the common case.
+  if (run?.image.startsWith("/")) {
+    const file = await readFile(path.join(process.cwd(), "public", run.image));
+    const ext = path.extname(run.image).toLowerCase();
+    const contentType = ext === ".png" ? "image/png" : "image/jpeg";
+    return new Response(new Uint8Array(file), {
+      headers: { "Content-Type": contentType },
+    });
+  }
 
   const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
   const fontFamily = antonData ? "Anton" : "sans-serif";
