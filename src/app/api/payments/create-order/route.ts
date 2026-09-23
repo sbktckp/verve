@@ -59,10 +59,45 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Run is full" }, { status: 400 });
   }
 
-  // Amount is derived from the run row, never trusted from the client, so a
+  // Claim the seat first. reserve_seat serializes concurrent claims on this
+  // run (first request to reach the database wins), counts other people's
+  // in-flight holds, and returns the price for THIS claimant's place in line,
+  // so two people racing for the last seat, or for the 30th/31st tier
+  // boundary, can't both get it or both get the cheaper price.
+  const { data: hold, error: holdError } = await supabase
+    .rpc("reserve_seat", { p_run_id: runId })
+    .single<{ hold_id: string; fee: number }>();
+  if (holdError || !hold) {
+    const msg = holdError?.message ?? "";
+    if (msg.includes("run_full")) {
+      return NextResponse.json({ error: "Run is full" }, { status: 400 });
+    }
+    if (msg.includes("already_registered")) {
+      return NextResponse.json({ error: "Already registered" }, { status: 409 });
+    }
+    if (msg.includes("not_open_yet")) {
+      return NextResponse.json(
+        { error: "Registration hasn't opened yet" },
+        { status: 400 },
+      );
+    }
+    if (msg.includes("registration_closed")) {
+      return NextResponse.json(
+        { error: "Registration for this run is closed" },
+        { status: 400 },
+      );
+    }
+    console.error("reserve_seat failed:", holdError);
+    return NextResponse.json(
+      { error: "Could not reserve your spot, try again" },
+      { status: 500 },
+    );
+  }
+
+  // Amount comes from the reserved hold, never from the client, so a
   // tampered request can't buy a ₹1 order for a ₹500 run. Razorpay also
   // rejects orders under 100 paise — guard it here for a clean error.
-  const amountPaise = run.feeInr * 100;
+  const amountPaise = hold.fee * 100;
   if (amountPaise < 100) {
     return NextResponse.json(
       { error: "Amount must be at least ₹1" },
@@ -76,7 +111,7 @@ export async function POST(request: Request) {
       amount: amountPaise,
       currency: "INR",
       receipt: `${runId}_${user.id}`.slice(0, 40),
-      notes: { runId, userId: user.id },
+      notes: { runId, userId: user.id, holdId: hold.hold_id },
     });
   } catch (e) {
     console.error("Razorpay order creation failed:", e);

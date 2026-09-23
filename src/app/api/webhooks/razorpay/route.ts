@@ -79,6 +79,9 @@ export async function POST(request: Request) {
 
   if ("error" in result) {
     console.error("Webhook fulfillment failed:", result.error);
+    // Sold out is final (already refunded or flagged for manual refund), so
+    // ack it; a non-2xx would make Razorpay retry the same event for days.
+    if (result.soldOut) return NextResponse.json({ ok: true });
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 

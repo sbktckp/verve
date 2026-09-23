@@ -4,11 +4,18 @@ import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
 import type { Run } from "@/lib/types";
 
-// Only rendered while the current price is genuinely about to step up, so
-// it never overstates urgency that isn't real.
+// Only rendered when there's a real tiered price to talk about, so it never
+// overstates urgency. The seat count follows the tiers automatically:
+// "Only 30 left at ₹99", then "Only 30 left at ₹129", then the final tier.
 export default function SaleBanner({ run }: { run: Run }) {
-  if (!run.priceHike) return null;
-  const { regularFee, spotsLeft } = run.priceHike;
+  const { priceHike, tierSpotsLeft, earlyBird } = run;
+  if (tierSpotsLeft == null || tierSpotsLeft <= 0) return null;
+
+  const label = earlyBird
+    ? "Early bird live"
+    : priceHike
+      ? "Price rising"
+      : "Final spots";
 
   return (
     <motion.div
@@ -18,20 +25,22 @@ export default function SaleBanner({ run }: { run: Run }) {
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
-          <Flame className="h-3.5 w-3.5" /> Early bird live
+          <Flame className="h-3.5 w-3.5" /> {label}
         </span>
         <span className="text-[11px] font-bold uppercase tracking-wide text-amber-300">
-          Price jumps soon
+          {priceHike ? "Price jumps soon" : "Last chance"}
         </span>
       </div>
       <div className="mt-2 flex items-baseline gap-3">
         <span className="font-display text-4xl tracking-wide">₹{run.feeInr}</span>
-        <span className="text-lg font-semibold text-cream/50 line-through">
-          ₹{regularFee}
-        </span>
+        {priceHike && priceHike.regularFee > run.feeInr && (
+          <span className="text-lg font-semibold text-cream/50 line-through">
+            ₹{priceHike.regularFee}
+          </span>
+        )}
       </div>
       <p className="mt-1 text-sm font-bold text-amber-300">
-        Only {spotsLeft} spot{spotsLeft === 1 ? "" : "s"} left at this price
+        Only {tierSpotsLeft} spot{tierSpotsLeft === 1 ? "" : "s"} left at this price
       </p>
     </motion.div>
   );

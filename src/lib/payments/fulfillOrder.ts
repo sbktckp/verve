@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapRun, type RunRow } from "@/lib/mappers";
+import { getRazorpay } from "@/lib/razorpay";
 import { sendEmail } from "@/lib/email/send";
 import { paymentReceiptEmail, ticketConfirmationEmail } from "@/lib/email/templates";
 
@@ -21,7 +22,7 @@ type RegistrationRow = {
 
 type FulfillResult =
   | { registration: RegistrationRow; alreadyExisted?: boolean }
-  | { error: string; status: number };
+  | { error: string; status: number; soldOut?: boolean };
 
 // Shared by both the client-driven verify flow (fires right after checkout,
 // for instant UI feedback) and the Razorpay webhook (the reliable backstop
@@ -84,6 +85,31 @@ export async function fulfillRazorpayOrder(
         .eq("user_id", userId)
         .maybeSingle();
       if (already) return { registration: already, alreadyExisted: true };
+    }
+    // The database refused the seat (enforce_run_capacity). This only
+    // happens when someone paid after their seat hold expired and the run
+    // filled in the meantime, so the money has to go back.
+    if (error.message.includes("run_full")) {
+      let refunded = false;
+      try {
+        await getRazorpay().payments.refund(razorpayPaymentId, {
+          speed: "normal",
+          notes: { reason: "run_full", runId, userId },
+        });
+        refunded = true;
+      } catch (e) {
+        console.error(
+          `REFUND FAILED, refund payment ${razorpayPaymentId} manually:`,
+          e
+        );
+      }
+      return {
+        error: refunded
+          ? "Sorry, this run just filled up. Your payment has been refunded."
+          : "Sorry, this run just filled up. We'll refund your payment shortly.",
+        status: 409,
+        soldOut: true,
+      };
     }
     return { error: error.message, status: 500 };
   }

@@ -67,6 +67,23 @@ export function priceHikeInfo(
   };
 }
 
+// Seats left at the price currently on offer (e.g. "only 30 left at ₹129"),
+// including the final tier where no further hike is coming. Never more than
+// the run's overall remaining seats.
+export function tierSpotsLeft(row: RunRow): number | null {
+  if (!row.price_tiers || row.price_tiers.length === 0) return null;
+  const tier = row.price_tiers.find((t) => row.spots_taken < t.upTo);
+  if (!tier) return null;
+  return Math.min(tier.upTo, row.spots_total) - row.spots_taken;
+}
+
+// True while the lowest price is the one on offer.
+export function isEarlyBird(row: RunRow): boolean {
+  if (!row.price_tiers || row.price_tiers.length < 2) return false;
+  const fees = row.price_tiers.map((t) => t.fee);
+  return currentFee(row) === Math.min(...fees) && Math.min(...fees) !== Math.max(...fees);
+}
+
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
 export function isRegistrationClosed(
@@ -92,6 +109,8 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     distanceKm: row.distance_km,
     feeInr: currentFee(row),
     priceHike: priceHikeInfo(row),
+    tierSpotsLeft: tierSpotsLeft(row),
+    earlyBird: isEarlyBird(row),
     spotsTotal: row.spots_total,
     spotsTaken: row.spots_taken,
     description: row.description,

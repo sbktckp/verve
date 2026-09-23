@@ -11,6 +11,10 @@ export type Run = {
   // Set while the current price is about to step up, e.g. early bird
   // closing soon; null once there's no further hike coming.
   priceHike: { nextFee: number; regularFee: number; spotsLeft: number } | null;
+  // Seats left at the price on offer right now, in every tier (null if the
+  // run has no tiers). Drives "Only N left at ₹X".
+  tierSpotsLeft: number | null;
+  earlyBird: boolean; // lowest tier is the one on offer
   spotsTotal: number;
   spotsTaken: number;
   description: string;
