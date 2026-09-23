@@ -33,6 +33,11 @@ export default function SaleBanner({ run }: { run: Run }) {
       </div>
       <div className="mt-2 flex items-baseline gap-3">
         <span className="font-display text-4xl tracking-wide">₹{run.feeInr}</span>
+        {priceHike && priceHike.regularFee > run.feeInr && (
+          <span className="text-lg font-semibold text-cream/50 line-through">
+            ₹{priceHike.regularFee}
+          </span>
+        )}
       </div>
       <p className="mt-1 text-sm font-bold text-amber-300">
         Only {tierSpotsLeft} spot{tierSpotsLeft === 1 ? "" : "s"} left at this price
