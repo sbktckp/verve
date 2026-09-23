@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
+import SaleBanner from "@/components/runs/SaleBanner";
 import RegistrationOpensCountdown, {
   useRegistrationNotYetOpen,
 } from "@/components/runs/RegistrationOpensCountdown";
@@ -133,6 +134,11 @@ export default function RunDetail({
       </div>
 
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
+        {!notYetOpen && !closed && !isFull && (
+          <div className="mt-6">
+            <SaleBanner run={run} />
+          </div>
+        )}
         {/* Plain div, not Reveal: this card sits above the fold right at
             page load, and Reveal's scroll-triggered whileInView animation
             can get stuck at its initial (faded, offset) state for content

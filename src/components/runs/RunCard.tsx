@@ -18,6 +18,7 @@ export default function RunCard({ run }: { run: Run }) {
   const closed = run.registrationClosed;
   const notYetOpen =
     !!run.registrationOpensAt && new Date(run.registrationOpensAt) > new Date();
+  const onSale = !!run.priceHike && !closed && !notYetOpen && !isFull;
 
   return (
     <Link
@@ -53,6 +54,17 @@ export default function RunCard({ run }: { run: Run }) {
         {run.feeInr === 0 ? (
           <span className="ml-auto rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-cream">
             Free
+          </span>
+        ) : onSale && run.priceHike ? (
+          <span className="relative ml-auto flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-lg shadow-amber-400/40">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brick opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-brick" />
+            </span>
+            Early bird ₹{run.feeInr}
+            <span className="font-semibold text-ink/50 line-through">
+              ₹{run.priceHike.nextFee}
+            </span>
           </span>
         ) : (
           <span className="ml-auto rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-cream">
@@ -93,6 +105,8 @@ export default function RunCard({ run }: { run: Run }) {
                 ? "Full, sorry bestie"
                 : spotsLeft <= 5
                 ? "Few spots left, hurry"
+                : onSale && run.priceHike
+                ? `Only ${run.priceHike.spotsLeft} left at ₹${run.feeInr}`
                 : "Filling fast"}
             </span>
           </div>

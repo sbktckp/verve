@@ -45,6 +45,21 @@ export function currentFee(row: RunRow): number {
   return tier ? tier.fee : row.price_tiers[row.price_tiers.length - 1].fee;
 }
 
+// How close the current price is to stepping up, so the UI can push
+// urgency ("only 6 spots left at ₹99") instead of just showing a number.
+// Null once there's no further hike coming (sold through every tier).
+export function priceHikeInfo(
+  row: RunRow
+): { nextFee: number; spotsLeft: number } | null {
+  if (!row.price_tiers || row.price_tiers.length === 0) return null;
+  const idx = row.price_tiers.findIndex((t) => row.spots_taken < t.upTo);
+  if (idx === -1) return null;
+  const currentTier = row.price_tiers[idx];
+  const nextTier = row.price_tiers[idx + 1];
+  if (!nextTier || nextTier.fee === currentTier.fee) return null;
+  return { nextFee: nextTier.fee, spotsLeft: currentTier.upTo - row.spots_taken };
+}
+
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
 export function isRegistrationClosed(
@@ -67,6 +82,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     location: row.location,
     distanceKm: row.distance_km,
     feeInr: currentFee(row),
+    priceHike: priceHikeInfo(row),
     spotsTotal: row.spots_total,
     spotsTaken: row.spots_taken,
     description: row.description,
