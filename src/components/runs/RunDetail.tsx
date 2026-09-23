@@ -249,7 +249,9 @@ export default function RunDetail({
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {!isFull && !closed && <RegistrationCountdown />}
+                {!isFull && !closed && run.startsAt && (
+                  <RegistrationCountdown startsAt={run.startsAt} />
+                )}
                 {!isFull && !closed && run.registrationOpensAt && (
                   <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
                 )}

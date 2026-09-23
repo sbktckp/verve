@@ -36,6 +36,7 @@ export type RunRow = {
   visible_to_email?: string | null;
   price_tiers?: PriceTier[] | null;
   registration_opens_at?: string | null;
+  starts_at?: string | null;
 };
 
 // Ticket price steps up automatically as spots fill — e.g. early bird for
@@ -119,6 +120,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     moreInfoUrl: row.more_info_url,
     registrationClosed: isRegistrationClosed(row.date, startedAt),
     registrationOpensAt: row.registration_opens_at ?? null,
+    startsAt: row.starts_at ?? null,
   };
 }
 

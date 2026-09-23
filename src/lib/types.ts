@@ -23,6 +23,7 @@ export type Run = {
   moreInfoUrl: string | null;
   registrationClosed: boolean; // run has started or its date has passed
   registrationOpensAt: string | null; // ISO timestamp; null = open now
+  startsAt: string | null; // ISO timestamp of flag-off; drives the run-starts-in timer
 };
 
 export type EventMeta = {

@@ -3,18 +3,21 @@
 import { useEffect, useState } from "react";
 import { Hourglass } from "lucide-react";
 
-// Flag-off for Verve Turf Social: 7:00 AM IST on 19 Sept 2026.
-const FLAG_OFF_MS = new Date("2026-09-19T07:00:00+05:30").getTime();
-
-export default function RegistrationCountdown() {
+// "Run starts in ..." countdown to a run's own start time (runs.starts_at).
+export default function RegistrationCountdown({
+  startsAt,
+}: {
+  startsAt: string;
+}) {
+  const startMs = new Date(startsAt).getTime();
   const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
-    const tick = () => setRemaining(Math.max(0, FLAG_OFF_MS - Date.now()));
+    const tick = () => setRemaining(Math.max(0, startMs - Date.now()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [startMs]);
 
   // Avoid a hydration mismatch: server render has no clock, so render
   // nothing until the client has computed the real remaining time.
@@ -31,7 +34,7 @@ export default function RegistrationCountdown() {
       <Hourglass className="h-4 w-4 shrink-0 text-brick" />
       <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-widest text-brick">
-          Time left to flag off, let&apos;s gooo
+          Run starts in, let&apos;s gooo
         </p>
         <p className="mt-0.5 font-display text-lg tracking-wide text-ink sm:text-xl">
           {days > 0 && `${days}d `}
