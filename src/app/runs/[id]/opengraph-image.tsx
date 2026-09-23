@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
 import { getRun } from "@/lib/supabase/queries";
+import { renderTurfSocialOg } from "@/lib/og-turf-social";
 
 export const alt = "Verve Run Club";
 export const size = { width: 1200, height: 630 };
@@ -39,6 +40,7 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (id === "verve-turf-social-2") return renderTurfSocialOg();
   const run = await getRun(id);
 
   // A real poster beats anything satori could draw, so serve it byte for
