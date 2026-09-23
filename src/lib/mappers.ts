@@ -11,6 +11,12 @@ import { formatPace, paceSecPerKm } from "./stats";
 // Row shapes as they come back from Supabase (snake_case) — kept minimal,
 // only the columns each mapper actually reads.
 
+export type PriceTier = {
+  // fee applies while spots_taken is below this cumulative count
+  upTo: number;
+  fee: number;
+};
+
 export type RunRow = {
   id: string;
   title: string;
@@ -26,7 +32,18 @@ export type RunRow = {
   image: string;
   more_info_url: string | null;
   visible_to_email?: string | null;
+  price_tiers?: PriceTier[] | null;
+  registration_opens_at?: string | null;
 };
+
+// Ticket price steps up automatically as spots fill — e.g. early bird for
+// the first 30, then normal, then last-minute. Falls back to the flat
+// fee_inr for runs with no tiers set.
+export function currentFee(row: RunRow): number {
+  if (!row.price_tiers || row.price_tiers.length === 0) return row.fee_inr;
+  const tier = row.price_tiers.find((t) => row.spots_taken < t.upTo);
+  return tier ? tier.fee : row.price_tiers[row.price_tiers.length - 1].fee;
+}
 
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
@@ -49,7 +66,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     time: row.time,
     location: row.location,
     distanceKm: row.distance_km,
-    feeInr: row.fee_inr,
+    feeInr: currentFee(row),
     spotsTotal: row.spots_total,
     spotsTaken: row.spots_taken,
     description: row.description,
@@ -57,6 +74,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     image: row.image,
     moreInfoUrl: row.more_info_url,
     registrationClosed: isRegistrationClosed(row.date, startedAt),
+    registrationOpensAt: row.registration_opens_at ?? null,
   };
 }
 

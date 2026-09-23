@@ -17,6 +17,9 @@ import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
+import RegistrationOpensCountdown, {
+  useRegistrationNotYetOpen,
+} from "@/components/runs/RegistrationOpensCountdown";
 import { useAuth, useRegistrations } from "@/lib/store";
 import RunLeaderboard from "@/components/runs/RunLeaderboard";
 import type { Run, RunResult } from "@/lib/types";
@@ -48,11 +51,12 @@ export default function RunDetail({
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
+  const notYetOpen = useRegistrationNotYetOpen(run.registrationOpensAt);
   const registered = isRegistered(run.id);
   const myTicket = registrations.find((r) => r.runId === run.id);
 
   async function startRegister() {
-    if (!ready) return;
+    if (!ready || notYetOpen) return;
     if (!user) {
       router.push(`/auth?next=/runs/${run.id}`);
       return;
@@ -203,17 +207,22 @@ export default function RunDetail({
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 {!isFull && !closed && <RegistrationCountdown />}
+                {!isFull && !closed && run.registrationOpensAt && (
+                  <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
+                )}
                 <Button
                   onClick={startRegister}
                   variant="brick"
                   size="lg"
                   className="w-full"
-                  disabled={closed || isFull || registering}
+                  disabled={closed || isFull || registering || notYetOpen}
                 >
                   {closed
                     ? "Registration closed"
                     : isFull
                     ? "Run is full, no cap"
+                    : notYetOpen
+                    ? "Registration not open yet"
                     : run.feeInr === 0
                     ? "RSVP - Free, lock in"
                     : `Register - ₹${run.feeInr}`}

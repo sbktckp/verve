@@ -46,6 +46,12 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  if (run.registrationOpensAt && Date.now() < new Date(run.registrationOpensAt).getTime()) {
+    return NextResponse.json(
+      { error: "Registration hasn't opened yet" },
+      { status: 400 },
+    );
+  }
   if (run.feeInr <= 0) {
     return NextResponse.json({ error: "This run is free" }, { status: 400 });
   }
