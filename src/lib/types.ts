@@ -31,6 +31,7 @@ export type EventMeta = {
   startPoint: string;
   endPoint: string;
   sports: string[];
+  tags?: string[]; // highlight chips, e.g. time and price
   sponsor?: {
     name: string;
     tagline: string;

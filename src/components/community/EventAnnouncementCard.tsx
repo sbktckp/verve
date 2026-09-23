@@ -51,6 +51,18 @@ export default function EventAnnouncementCard({
           <CalendarClock className="h-3.5 w-3.5" />
           {formatRunDateLong(meta.eventDate)}
         </div>
+        {meta.tags && meta.tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {meta.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-ink/10 bg-white/70 px-3 py-1 text-xs font-semibold text-ink/70"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
       </motion.div>
 
       {/* Route */}
@@ -75,6 +87,7 @@ export default function EventAnnouncementCard({
       </motion.div>
 
       {/* Sports */}
+      {meta.sports.length > 0 ? (
       <motion.div
         variants={item}
         className={`mt-5 px-5 sm:px-6 ${meta.sponsor ? "" : "pb-5 sm:pb-6"}`}
@@ -101,6 +114,9 @@ export default function EventAnnouncementCard({
           })}
         </div>
       </motion.div>
+      ) : (
+        <div className="pb-5 sm:pb-6" />
+      )}
 
       {/* Sponsor */}
       {meta.sponsor && (
