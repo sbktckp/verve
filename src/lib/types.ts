@@ -4,6 +4,8 @@ export type Run = {
   date: string; // ISO date
   time: string; // e.g. "6:00 AM"
   location: string;
+  startLat: number | null; // start point for the maps buttons
+  startLng: number | null;
   distanceKm: number;
   feeInr: number; // 0 = free
   // Set while the current price is about to step up, e.g. early bird

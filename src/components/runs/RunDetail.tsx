@@ -189,6 +189,27 @@ export default function RunDetail({
             {run.location}
           </div>
 
+          {run.startLat !== null && run.startLng !== null && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${run.startLat},${run.startLng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
+              >
+                Open in Google Maps
+              </a>
+              <a
+                href={`https://maps.apple.com/?ll=${run.startLat},${run.startLng}&q=${encodeURIComponent(run.location)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
+              >
+                Open in Apple Maps
+              </a>
+            </div>
+          )}
+
           {run.moreInfoUrl && (
             <a
               href={run.moreInfoUrl}

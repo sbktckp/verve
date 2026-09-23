@@ -23,6 +23,8 @@ export type RunRow = {
   date: string;
   time: string;
   location: string;
+  start_lat?: number | null;
+  start_lng?: number | null;
   distance_km: number;
   fee_inr: number;
   spots_total: number;
@@ -85,6 +87,8 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     date: row.date,
     time: row.time,
     location: row.location,
+    startLat: row.start_lat ?? null,
+    startLng: row.start_lng ?? null,
     distanceKm: row.distance_km,
     feeInr: currentFee(row),
     priceHike: priceHikeInfo(row),
