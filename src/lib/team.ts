@@ -28,6 +28,15 @@ export const team: TeamMember[] = [
     handle: "@yuvxshi_25",
   },
   {
+    slug: "smit",
+    name: "Smit Bharat Patil",
+    role: "Director of Growth & Technology",
+    photo: "/team/smit-portrait.webp",
+    href: "/smit",
+    handle: "ververun.club/smit",
+    internal: true,
+  },
+  {
     slug: "shayan",
     name: "Shayan Iqbal Ansari",
     role: "Head of Operations",
@@ -50,14 +59,5 @@ export const team: TeamMember[] = [
     photo: "/team/niharika.webp",
     href: "https://www.instagram.com/niharikaaa_a/",
     handle: "@niharikaaa_a",
-  },
-  {
-    slug: "smit",
-    name: "Smit Bharat Patil",
-    role: "Director of Growth & Technology",
-    photo: "/team/smit.webp",
-    href: "/smit",
-    handle: "ververun.club/smit",
-    internal: true,
   },
 ];

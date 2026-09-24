@@ -68,9 +68,16 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
             alt={`${m.name}, ${m.role} at Verve Run Club`}
             fill
             sizes="(min-width: 768px) 30vw, 46vw"
-            className="object-cover"
+            className="object-cover object-top saturate-110 transition-transform duration-700 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/20 to-brick/10" />
+          <div className="grain-overlay" />
+          <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[420%]" />
+          {i === 0 && (
+            <span className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-amber-300 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-ink shadow-lg">
+              ★ Founder
+            </span>
+          )}
           <span className="absolute left-3 top-3 rounded-full bg-brick px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-cream">
             {String(i + 1).padStart(2, "0")}
           </span>
@@ -102,7 +109,12 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
               {m.role}
             </p>
           </div>
-          <p className="relative text-xs text-cream/80">{m.handle}</p>
+          <p className="relative rounded-full bg-ink/25 px-3 py-1 text-xs font-semibold tracking-wide text-cream">{m.handle}</p>
+          <div className="absolute inset-x-0 bottom-0 flex h-3">
+            {Array.from({ length: 16 }).map((_, k) => (
+              <span key={k} className={`h-3 flex-1 ${k % 2 ? "bg-cream" : "bg-ink"}`} />
+            ))}
+          </div>
           <div className="relative" onClick={(e) => e.stopPropagation()}>
             {m.internal ? (
               <Link href={m.href} className={linkClass}>
@@ -129,6 +141,18 @@ export default function TeamSection() {
   const words = ["MEET THE CREW", "RUN TOGETHER", "NO CAP", "FLIP THE CARDS"];
   return (
     <div className="mt-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <h3 className="font-display text-4xl leading-[0.9] tracking-tight text-ink sm:text-6xl">
+          THE <span className="text-brick">CREW</span>
+          <span className="ml-2 inline-block -rotate-6 rounded-md bg-ink px-2 py-0.5 align-middle text-sm tracking-widest text-amber-300 sm:text-base">
+            EST. 2025
+          </span>
+        </h3>
+        <div className="flex gap-2 text-[11px] font-bold uppercase tracking-widest">
+          <span className="rounded-full border-2 border-ink px-3 py-1">6 humans</span>
+          <span className="rounded-full bg-brick px-3 py-1 text-cream">1 mission</span>
+        </div>
+      </div>
       <div className="-mx-6 overflow-hidden border-y-2 border-ink bg-brick py-2 sm:-mx-8">
         <div className="flex w-max animate-marquee gap-8 whitespace-nowrap font-display text-lg tracking-widest text-cream">
           {[...words, ...words, ...words, ...words].map((w, i) => (
