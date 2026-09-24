@@ -8,6 +8,8 @@ export type TeamMember = {
   href: string;
   handle: string;
   internal?: boolean;
+  // Extra on-site page linked from the card back, alongside Instagram.
+  pageHref?: string;
 };
 
 export const team: TeamMember[] = [
@@ -32,9 +34,9 @@ export const team: TeamMember[] = [
     name: "Smit Bharat Patil",
     role: "Director of Growth & Technology",
     photo: "/team/smit-portrait.webp",
-    href: "/smit",
-    handle: "ververun.club/smit",
-    internal: true,
+    href: "https://www.instagram.com/sbktckp/",
+    handle: "@sbktckp",
+    pageHref: "/smit",
   },
   {
     slug: "shayan",
@@ -59,5 +61,74 @@ export const team: TeamMember[] = [
     photo: "/team/niharika.webp",
     href: "https://www.instagram.com/niharikaaa_a/",
     handle: "@niharikaaa_a",
+  },
+];
+
+export type CrewMember = {
+  name: string;
+  role: string;
+  duties: string;
+  // Instagram handle without the @; card shows "coming soon" until set.
+  instagram?: string;
+  photo?: string;
+};
+
+export type Department = {
+  key: string;
+  name: string;
+  tagline: string;
+  // slug of the lead in `team`
+  lead: string;
+  crew: CrewMember[];
+  tags?: string[];
+  // Optional sub-team whose lead is also in `team`.
+  subTeam?: { name: string; lead: string; crew: CrewMember[] };
+};
+
+export const departments: Department[] = [
+  {
+    key: "marketing",
+    name: "Marketing",
+    tagline: "Gets Verve seen, shared and talked about.",
+    lead: "yuvakshi",
+    crew: [],
+    tags: ["Brand & social", "Campaigns & promotion", "Creatives (below)"],
+    subTeam: {
+      name: "Creatives",
+      lead: "niharika",
+      crew: [
+        { name: "Aadya Patel", role: "Media Team", duties: "Photo & video for runs and events", instagram: "_aadya.21", photo: "/team/aadya.webp" },
+        { name: "Bhoomika Nilamwar", role: "Media Team", duties: "Photo & video for runs and events", instagram: "bhoomikanilamwar", photo: "/team/bhoomika.webp" },
+      ],
+    },
+  },
+  {
+    key: "operations",
+    name: "Operations",
+    tagline: "Makes every run actually happen.",
+    lead: "shayan",
+    crew: [
+      { name: "Soumik", role: "Inventory", duties: "Inventory handling" },
+      { name: "Rajat Gupta", role: "Planning Coordinator", duties: "Planning coordination & expenses handling", instagram: "rajatgupta8845", photo: "/team/rajat.webp" },
+    ],
+  },
+  {
+    key: "sales",
+    name: "Sales",
+    tagline: "Brings in sponsors, partners and clients.",
+    lead: "arnav",
+    crew: [
+      { name: "Ojas Dwivedi", role: "Sponsorship", duties: "Sponsorship & proposals", instagram: "ojascallingojas", photo: "/team/ojas.webp" },
+      { name: "Ronit", role: "Lead Generation", duties: "Lead generation & outreach", instagram: "rdc_ronit06" },
+      { name: "Indraneel", role: "Client Relations", duties: "Client relations & outreach" },
+    ],
+  },
+  {
+    key: "growth",
+    name: "Growth & Tech",
+    tagline: "Builds the platform and grows the community.",
+    lead: "smit",
+    crew: [],
+    tags: ["Digital infrastructure", "Business strategy & consultancy", "Community growth", "Data & analytics"],
   },
 ];
