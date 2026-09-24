@@ -256,7 +256,7 @@ export default function SmitPage() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-ink/70">
-          Beyond Verve, I am co-founder of Quero, an AI-powered exam-prep platform
+          Beyond Verve, I am co-founder of Examlytics, an AI-powered exam-prep platform
           for India&apos;s competitive entrance exams, and I study Computer Science
           at KIIT and Data Science at IIT Madras.
         </p>
