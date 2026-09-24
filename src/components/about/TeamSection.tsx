@@ -77,11 +77,6 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
           <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/25 via-[38%] to-transparent to-[65%]" />
           <div className="grain-overlay" />
           <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[420%]" />
-          {i === 0 && (
-            <span className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-amber-300 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-ink shadow-lg">
-              ★ Founder
-            </span>
-          )}
           <span className="absolute left-3 top-3 rounded-full bg-brick px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-cream">
             {String(i + 1).padStart(2, "0")}
           </span>
