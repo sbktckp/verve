@@ -1,7 +1,27 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import TeamSection from "@/components/about/TeamSection";
+
+const URL = "https://ververun.club/about";
+const TITLE = "About Verve Run Club | Meet the Crew";
+const DESCRIPTION =
+  "Meet the six people behind Verve Run Club, one of East India's leading running communities: 900+ runners, 20+ events, and one mission. Pull up and run with us.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: URL },
+  openGraph: {
+    type: "website",
+    url: URL,
+    siteName: "Verve Run Club",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
 
 export default function AboutPage() {
   return (
