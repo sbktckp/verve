@@ -5,6 +5,10 @@ import AboutSection from "@/components/landing/AboutSection";
 import GalleryPreview from "@/components/landing/GalleryPreview";
 import UpcomingRunsPreview from "@/components/landing/UpcomingRunsPreview";
 import CommunityPreview from "@/components/landing/CommunityPreview";
+import HowItWorks from "@/components/landing/HowItWorks";
+import CrewTeaser from "@/components/landing/CrewTeaser";
+import Faq from "@/components/landing/Faq";
+import FinalCta from "@/components/landing/FinalCta";
 import Footer from "@/components/landing/Footer";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,9 +24,13 @@ export default function Home() {
     <>
       <Hero />
       <AboutSection />
+      <HowItWorks />
       <GalleryPreview />
       <UpcomingRunsPreview />
+      <CrewTeaser />
       <CommunityPreview />
+      <Faq />
+      <FinalCta />
       <Footer />
     </>
   );

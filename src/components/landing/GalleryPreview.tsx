@@ -21,16 +21,25 @@ export default function GalleryPreview() {
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <Reveal>
           <span className="text-xs font-bold uppercase tracking-widest text-brick-light">
-            From the pack
+            What we do · From the pack
           </span>
           <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight text-cream sm:text-5xl">
-            Receipts, not just vibes
+            Running is the start. The pack does the rest.
           </h2>
           <p className="mt-4 max-w-xl text-base text-cream/70 sm:text-lg">
-            Runs, football, cricket, pickleball, the whole day, one pack,
-            zero cap.
+            Receipts, not just vibes. One pack, zero cap.
             {album.title && ` From ${album.title}.`}
           </p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {["Runs", "Football", "Cricket", "Pickleball"].map((a) => (
+              <li
+                key={a}
+                className="rounded-full border-2 border-cream/40 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-cream"
+              >
+                {a}
+              </li>
+            ))}
+          </ul>
         </Reveal>
       </div>
 
