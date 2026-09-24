@@ -16,7 +16,7 @@ from public.runs
 where id = 'coming-soon-oct-27';
 
 update public.registrations set run_id = 'sunset-on-track' where run_id = 'coming-soon-oct-27';
-update public.seat_reservations set run_id = 'sunset-on-track' where run_id = 'coming-soon-oct-27';
+update public.seat_holds set run_id = 'sunset-on-track' where run_id = 'coming-soon-oct-27';
 delete from public.runs where id = 'coming-soon-oct-27';
 
 update public.announcements
