@@ -213,21 +213,6 @@ export default function Hero() {
           ))}
         </motion.div>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.6 }}
-        className="relative z-10 flex justify-center pb-6"
-      >
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          className="h-8 w-5 rounded-full border-2 border-cream/50 p-1"
-        >
-          <div className="h-1.5 w-1.5 rounded-full bg-cream/70" />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }
