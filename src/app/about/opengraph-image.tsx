@@ -8,7 +8,7 @@ import { team } from "@/lib/team";
 
 export const alt = "The Verve Run Club crew";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const BRICK = "#b23226";
 const BRICK_DARK = "#8f2720";
@@ -25,7 +25,7 @@ async function portrait(file: string) {
   const buf = await readFile(path.join(process.cwd(), "public", file));
   const out = await sharp(buf)
     .resize(CARD_W * 2, CARD_H * 2, { fit: "cover", position: "north" })
-    .jpeg({ quality: 85 })
+    .jpeg({ quality: 80 })
     .toBuffer();
   return `data:image/jpeg;base64,${out.toString("base64")}`;
 }
@@ -39,7 +39,7 @@ export default async function Image() {
     Promise.all(team.map((m) => portrait(m.photo))),
   ]);
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div
         style={{
@@ -272,4 +272,16 @@ export default async function Image() {
         : undefined,
     }
   );
+
+  // WhatsApp skips previews above ~300KB, and ImageResponse only emits PNG,
+  // so re-encode to a compact progressive JPEG.
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 72, mozjpeg: true, progressive: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
 }
