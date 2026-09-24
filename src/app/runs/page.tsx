@@ -1,13 +1,17 @@
 import Reveal from "@/components/ui/Reveal";
 import RunsTabs from "@/components/runs/RunsTabs";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { getRuns } from "@/lib/supabase/queries";
 
-export const metadata: Metadata = {
-  title: "Runs | Verve Turf Social 2.0",
+export const metadata: Metadata = pageMetadata({
+  path: "/runs",
+  image: null,
+  title: "Runs & Events in Bhubaneswar | Verve Turf Social 2.0",
   description:
-    "Run first, then the real main event: football, pickleball and cricket. Grab your spot for Verve Turf Social 2.0.",
-};
+    "Run first, then the real main event: football, pickleball and cricket. Book your spot for Verve Run Club's next run in Bhubaneswar, Verve Turf Social 2.0.",
+  absoluteTitle: true,
+});
 
 export default async function RunsPage() {
   const runs = await getRuns();

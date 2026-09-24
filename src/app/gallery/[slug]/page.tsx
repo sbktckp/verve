@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import AlbumExperience from "@/components/gallery/AlbumExperience";
-import { ALBUMS, findAlbum, photoById } from "@/lib/gallery";
+import { ALBUMS, findAlbum, photoById, type Album } from "@/lib/gallery";
+import { SITE_NAME, SITE_URL, jsonLdString, pageMetadata } from "@/lib/seo";
 import { formatRunDate } from "@/lib/format";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -20,12 +21,50 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const album = findAlbum((await params).slug);
   if (!album) return {};
   const cover = photoById(album, album.cover[0]);
-  return {
-    title: `${album.title} · Gallery`,
+  const meta = pageMetadata({
+    path: `/gallery/${album.slug}`,
+    title: `${album.title} Photos | Verve Run Club Gallery`,
     description: album.tagline,
-    openGraph: {
-      images: [{ url: cover.src, width: cover.width, height: cover.height }],
-    },
+    absoluteTitle: true,
+  });
+  const image = { url: cover.src, width: cover.width, height: cover.height, alt: `${album.title} by Verve Run Club` };
+  return {
+    ...meta,
+    openGraph: { ...meta.openGraph, images: [image] },
+    twitter: { ...meta.twitter, images: [image.url] },
+  };
+}
+
+function albumJsonLd(album: Album) {
+  const url = `${SITE_URL}/gallery/${album.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ImageGallery",
+        "@id": `${url}#gallery`,
+        name: `${album.title} photos`,
+        description: album.tagline,
+        url,
+        ...(album.date ? { dateCreated: album.date } : {}),
+        publisher: { "@type": "SportsOrganization", name: SITE_NAME, url: SITE_URL },
+        image: album.photos.slice(0, 12).map((p) => ({
+          "@type": "ImageObject",
+          contentUrl: `${SITE_URL}${p.src}`,
+          name: p.label,
+          width: p.width,
+          height: p.height,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Gallery", item: `${SITE_URL}/gallery` },
+          { "@type": "ListItem", position: 3, name: album.title, item: url },
+        ],
+      },
+    ],
   };
 }
 
@@ -54,6 +93,10 @@ export default async function AlbumPage({ params }: Params) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(albumJsonLd(album)) }}
+      />
       <section className="relative overflow-hidden">
         <div className="mx-auto max-w-6xl px-6 pb-10 pt-8 sm:px-8 sm:pb-16 sm:pt-12">
           <Reveal>

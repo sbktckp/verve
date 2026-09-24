@@ -5,6 +5,7 @@ import BottomNav from "@/components/layout/BottomNav";
 import TopNav from "@/components/layout/TopNav";
 import { AppProviders } from "@/lib/store";
 import MotionProvider from "@/components/ui/MotionProvider";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -18,9 +19,68 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Verve Run Club",
-  description:
-    "Verve Run Club: one of East India's leading running communities. Join structured training runs, track your stats, and race with the pack.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Verve Run Club | Running Community in Bhubaneswar",
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "Verve Run Club",
+    "running club Bhubaneswar",
+    "running community East India",
+    "run club Odisha",
+    "Bhubaneswar running events",
+    "5K run Bhubaneswar",
+    "Verve Turf Social",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    url: SITE_URL,
+    title: "Verve Run Club | Running Community in Bhubaneswar",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+};
+
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SportsOrganization",
+      "@id": `${SITE_URL}#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/logo-mark.png`,
+      image: `${SITE_URL}/team/team-photo.jpg`,
+      description: SITE_DESCRIPTION,
+      sport: "Running",
+      areaServed: "Bhubaneswar, Odisha, India",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Bhubaneswar",
+        addressRegion: "Odisha",
+        addressCountry: "IN",
+      },
+      founder: { "@type": "Person", name: "Aditi Bindal" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}#organization` },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -37,6 +97,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${anton.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd) }}
+        />
         <AppProviders>
           <MotionProvider>
             <TopNav />

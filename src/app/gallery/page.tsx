@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Reveal from "@/components/ui/Reveal";
 import AlbumCard from "@/components/gallery/AlbumCard";
+import { pageMetadata } from "@/lib/seo";
 import { ALBUMS } from "@/lib/gallery";
 
-export const metadata: Metadata = {
-  title: "Gallery",
-  description: "Every Verve run, framed. Pick a roll and dive in.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/gallery",
+  title: "Run Photo Gallery",
+  description:
+    "Every Verve Run Club run, framed. Browse photo albums from our Bhubaneswar runs and turf socials, and find yourself in the pack.",
+});
 
 export default function GalleryIndexPage() {
   return (

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
+import { jsonLdString } from "@/lib/seo";
 
 const URL = "https://ververun.club/smit";
 const WEBSITE = "https://smit.website";
@@ -32,6 +33,10 @@ export const metadata: Metadata = {
     "Director of Growth and Technology",
     "running club website",
     "smit.website",
+    "Examlytics co-founder",
+    "Smit Bharat Patil Examlytics",
+    "full-stack developer Bhubaneswar",
+    "KIIT IIT Madras developer",
   ],
   authors: [{ name: "Smit Bharat Patil", url: WEBSITE }],
   openGraph: {
@@ -111,17 +116,25 @@ const jsonLd = {
       url: URL,
       image: "https://ververun.club/team/smit-portrait.webp",
       sameAs: [WEBSITE, ...socials.map((x) => x.href)],
-      knowsAbout: ["Web development", "Next.js", "Supabase", "Growth marketing", "Community building"],
+      knowsAbout: [
+        "Examlytics","Web development", "Next.js", "Supabase", "Growth marketing", "Community building"],
       alumniOf: [
         { "@type": "CollegeOrUniversity", name: "KIIT University" },
         { "@type": "CollegeOrUniversity", name: "IIT Madras" },
       ],
-      worksFor: {
-        "@type": "SportsOrganization",
-        name: "Verve Run Club",
-        url: "https://ververun.club",
-        sport: "Running",
-      },
+      worksFor: [
+        {
+          "@type": "SportsOrganization",
+          name: "Verve Run Club",
+          url: "https://ververun.club",
+          sport: "Running",
+        },
+        {
+          "@type": "Organization",
+          name: "Examlytics",
+          description: "AI-powered exam-prep platform for India's competitive entrance exams.",
+        },
+      ],
     },
     {
       "@type": "BreadcrumbList",
@@ -139,7 +152,7 @@ export default function SmitPage() {
     <div className="mx-auto max-w-4xl px-6 py-10 sm:px-8 sm:py-14">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
 
       <nav aria-label="Breadcrumb" className="text-xs font-bold uppercase tracking-widest text-ink/50">
