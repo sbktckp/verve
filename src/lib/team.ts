@@ -119,7 +119,7 @@ export const departments: Department[] = [
     lead: "arnav",
     crew: [
       { name: "Ojas Dwivedi", role: "Sponsorship", duties: "Sponsorship & proposals", instagram: "ojascallingojas", photo: "/team/ojas.webp" },
-      { name: "Ronit", role: "Lead Generation", duties: "Lead generation & outreach", instagram: "rdc_ronit06" },
+      { name: "Ronit", role: "Lead Generation", duties: "Lead generation & outreach", instagram: "rdc_ronit06", photo: "/team/ronit.webp" },
       { name: "Indraneel", role: "Client Relations", duties: "Client relations & outreach" },
     ],
   },
