@@ -29,6 +29,7 @@ export type Run = {
 
 export type EventMeta = {
   eventDate: string; // ISO date
+  runId?: string; // run this post is about; drives the "View run" button
   startPoint: string;
   endPoint: string;
   sports: string[];

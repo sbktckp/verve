@@ -1,4 +1,5 @@
-import { CalendarClock, Megaphone, Pin } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CalendarClock, Megaphone, Pin } from "lucide-react";
 import type { Announcement } from "@/lib/types";
 import { formatRunDate, formatRunDateLong } from "@/lib/format";
 import CommentsSection from "@/components/community/CommentsSection";
@@ -31,6 +32,15 @@ export default function AnnouncementCard({ a }: { a: Announcement }) {
               <CalendarClock className="h-3.5 w-3.5" />
               {formatRunDateLong(a.meta!.eventDate)}
             </p>
+          )}
+
+          {isEvent && a.meta!.runId && (
+            <Link
+              href={`/runs/${a.meta!.runId}`}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brick px-4 py-2 text-xs font-bold uppercase tracking-wide text-cream transition-colors hover:bg-brick-dark"
+            >
+              View run <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           )}
 
           <CommentsSection announcementId={a.id} className="mt-3" />
