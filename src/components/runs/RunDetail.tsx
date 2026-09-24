@@ -137,6 +137,7 @@ export default function RunDetail({
         {!notYetOpen && !closed && !isFull && (
           <div className="mt-6">
             <SaleBanner run={run} />
+            <FreeBanner run={run} />
           </div>
         )}
         {/* Plain div, not Reveal: this card sits above the fold right at
@@ -168,7 +169,16 @@ export default function RunDetail({
               notYetOpen
                 ? "TBA"
                 : run.feeInr === 0
-                ? "Free"
+                ? (
+                    <span className="flex items-baseline gap-1.5">
+                      {run.originalFeeInr ? (
+                        <span className="text-ink/40 line-through decoration-brick decoration-2">
+                          ₹{run.originalFeeInr}
+                        </span>
+                      ) : null}
+                      <span className="font-extrabold uppercase text-brick">Free</span>
+                    </span>
+                  )
                 : `₹${run.feeInr}`
             }
           />
@@ -315,7 +325,7 @@ function DetailStat({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: string;
+  value: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left">
@@ -325,5 +335,31 @@ function DetailStat({
       <p className="text-sm font-semibold text-ink">{value}</p>
       <p className="text-[10px] uppercase tracking-wide text-ink/45">{label}</p>
     </div>
+  );
+}
+
+// A run that dropped to free keeps its old price on screen, struck out, so
+// the drop reads as a win rather than a quiet change.
+function FreeBanner({ run }: { run: Run }) {
+  if (run.feeInr !== 0 || !run.originalFeeInr) return null;
+  return (
+    <motion.div
+      animate={{ scale: [1, 1.02, 1], rotate: [-0.6, 0.6, -0.6] }}
+      transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+      className="mb-4 overflow-hidden rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-brick via-brick-dark to-ink p-4 text-cream shadow-lg shadow-brick/30 sm:p-5"
+    >
+      <span className="rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
+        Price just dropped
+      </span>
+      <div className="mt-2 flex items-baseline gap-3">
+        <span className="font-display text-6xl tracking-wide text-amber-300">FREE</span>
+        <span className="text-2xl font-semibold text-cream/50 line-through decoration-amber-400 decoration-4">
+          ₹{run.originalFeeInr}
+        </span>
+      </div>
+      <p className="mt-1 text-sm font-bold text-amber-300">
+        Zero rupees. Lock in your spot, no cap.
+      </p>
+    </motion.div>
   );
 }

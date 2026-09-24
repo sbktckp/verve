@@ -8,6 +8,7 @@ export type Run = {
   startLng: number | null;
   distanceKm: number;
   feeInr: number; // 0 = free
+  originalFeeInr: number | null; // old price to strike through when free
   // Set while the current price is about to step up, e.g. early bird
   // closing soon; null once there's no further hike coming.
   priceHike: { nextFee: number; regularFee: number; spotsLeft: number } | null;

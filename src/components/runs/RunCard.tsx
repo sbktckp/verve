@@ -52,7 +52,12 @@ export default function RunCard({ run }: { run: Run }) {
           </span>
         )}
         {run.feeInr === 0 ? (
-          <span className="ml-auto rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-cream">
+          <span className="relative ml-auto flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-lg shadow-amber-400/40">
+            {run.originalFeeInr ? (
+              <span className="font-semibold text-ink/50 line-through decoration-brick decoration-2">
+                ₹{run.originalFeeInr}
+              </span>
+            ) : null}
             Free
           </span>
         ) : onSale && run.priceHike ? (
