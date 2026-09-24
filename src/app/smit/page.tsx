@@ -79,6 +79,15 @@ const built = [
   },
 ];
 
+const socials = [
+  { label: "Instagram", href: "https://instagram.com/sbktckp" },
+  { label: "LinkedIn", href: "https://linkedin.com/in/sbktckp" },
+  { label: "GitHub", href: "https://github.com/sbktckp" },
+  { label: "X", href: "https://x.com/sbktckp" },
+];
+
+const stack = ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Razorpay", "Vercel"];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -101,7 +110,12 @@ const jsonLd = {
       description: DESCRIPTION,
       url: URL,
       image: "https://ververun.club/team/smit-portrait.webp",
-      sameAs: [WEBSITE],
+      sameAs: [WEBSITE, ...socials.map((x) => x.href)],
+      knowsAbout: ["Web development", "Next.js", "Supabase", "Growth marketing", "Community building"],
+      alumniOf: [
+        { "@type": "CollegeOrUniversity", name: "KIIT University" },
+        { "@type": "CollegeOrUniversity", name: "IIT Madras" },
+      ],
       worksFor: {
         "@type": "SportsOrganization",
         name: "Verve Run Club",
@@ -144,8 +158,9 @@ export default function SmitPage() {
             Smit Bharat <span className="text-brick">Patil</span>
           </h1>
           <p className="mt-5 text-lg text-ink/70">
-            I build the tech behind Verve Run Club and help the community grow,
-            from the first sign-up to the finish line scan.
+            Full-stack developer and entrepreneur. I built the Verve website in
+            two nights and help the community grow, from the first sign-up to
+            the finish line scan.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
@@ -173,6 +188,19 @@ export default function SmitPage() {
             />
           </div>
         </div>
+      </Reveal>
+
+      <Reveal className="mt-10 grid grid-cols-3 gap-3">
+        {[
+          ["2 nights", "to build the Verve site"],
+          ["~₹10,000", "from turning free runs into paid events"],
+          ["5+", "products shipped"],
+        ].map(([n, l]) => (
+          <div key={n} className="rounded-2xl bg-ink p-4 text-center text-cream">
+            <p className="font-display text-2xl text-amber-300 sm:text-4xl">{n}</p>
+            <p className="mt-1 text-[11px] text-cream/70 sm:text-sm">{l}</p>
+          </div>
+        ))}
       </Reveal>
 
       <Reveal delay={0.05} className="mt-14">
@@ -221,6 +249,20 @@ export default function SmitPage() {
       </section>
 
       <Reveal className="mt-14">
+        <h2 className="font-display text-3xl tracking-wide text-ink">Built with</h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {stack.map((t) => (
+            <li key={t} className="rounded-full border-2 border-ink px-3 py-1 text-xs font-bold uppercase tracking-wide text-ink">{t}</li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-ink/70">
+          Beyond Verve, I am co-founder of Quero, an AI-powered exam-prep platform
+          for India&apos;s competitive entrance exams, and I study Computer Science
+          at KIIT and Data Science at IIT Madras.
+        </p>
+      </Reveal>
+
+      <Reveal className="mt-14">
         <h2 className="font-display text-3xl tracking-wide text-ink">Growth, not just code</h2>
         <div className="mt-4 flex gap-4 rounded-2xl bg-ink p-5 text-cream">
           <Megaphone className="mt-1 h-6 w-6 shrink-0 text-amber-300" />
@@ -252,6 +294,15 @@ export default function SmitPage() {
             Find a run
           </Button>
         </div>
+        <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+          {socials.map((x) => (
+            <li key={x.label}>
+              <a href={x.href} target="_blank" rel="noopener noreferrer me" className="underline decoration-cream/40 underline-offset-4 hover:decoration-cream">
+                {x.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </Reveal>
     </div>
   );
