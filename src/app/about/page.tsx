@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
+import TeamSection from "@/components/about/TeamSection";
 
 export default function AboutPage() {
   return (
@@ -60,7 +61,8 @@ export default function AboutPage() {
           organize a run or taking on a larger role within the club? Pull up
           and speak with any organizer at your next session.
         </p>
-        <div className="mt-6 overflow-hidden rounded-2xl">
+        <TeamSection />
+        <div className="mt-12 overflow-hidden rounded-2xl">
           <Image
             src="/team/team-photo.jpg"
             alt="The Verve run club team"
