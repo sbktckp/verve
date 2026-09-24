@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -21,6 +21,7 @@ const tilts = [-2.5, 2, -1.5, 2.5, -2, 1.5];
 
 function Card({ m, i }: { m: TeamMember; i: number }) {
   const [flipped, setFlipped] = useState(false);
+  const isMouse = useRef(false);
   const Icon = m.internal ? ArrowUpRight : Instagram;
   const linkClass =
     "inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-xs font-bold uppercase tracking-wide text-brick transition-transform hover:scale-105 active:scale-95";
@@ -45,11 +46,14 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
         tabIndex={0}
         aria-pressed={flipped}
         aria-label={`${m.name}, ${m.role}. Flip card`}
+        onPointerDown={(e) => {
+          isMouse.current = e.pointerType === "mouse";
+        }}
         onPointerEnter={(e) => e.pointerType === "mouse" && setFlipped(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setFlipped(false)}
-        onClick={(e) => {
+        onClick={() => {
           // Mouse users flip by hovering; taps (touch/pen) toggle.
-          if ((e.nativeEvent as PointerEvent).pointerType !== "mouse") setFlipped((f) => !f);
+          if (!isMouse.current) setFlipped((f) => !f);
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -62,7 +66,7 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
         }`}
       >
         {/* Front */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl border-2 border-ink bg-ink shadow-[6px_6px_0_0_var(--color-brick)] [backface-visibility:hidden]">
+        <div className="absolute inset-0 overflow-hidden rounded-3xl border-2 border-ink bg-ink shadow-[6px_6px_0_0_var(--color-brick)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]">
           <Image
             src={m.photo}
             alt={`${m.name}, ${m.role} at Verve Run Club`}
@@ -95,7 +99,7 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
         </div>
 
         {/* Back */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border-2 border-ink bg-brick p-4 text-center text-cream shadow-[6px_6px_0_0_var(--color-ink)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border-2 border-ink bg-brick p-4 text-center text-cream shadow-[6px_6px_0_0_var(--color-ink)] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)]">
           <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-300/30 blur-2xl" />
           <div className="absolute -bottom-12 -left-10 h-44 w-44 rounded-full bg-brick-dark blur-xl" />
           <div className="relative h-20 w-20 overflow-hidden rounded-full border-4 border-cream sm:h-24 sm:w-24">
