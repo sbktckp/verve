@@ -15,12 +15,17 @@ export default function CrewTeaser() {
       <div className="mt-10 grid grid-cols-3 gap-5 sm:grid-cols-6">
         {team.map((m, i) => (
           <Reveal key={m.slug} delay={i * 0.05}>
-            <div className="group block text-center">
+            <Link
+              href={m.pageHref ?? m.href}
+              {...(m.pageHref ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              aria-label={m.pageHref ? `${m.name}, more about ${m.name.split(" ")[0]}` : `${m.name} on Instagram`}
+              className="group block text-center"
+            >
               <div className="relative mx-auto aspect-square w-full max-w-[110px] overflow-hidden rounded-full border-2 border-ink shadow-[4px_4px_0_0_var(--color-brick)] transition-transform duration-300 group-hover:-translate-y-1">
                 <Image src={m.photo} alt={m.name} fill sizes="110px" className="object-cover" />
               </div>
               <p className="mt-3 text-xs font-extrabold leading-tight text-ink">{m.name.split(" ")[0]}</p>
-            </div>
+            </Link>
           </Reveal>
         ))}
       </div>
