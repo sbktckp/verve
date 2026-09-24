@@ -68,9 +68,9 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
             alt={`${m.name}, ${m.role} at Verve Run Club`}
             fill
             sizes="(min-width: 768px) 30vw, 46vw"
-            className="object-cover object-top saturate-110 transition-transform duration-700 group-hover:scale-105"
+            className="object-cover object-[50%_15%] saturate-110 transition-transform duration-700 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/20 to-brick/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/25 via-[38%] to-transparent to-[65%]" />
           <div className="grain-overlay" />
           <div className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[420%]" />
           {i === 0 && (
@@ -84,11 +84,11 @@ function Card({ m, i }: { m: TeamMember; i: number }) {
           <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-cream/90 text-brick">
             <RotateCw className="h-4 w-4" />
           </span>
-          <div className="absolute inset-x-0 bottom-0 p-4">
-            <h3 className="font-display text-2xl leading-none tracking-wide text-cream sm:text-3xl">
+          <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+            <h3 className="font-display text-[clamp(1rem,4.6vw,1.4rem)] leading-[1.05] tracking-wide text-cream md:text-2xl">
               {m.name}
             </h3>
-            <p className="mt-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-300 sm:text-xs">
+            <p className="mt-1 text-[10px] font-bold uppercase leading-tight tracking-wider text-amber-300 sm:text-xs">
               {m.role}
             </p>
           </div>
