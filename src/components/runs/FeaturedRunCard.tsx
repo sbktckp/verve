@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock, Flame, MapPin } from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDateLong } from "@/lib/format";
 
@@ -38,9 +38,6 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-orange-400/70 via-brick to-brick-dark" />
           )}
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-ink shadow-lg">
-            <Flame className="h-3.5 w-3.5" /> Featured
-          </span>
         </div>
 
         <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
