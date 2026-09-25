@@ -6,6 +6,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Mail, Lock, User, ArrowRight, MailCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
@@ -76,12 +77,16 @@ function AuthForm() {
   const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(
     null
   );
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const [gsiReady, setGsiReady] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, ready, signInWithPassword, signUpWithPassword, signInWithGoogleIdToken } =
     useAuth();
   const next = searchParams.get("next") || "/profile";
+  const linkProblem = searchParams.get("error");
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const nonceRef = useRef("");
 
@@ -131,6 +136,42 @@ function AuthForm() {
     };
   }, [gsiReady, next, router, signInWithGoogleIdToken]);
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
+
+  async function sendResetLink(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError(null);
+    setLoading(true);
+    // Supabase answers the same whether or not the address has an account, so
+    // this screen never reveals who is registered.
+    const { error } = await createClient().auth.resetPasswordForEmail(email);
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setResetSentTo(email);
+    setCooldown(60);
+  }
+
+  async function resendConfirmation() {
+    if (!confirmationSentTo || cooldown > 0) return;
+    setError(null);
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email: confirmationSentTo,
+    });
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setCooldown(60);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -159,6 +200,7 @@ function AuthForm() {
     }
     if (needsConfirmation) {
       setConfirmationSentTo(email);
+      setCooldown(60);
       return;
     }
     router.push(next);
@@ -166,44 +208,96 @@ function AuthForm() {
 
   if (ready && user) return null;
 
-  if (confirmationSentTo) {
+  if (confirmationSentTo || resetSentTo) {
+    const isReset = !!resetSentTo;
+    const sentTo = (isReset ? resetSentTo : confirmationSentTo) as string;
+    return (
+      <MailSent
+        title={isReset ? "Check your inbox" : "Confirm your email, almost there"}
+        sentTo={sentTo}
+        body={
+          isReset
+            ? "If an account exists for this address, a reset link is on its way. It expires in 1 hour."
+            : "Tap the link inside and you'll be signed in automatically."
+        }
+        cooldown={cooldown}
+        error={error}
+        onResend={isReset ? () => sendResetLink() : resendConfirmation}
+        onBack={() => {
+          setConfirmationSentTo(null);
+          setResetSentTo(null);
+          setForgotMode(false);
+          setError(null);
+          setMode("signin");
+        }}
+      />
+    );
+  }
+
+  if (forgotMode) {
     return (
       <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">
         <GrainOverlay />
-        <div className="relative z-10 mx-auto w-full max-w-sm text-center">
-          <div className="flex flex-col items-center">
+        <div className="relative z-10 mx-auto w-full max-w-sm">
+          <div className="flex flex-col items-center text-center">
             <LogoMark color="cream" className="h-14 w-14" />
-            <div className="mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-cream/15">
-              <MailCheck className="h-7 w-7" />
-            </div>
-            <h1 className="mt-4 font-display text-2xl tracking-wide">
-              Confirm your email, almost there
+            <h1 className="mt-4 font-display text-3xl tracking-wide">
+              Forgot your password?
             </h1>
-            <p className="mt-3 text-sm text-cream/80">
-              We&apos;ve sent a confirmation link to{" "}
-              <span className="font-semibold text-cream">
-                {confirmationSentTo}
-              </span>
-              . Click it to confirm your email, then sign in.
+            <p className="mt-2 text-sm text-cream/70">
+              No stress. Enter your email and we&apos;ll send you a link to
+              set a new one.
             </p>
           </div>
 
-          <Button
-            onClick={() => {
-              setConfirmationSentTo(null);
-              setMode("signin");
-            }}
-            variant="cream"
-            size="lg"
-            className="mt-8 w-full"
-          >
-            Back to Sign In
-          </Button>
+          <form onSubmit={sendResetLink} className="mt-8 space-y-4">
+            <Field
+              icon={Mail}
+              type="email"
+              placeholder="you@email.com"
+              aria-label="Email address"
+              autoComplete="email"
+              required
+              autoFocus
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {error && (
+              <p
+                role="alert"
+                className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2"
+              >
+                {error}
+              </p>
+            )}
+            <Button
+              type="submit"
+              variant="cream"
+              size="lg"
+              className="w-full"
+              disabled={loading}
+            >
+              {loading ? (
+                <Spinner className="h-5 w-5" />
+              ) : (
+                <>
+                  Send reset link <ArrowRight className="h-4 w-4" />
+                </>
+              )}
+            </Button>
+          </form>
 
-          <p className="mt-6 text-xs text-cream/60">
-            <Link href="/" className="underline underline-offset-2">
-              Back home
-            </Link>
+          <p className="mt-6 text-center text-xs text-cream/60">
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setError(null);
+              }}
+              className="underline underline-offset-2"
+            >
+              Back to sign in
+            </button>
           </p>
         </div>
       </div>
@@ -292,6 +386,20 @@ function AuthForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {mode === "signin" && (
+              <div className="-mt-1 text-right">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode(true);
+                    setError(null);
+                  }}
+                  className="text-xs font-semibold text-cream/80 underline underline-offset-2 hover:text-cream"
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
 
             {mode === "signup" && (
               <label className="flex items-start gap-3 text-xs leading-relaxed text-cream/80">
@@ -323,6 +431,17 @@ function AuthForm() {
                   account.
                 </span>
               </label>
+            )}
+
+            {!error && (linkProblem === "link" || linkProblem === "oauth") && (
+              <p
+                role="alert"
+                className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2"
+              >
+                {linkProblem === "link"
+                  ? "That link has expired or was already used. Tap Forgot password to get a fresh one."
+                  : "Google sign-in didn't work. Try again."}
+              </p>
             )}
 
             {error && (
@@ -373,6 +492,73 @@ function AuthForm() {
             Privacy Policy
           </Link>
           .{" "}
+          <Link href="/" className="underline underline-offset-2">
+            Back home
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function MailSent({
+  title,
+  sentTo,
+  body,
+  cooldown,
+  error,
+  onResend,
+  onBack,
+}: {
+  title: string;
+  sentTo: string;
+  body: string;
+  cooldown: number;
+  error: string | null;
+  onResend: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-brick px-6 py-12 text-cream sm:px-8">
+      <GrainOverlay />
+      <div className="relative z-10 mx-auto w-full max-w-sm text-center">
+        <div className="flex flex-col items-center">
+          <LogoMark color="cream" className="h-14 w-14" />
+          <div className="mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-cream/15">
+            <MailCheck className="h-7 w-7" />
+          </div>
+          <h1 className="mt-4 font-display text-2xl tracking-wide">{title}</h1>
+          <p className="mt-3 text-sm text-cream/80">
+            We&apos;ve sent an email to{" "}
+            <span className="font-semibold text-cream">{sentTo}</span>. {body}
+          </p>
+          <p className="mt-2 text-xs text-cream/60">
+            Can&apos;t see it? Check spam or promotions.
+          </p>
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-ink/20 px-3 py-2 text-sm text-cream/90"
+          >
+            {error}
+          </p>
+        )}
+
+        <Button onClick={onBack} variant="cream" size="lg" className="mt-8 w-full">
+          Back to Sign In
+        </Button>
+        <button
+          type="button"
+          onClick={onResend}
+          disabled={cooldown > 0}
+          className="mt-4 text-sm font-semibold text-cream/80 underline underline-offset-2 hover:text-cream disabled:no-underline disabled:opacity-60"
+        >
+          {cooldown > 0 ? `Resend email in ${cooldown}s` : "Resend email"}
+        </button>
+
+        <p className="mt-6 text-xs text-cream/60">
           <Link href="/" className="underline underline-offset-2">
             Back home
           </Link>
