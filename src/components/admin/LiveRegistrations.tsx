@@ -160,6 +160,24 @@ export default function LiveRegistrations({
     }
   }, [runId]);
 
+  async function changeDistance(registrationId: string, km: number | null) {
+    const res = await fetch("/api/admin/registrations/distance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ registrationId, distanceKm: km }),
+    });
+    if (res.ok) {
+      setRows((prev) =>
+        prev.map((r) =>
+          r.id === registrationId ? { ...r, chosen_distance_km: km } : r
+        )
+      );
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setMessage({ type: "error", text: data.error ?? "Couldn't change distance" });
+    }
+  }
+
   useEffect(() => {
     mountedRef.current = true;
     const id = setInterval(() => void refresh(), POLL_MS);
@@ -391,11 +409,26 @@ export default function LiveRegistrations({
                       {r.bib_number}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {r.chosen_distance_km
-                        ? `${r.chosen_distance_km} km`
-                        : distanceKm > 0
-                          ? `${distanceKm} km`
-                          : "Not chosen"}
+                      {distanceKm > 0 && !r.chosen_distance_km ? (
+                        `${distanceKm} km`
+                      ) : (
+                        <select
+                          aria-label="Distance"
+                          value={r.chosen_distance_km ?? ""}
+                          onChange={(e) =>
+                            void changeDistance(
+                              r.id,
+                              e.target.value ? Number(e.target.value) : null
+                            )
+                          }
+                          className="rounded-lg border border-ink/15 bg-white px-2 py-1 text-sm"
+                        >
+                          <option value="">Not chosen</option>
+                          <option value="3">3 km</option>
+                          <option value="5">5 km</option>
+                          <option value="7">7 km</option>
+                        </select>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <span
