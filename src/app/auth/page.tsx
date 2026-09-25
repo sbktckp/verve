@@ -15,6 +15,11 @@ import { useAuth } from "@/lib/store";
 
 type Mode = "signin" | "signup";
 
+const ERR_INVALID =
+  "That email and password don't match. New to Verve? You may need to sign up first.";
+const ERR_UNCONFIRMED =
+  "Your email isn't confirmed yet. Check your inbox for the link, or resend it.";
+
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 declare global {
@@ -158,6 +163,23 @@ function AuthForm() {
     setCooldown(60);
   }
 
+  // From the sign-in screen: the account exists but was never confirmed.
+  async function resendForUnconfirmed() {
+    setLoading(true);
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email,
+    });
+    setLoading(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setError(null);
+    setConfirmationSentTo(email);
+    setCooldown(60);
+  }
+
   async function resendConfirmation() {
     if (!confirmationSentTo || cooldown > 0) return;
     setError(null);
@@ -181,7 +203,10 @@ function AuthForm() {
       const { error } = await signInWithPassword(email, password);
       setLoading(false);
       if (error) {
-        setError(error);
+        const msg = error.toLowerCase();
+        if (msg.includes("email not confirmed")) setError(ERR_UNCONFIRMED);
+        else if (msg.includes("invalid login credentials")) setError(ERR_INVALID);
+        else setError(error);
         return;
       }
       router.push(next);
@@ -445,12 +470,34 @@ function AuthForm() {
             )}
 
             {error && (
-              <p
+              <div
                 role="alert"
-                className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2"
+                className="rounded-lg bg-ink/20 px-3 py-2 text-sm text-cream/90"
               >
-                {error}
-              </p>
+                <p>{error}</p>
+                {error === ERR_INVALID && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setMode("signup");
+                    }}
+                    className="mt-2 font-semibold underline underline-offset-2"
+                  >
+                    Sign up instead
+                  </button>
+                )}
+                {error === ERR_UNCONFIRMED && (
+                  <button
+                    type="button"
+                    onClick={resendForUnconfirmed}
+                    disabled={loading}
+                    className="mt-2 font-semibold underline underline-offset-2 disabled:opacity-60"
+                  >
+                    Resend confirmation email
+                  </button>
+                )}
+              </div>
             )}
 
             <Button

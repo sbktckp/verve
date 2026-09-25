@@ -42,6 +42,10 @@ function previews() {
       label: "Password changed notice",
       ...first(sample("password_changed_notification")),
     },
+    {
+      label: "Email changed notice",
+      ...first(sample("email_changed_notification", { old_email: "old.address@example.com" })),
+    },
     { label: "Welcome (existing)", to: "", ...welcomeEmail("Aditi") },
   ];
 }

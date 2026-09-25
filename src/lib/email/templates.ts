@@ -358,3 +358,19 @@ export function passwordChangedEmail() {
     ),
   };
 }
+
+export function emailChangedNoticeEmail(newEmail: string) {
+  return {
+    subject: "Your Verve email address was changed",
+    html: wrapper(
+      "Security notice",
+      "Email updated, was that you?",
+      `
+      ${paragraph("The email on your Verve account was just changed. If that was you, you're all set.")}
+      ${detailTable([["New email", escapeHtml(newEmail)]])}
+      ${note(`If you didn't do this, someone else may have access to your account. Email us right away at ${SUPPORT_EMAIL}.`)}
+      `,
+      "The email on your Verve account was changed."
+    ),
+  };
+}

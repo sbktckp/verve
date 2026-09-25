@@ -2,6 +2,7 @@ import { SITE_URL } from "@/lib/seo";
 import {
   confirmSignupEmail,
   emailChangeEmail,
+  emailChangedNoticeEmail,
   inviteEmail,
   magicLinkEmail,
   passwordChangedEmail,
@@ -22,6 +23,7 @@ export type SendEmailHookPayload = {
     email_action_type: string;
     token_new?: string;
     token_hash_new?: string;
+    old_email?: string;
   };
 };
 
@@ -119,6 +121,11 @@ export function buildAuthEmails(payload: SendEmailHookPayload): OutgoingEmail[] 
     case "password_changed_notification": {
       const { subject, html } = passwordChangedEmail();
       return [{ to: user.email, subject, html }];
+    }
+    case "email_changed_notification": {
+      // Tell the previous address, so a hijacked change cannot go unnoticed.
+      const { subject, html } = emailChangedNoticeEmail(user.email);
+      return [{ to: data.old_email || user.email, subject, html }];
     }
     default:
       return [];
