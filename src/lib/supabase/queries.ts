@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "./server";
+import { createAdminClient } from "./admin";
 import {
   mapAnnouncement,
   mapLeaderboardEntry,
@@ -92,6 +93,19 @@ export async function getRun(id: string): Promise<Run | null> {
   if (!isVisible(row, user?.email ?? null, isAdmin)) return null;
   const startedAt = await getStartedAtByRun(supabase);
   return mapRun(row, startedAt.get(row.id));
+}
+
+// Profiles are RLS-private, so the public head-count needs the service role.
+// Only the number leaves the server.
+export async function getRunnerCount(): Promise<number | null> {
+  try {
+    const { count, error } = await createAdminClient()
+      .from("profiles")
+      .select("id", { count: "exact", head: true });
+    return error ? null : count;
+  } catch {
+    return null;
+  }
 }
 
 export async function getAnnouncements(): Promise<Announcement[]> {

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { formatKm } from "@/lib/stats";
 import Reveal from "@/components/ui/Reveal";
 import CommunityTabs from "@/components/community/CommunityTabs";
 import {
   getAnnouncements,
   getLeaderboard,
+  getRunnerCount,
 } from "@/lib/supabase/queries";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,10 +17,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CommunityPage() {
-  const [announcements, leaderboard] = await Promise.all([
+  const [announcements, leaderboard, runnerCount] = await Promise.all([
     getAnnouncements(),
     getLeaderboard(),
+    getRunnerCount(),
   ]);
+
+  const totalKm = leaderboard.reduce((sum, e) => sum + e.totalKm, 0);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
@@ -29,6 +34,28 @@ export default async function CommunityPage() {
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
           The Fam
         </h1>
+        <div className="mt-4 flex gap-8">
+          {runnerCount !== null && runnerCount > 0 && (
+            <div>
+              <p className="font-display text-3xl leading-none text-brick">
+                {runnerCount.toLocaleString("en-IN")}
+              </p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-ink/60">
+                Registered runners
+              </p>
+            </div>
+          )}
+          {totalKm > 0 && (
+            <div>
+              <p className="font-display text-3xl leading-none text-brick">
+                {formatKm(totalKm)}
+              </p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-ink/60">
+                Km run together
+              </p>
+            </div>
+          )}
+        </div>
       </Reveal>
 
       <CommunityTabs
