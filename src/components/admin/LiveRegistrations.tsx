@@ -365,6 +365,9 @@ export default function LiveRegistrations({
                     Bib
                   </th>
                   <th className="whitespace-nowrap px-5 py-3 font-semibold">
+                    Distance
+                  </th>
+                  <th className="whitespace-nowrap px-5 py-3 font-semibold">
                     Paid
                   </th>
                   <th className="whitespace-nowrap px-5 py-3 font-semibold">
@@ -386,6 +389,13 @@ export default function LiveRegistrations({
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
                       {r.bib_number}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-ink/70">
+                      {r.chosen_distance_km
+                        ? `${r.chosen_distance_km} km`
+                        : distanceKm > 0
+                          ? `${distanceKm} km`
+                          : "Not chosen"}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <span
