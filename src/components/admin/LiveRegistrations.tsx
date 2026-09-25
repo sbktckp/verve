@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   Flag,
@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { isExactBib, searchRunners } from "@/lib/runnerSearch";
 import {
   formatDuration,
   formatPace as formatPaceLabel,
@@ -122,6 +123,9 @@ export default function LiveRegistrations({
   const [names, setNames] = useState(initialNames);
   const [runStartedAt, setRunStartedAt] = useState(initialRunStartedAt);
   const [bibInput, setBibInput] = useState("");
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const bibInputRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [startingRun, setStartingRun] = useState(false);
   const [message, setMessage] = useState<
@@ -187,6 +191,61 @@ export default function LiveRegistrations({
     };
   }, [refresh]);
 
+  const searchable = useMemo(
+    () =>
+      rows.map((r) => ({
+        ...r,
+        name: names[r.user_id] ?? r.user_email ?? "Runner",
+      })),
+    [rows, names]
+  );
+  const suggestions = useMemo(
+    () => searchRunners(searchable, bibInput),
+    [searchable, bibInput]
+  );
+  const exactBib = isExactBib(searchable, bibInput);
+  const pickedRunner = exactBib
+    ? searchable.find(
+        (r) => r.bib_number.toLowerCase() === bibInput.trim().toLowerCase()
+      )
+    : undefined;
+  const showSuggestions = suggestOpen && suggestions.length > 0 && !exactBib;
+
+  function statusOf(r: RegistrationRow) {
+    if (r.finished_at) return "Finished";
+    if (r.started_at) return "Running";
+    if (r.checked_in_at) return "Checked in";
+    return "Not checked in";
+  }
+
+  function chooseRunner(bib: string) {
+    setBibInput(bib);
+    setSuggestOpen(false);
+    setActiveIndex(-1);
+    bibInputRef.current?.focus();
+  }
+
+  // Arrow keys move through the list. Enter picks the highlighted (or top)
+  // runner and fills their bib, and a second Enter checks them in, so a wrong
+  // pick can never finish the wrong person. A fully typed bib skips the list.
+  function handleBibKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown" && suggestions.length) {
+      e.preventDefault();
+      setSuggestOpen(true);
+      setActiveIndex((i) => (i + 1) % suggestions.length);
+    } else if (e.key === "ArrowUp" && suggestions.length) {
+      e.preventDefault();
+      setSuggestOpen(true);
+      setActiveIndex((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (e.key === "Enter" && showSuggestions) {
+      e.preventDefault();
+      chooseRunner(suggestions[activeIndex >= 0 ? activeIndex : 0].bib_number);
+    } else if (e.key === "Escape") {
+      setSuggestOpen(false);
+      setActiveIndex(-1);
+    }
+  }
+
   async function handleManualCheckIn(e: React.FormEvent) {
     e.preventDefault();
     const bibNumber = bibInput.trim();
@@ -216,6 +275,8 @@ export default function LiveRegistrations({
           : `Bib ${data.bibNumber} already finished`;
       setMessage({ type: "success", text: label });
       setBibInput("");
+      setSuggestOpen(false);
+      bibInputRef.current?.focus();
       await refresh();
     } catch {
       setMessage({ type: "error", text: "Network error, try again" });
@@ -329,15 +390,86 @@ export default function LiveRegistrations({
           >
             Manual check-in (if QR scanning isn&apos;t working)
           </label>
-          <input
-            id="bib-checkin"
-            type="text"
-            inputMode="text"
-            placeholder="Enter bib number, e.g. V-1234"
-            value={bibInput}
-            onChange={(e) => setBibInput(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm outline-none focus:border-brick"
-          />
+          <div className="relative">
+            <input
+              ref={bibInputRef}
+              id="bib-checkin"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={showSuggestions}
+              aria-controls="bib-suggestions"
+              aria-autocomplete="list"
+              aria-activedescendant={
+                showSuggestions && activeIndex >= 0
+                  ? `bib-option-${activeIndex}`
+                  : undefined
+              }
+              placeholder="Type a name or bib, e.g. Aditi or 1234"
+              value={bibInput}
+              onChange={(e) => {
+                setBibInput(e.target.value);
+                setSuggestOpen(true);
+                setActiveIndex(-1);
+              }}
+              onFocus={() => setSuggestOpen(true)}
+              onBlur={() => setSuggestOpen(false)}
+              onKeyDown={handleBibKeyDown}
+              className="mt-1.5 w-full rounded-xl border border-ink/15 px-3.5 py-2.5 text-sm outline-none focus:border-brick"
+            />
+            {showSuggestions && (
+              <ul
+                id="bib-suggestions"
+                role="listbox"
+                className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink/10 bg-white py-1 shadow-lg"
+              >
+                {suggestions.map((r, i) => (
+                  <li
+                    key={r.id}
+                    id={`bib-option-${i}`}
+                    role="option"
+                    aria-selected={i === activeIndex}
+                    // mousedown, not click: the input's blur would close the
+                    // list before a click could land.
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      chooseRunner(r.bib_number);
+                    }}
+                    className={`flex cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-sm ${
+                      i === activeIndex ? "bg-brick/10" : "hover:bg-ink/5"
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink">
+                        {r.name}
+                      </span>
+                      <span className="block text-xs text-ink/50">
+                        {r.bib_number} ·{" "}
+                        {r.chosen_distance_km
+                          ? `${r.chosen_distance_km} km`
+                          : distanceKm > 0
+                          ? `${distanceKm} km`
+                          : "distance not chosen"}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-ink/5 px-2.5 py-1 text-xs font-semibold text-ink/60">
+                      {statusOf(r)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {pickedRunner && (
+            <p className="mt-2 text-sm font-semibold text-ink">
+              {pickedRunner.name}
+              <span className="font-normal text-ink/50">
+                {" "}
+                · {pickedRunner.bib_number} · {statusOf(pickedRunner)}
+              </span>
+            </p>
+          )}
         </div>
         <button
           type="submit"
