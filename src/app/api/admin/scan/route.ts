@@ -32,14 +32,14 @@ export async function POST(request: Request) {
     ? supabase
         .from("registrations")
         .select(
-          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at"
+          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at, chosen_distance_km"
         )
         .eq("id", registrationId)
         .maybeSingle()
     : supabase
         .from("registrations")
         .select(
-          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at"
+          "id, run_id, user_id, user_email, bib_number, checked_in_at, started_at, finished_at, chosen_distance_km"
         )
         .eq("run_id", runId)
         .eq("bib_number", bibNumber)
@@ -79,6 +79,18 @@ export async function POST(request: Request) {
       bibNumber: registration.bib_number,
       runTitle: run.title,
     });
+  }
+
+  // Multi-distance runs (distance_km 0): the runner picks 3/5/7 km on their
+  // ticket, which hides the QR until they do, so this only trips on a manual
+  // bib lookup. The chosen distance drives pace and the stored activity.
+  const runnerDistanceKm =
+    registration.chosen_distance_km ?? (run.distanceKm > 0 ? run.distanceKm : null);
+  if (!runnerDistanceKm) {
+    return NextResponse.json(
+      { error: `${runnerName} (${registration.bib_number}) hasn't chosen a distance yet` },
+      { status: 409 }
+    );
   }
 
   if (!registration.checked_in_at) {
@@ -157,16 +169,21 @@ export async function POST(request: Request) {
     user_id: registration.user_id,
     name: run.title,
     date: run.date,
-    distance_km: run.distanceKm,
+    distance_km: runnerDistanceKm,
     duration_min: elapsedSec / 60,
     elevation_m: 0,
   });
 
   const elapsedLabel = formatDurationLong(elapsedSec);
-  const paceLabel = formatPace(paceSecPerKm(elapsedSec, run.distanceKm));
+  const paceLabel = formatPace(paceSecPerKm(elapsedSec, runnerDistanceKm));
 
   if (registration.user_email) {
-    const { subject, html } = raceCompletionEmail(run, elapsedLabel, paceLabel);
+    const { subject, html } = raceCompletionEmail(
+      run,
+      elapsedLabel,
+      paceLabel,
+      runnerDistanceKm
+    );
     sendEmail({ to: registration.user_email, subject, html }).catch((e) =>
       console.error("Failed to send race-completion email:", e)
     );

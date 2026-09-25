@@ -18,6 +18,7 @@ type Registration = {
   checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
+  chosenDistanceKm: number | null;
 };
 
 type Step = "review" | "processing" | "success" | "error";
@@ -93,6 +94,7 @@ export default function CheckoutModal({
               checked_in_at: string | null;
               started_at: string | null;
               finished_at: string | null;
+              chosen_distance_km?: number | null;
             };
             setStep("success");
             setTimeout(
@@ -106,6 +108,7 @@ export default function CheckoutModal({
                   checkedInAt: row.checked_in_at,
                   startedAt: row.started_at,
                   finishedAt: row.finished_at,
+                  chosenDistanceKm: row.chosen_distance_km ?? null,
                 }),
               900
             );

@@ -27,6 +27,7 @@ export type RegistrationRow = {
   checked_in_at: string | null;
   started_at: string | null;
   finished_at: string | null;
+  chosen_distance_km: number | null;
 };
 
 const POLL_MS = 5000;
@@ -134,7 +135,7 @@ export default function LiveRegistrations({
       supabase
         .from("registrations")
         .select(
-          "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
+          "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km"
         )
         .eq("run_id", runId)
         .order("created_at", { ascending: true }),
@@ -237,7 +238,7 @@ export default function LiveRegistrations({
     (r) => r.checked_in_at && !r.started_at && !r.finished_at
   ).length;
 
-  // Same distance for everyone, so the lowest elapsed time is also the best pace.
+  // Runners can pick different distances, so rank by pace.
   const leaderboard = rows
     .filter((r) => r.started_at && r.finished_at)
     .map((r) => ({
@@ -246,7 +247,11 @@ export default function LiveRegistrations({
         new Date(r.finished_at as string).getTime() -
         new Date(r.started_at as string).getTime(),
     }))
-    .sort((a, b) => a.elapsedMs - b.elapsedMs);
+    .sort(
+      (a, b) =>
+        a.elapsedMs / (a.row.chosen_distance_km ?? distanceKm) -
+        b.elapsedMs / (b.row.chosen_distance_km ?? distanceKm)
+    );
 
   const logEvents: { at: string; text: string; kind: LogKind }[] = [];
   if (runStartedAt) {
@@ -395,7 +400,7 @@ export default function LiveRegistrations({
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <LiveStatus
-                        distanceKm={distanceKm}
+                        distanceKm={r.chosen_distance_km ?? distanceKm}
                         checkedInAt={r.checked_in_at}
                         startedAt={r.started_at}
                         finishedAt={r.finished_at}
@@ -443,7 +448,7 @@ export default function LiveRegistrations({
                       {formatElapsed(elapsedMs)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 font-semibold text-ink">
-                      {formatPace(elapsedMs, distanceKm)}/km
+                      {formatPace(elapsedMs, row.chosen_distance_km ?? distanceKm)}/km
                     </td>
                   </tr>
                 ))}

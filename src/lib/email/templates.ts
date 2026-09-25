@@ -144,7 +144,8 @@ export function raceStartEmail(run: Run, bibNumber: string) {
 export function raceCompletionEmail(
   run: Run,
   elapsedLabel: string,
-  paceLabel: string
+  paceLabel: string,
+  distanceKm: number = run.distanceKm
 ) {
   return {
     subject: `You ate: ${run.title}`,
@@ -152,7 +153,7 @@ export function raceCompletionEmail(
       "Run complete",
       "You absolutely ate that",
       `
-      ${paragraph(`You just completed <strong>${run.title}</strong> (${run.distanceKm} km). No notes.`)}
+      ${paragraph(`You just completed <strong>${run.title}</strong> (${distanceKm} km). No notes.`)}
       ${detailTable([
         ["Time", elapsedLabel],
         ["Pace", `${paceLabel}/km`],

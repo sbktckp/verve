@@ -312,6 +312,7 @@ export default function ProfilePage() {
                 checkedInAt={reg.checkedInAt}
                 startedAt={reg.startedAt}
                 finishedAt={reg.finishedAt}
+                chosenDistanceKm={reg.chosenDistanceKm}
               />
             ))}
           </div>

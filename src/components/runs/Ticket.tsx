@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, Flag, Hourglass, Timer as TimerIcon, X } from "lucide-react";
 import QRCode from "qrcode";
 import Sunburst from "@/components/ui/Sunburst";
+import { useRegistrations } from "@/lib/store";
 import type { Run } from "@/lib/types";
 import { formatRunDateLong } from "@/lib/format";
 
@@ -16,6 +17,7 @@ export default function Ticket({
   checkedInAt = null,
   startedAt = null,
   finishedAt = null,
+  chosenDistanceKm = null,
 }: {
   run: Run;
   registrationId: string;
@@ -24,7 +26,12 @@ export default function Ticket({
   checkedInAt?: string | null;
   startedAt?: string | null;
   finishedAt?: string | null;
+  chosenDistanceKm?: number | null;
 }) {
+  // distanceKm 0 marks a multi-distance run: the runner picks once, and the
+  // check-in QR stays hidden until they have.
+  const needsDistance = run.distanceKm === 0 && !chosenDistanceKm;
+  const distanceKm = chosenDistanceKm ?? run.distanceKm;
   return (
     <div className="relative overflow-hidden rounded-2xl bg-ink text-cream shadow-xl">
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-cream/25 p-5">
@@ -44,19 +51,22 @@ export default function Ticket({
         <Info label="Bib No." value={bibNumber} />
         <Info label="Date" value={formatRunDateLong(run.date)} />
         <Info label="Time" value={run.time} />
+        {distanceKm > 0 && <Info label="Distance" value={`${distanceKm} km`} />}
         <Info label="Location" value={run.location} className="col-span-2" />
       </div>
 
       {(checkedInAt || startedAt || finishedAt) && (
         <div className="border-t border-dashed border-cream/25 p-5">
           <RaceStatus
-            distanceKm={run.distanceKm}
+            distanceKm={distanceKm}
             checkedInAt={checkedInAt}
             startedAt={startedAt}
             finishedAt={finishedAt}
           />
         </div>
       )}
+
+      {needsDistance && <DistancePicker registrationId={registrationId} />}
 
       <div className="relative flex items-center justify-between border-t border-dashed border-cream/25 p-5">
         <div
@@ -68,10 +78,89 @@ export default function Ticket({
           aria-hidden="true"
         />
         <p className="text-[11px] text-cream/50">
-          Show this pass at check-in. No printout needed.
+          {needsDistance
+            ? "Choose your distance above to unlock your check-in QR."
+            : "Show this pass at check-in. No printout needed."}
         </p>
-        <TicketQr registrationId={registrationId} />
+        {!needsDistance && <TicketQr registrationId={registrationId} />}
       </div>
+    </div>
+  );
+}
+
+const DISTANCE_OPTIONS = [3, 5, 7];
+
+// One-time choice, locked server-side once saved (no edit path exists).
+function DistancePicker({ registrationId }: { registrationId: string }) {
+  const { refreshRegistrations } = useRegistrations();
+  const [selected, setSelected] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    if (!selected) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/registrations/distance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ registrationId, distanceKm: selected }),
+      });
+      const data = await res.json().catch(() => ({}));
+      // 409 = already locked in (another tab); refreshing shows the real choice.
+      if (!res.ok && res.status !== 409) {
+        setError(data.error ?? "Couldn't save, try again");
+        return;
+      }
+      await refreshRegistrations();
+    } catch {
+      setError("Network error, try again");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="border-t border-dashed border-cream/25 p-5">
+      <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+        Choose your distance
+      </p>
+      <p className="mt-1 text-xs text-cream/60">
+        Pick once, it can&apos;t be changed later. Your time and leaderboard
+        spot are based on it.
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {DISTANCE_OPTIONS.map((km) => (
+          <button
+            key={km}
+            type="button"
+            onClick={() => setSelected(km)}
+            aria-pressed={selected === km}
+            className={`rounded-xl border py-3 font-display text-2xl leading-none transition-colors active:scale-95 ${
+              selected === km
+                ? "border-brick bg-brick text-cream"
+                : "border-cream/25 text-cream"
+            }`}
+          >
+            {km}
+            <span className="ml-1 text-xs">km</span>
+          </button>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+      <button
+        type="button"
+        onClick={confirm}
+        disabled={!selected || saving}
+        className="mt-3 w-full rounded-full bg-cream py-3 text-sm font-semibold text-ink disabled:opacity-40"
+      >
+        {saving
+          ? "Locking in..."
+          : selected
+            ? `Lock in ${selected} km`
+            : "Select a distance"}
+      </button>
     </div>
   );
 }

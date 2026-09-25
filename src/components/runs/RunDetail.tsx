@@ -81,6 +81,7 @@ export default function RunDetail({
     checkedInAt: string | null;
     startedAt: string | null;
     finishedAt: string | null;
+    chosenDistanceKm: number | null;
   }) {
     addRegistration(registration);
     setCheckoutOpen(false);
@@ -254,6 +255,7 @@ export default function RunDetail({
                     checkedInAt={myTicket.checkedInAt}
                     startedAt={myTicket.startedAt}
                     finishedAt={myTicket.finishedAt}
+                    chosenDistanceKm={myTicket.chosenDistanceKm}
                   />
                 )}
               </motion.div>

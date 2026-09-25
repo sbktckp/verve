@@ -30,6 +30,7 @@ type Registration = {
   checkedInAt: string | null;
   startedAt: string | null;
   finishedAt: string | null;
+  chosenDistanceKm: number | null;
 };
 
 type AuthContextValue = {
@@ -67,7 +68,7 @@ const RegistrationsContext = createContext<RegistrationsContextValue | null>(
 );
 
 const REGISTRATION_COLUMNS =
-  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at";
+  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km";
 
 function mapRegistration(r: {
   id: string;
@@ -78,6 +79,7 @@ function mapRegistration(r: {
   checked_in_at: string | null;
   started_at: string | null;
   finished_at: string | null;
+  chosen_distance_km: number | null;
 }): Registration {
   return {
     id: r.id,
@@ -88,6 +90,7 @@ function mapRegistration(r: {
     checkedInAt: r.checked_in_at,
     startedAt: r.started_at,
     finishedAt: r.finished_at,
+    chosenDistanceKm: r.chosen_distance_km,
   };
 }
 
