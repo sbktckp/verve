@@ -45,7 +45,7 @@ export default function ProfilePhoto() {
           ref={inputRef}
           type="file"
           accept="image/*"
-          className="hidden"
+          className="sr-only"
           onChange={(e) => {
             const file = e.target.files?.[0];
             // Reset so choosing the same file again still fires onChange.

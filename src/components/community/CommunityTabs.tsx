@@ -111,6 +111,7 @@ export default function CommunityTabs({
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="What's the announcement?"
+                  aria-label="Announcement text"
                   rows={2}
                   className="w-full resize-none rounded-lg border border-ink/10 bg-cream p-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-brick/30"
                 />

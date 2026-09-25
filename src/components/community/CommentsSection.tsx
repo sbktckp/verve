@@ -107,6 +107,7 @@ export default function CommentsSection({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Write a comment..."
+                aria-label="Write a comment"
                 className="w-full rounded-lg border border-ink/10 bg-cream px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-brick/30"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") postComment();

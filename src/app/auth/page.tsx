@@ -71,6 +71,7 @@ function AuthForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(
     null
@@ -263,6 +264,8 @@ function AuthForm() {
                 icon={User}
                 type="text"
                 placeholder="Full name"
+                aria-label="Full name"
+                autoComplete="name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -272,6 +275,8 @@ function AuthForm() {
               icon={Mail}
               type="email"
               placeholder="you@email.com"
+              aria-label="Email address"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -280,14 +285,51 @@ function AuthForm() {
               icon={Lock}
               type="password"
               placeholder="Password"
+              aria-label="Password"
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
 
+            {mode === "signup" && (
+              <label className="flex items-start gap-3 text-xs leading-relaxed text-cream/80">
+                <input
+                  type="checkbox"
+                  required
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brick"
+                />
+                <span>
+                  I am 18 or older and agree to the{" "}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    className="underline underline-offset-2"
+                  >
+                    Terms
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    className="underline underline-offset-2"
+                  >
+                    Privacy Policy
+                  </Link>
+                  , and consent to Verve storing my name and email to run my
+                  account.
+                </span>
+              </label>
+            )}
+
             {error && (
-              <p className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2">
+              <p
+                role="alert"
+                className="text-sm text-cream/90 bg-ink/20 rounded-lg px-3 py-2"
+              >
                 {error}
               </p>
             )}
@@ -322,8 +364,15 @@ function AuthForm() {
         <div className="mt-6 flex justify-center" ref={googleButtonRef} />
 
         <p className="mt-8 text-center text-xs text-cream/60">
-          By continuing you agree to Verve Run Club&apos;s community
-          guidelines.{" "}
+          By signing in, including with Google, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          .{" "}
           <Link href="/" className="underline underline-offset-2">
             Back home
           </Link>

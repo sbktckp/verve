@@ -3,6 +3,7 @@ import { Anton, Inter } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/layout/BottomNav";
 import TopNav from "@/components/layout/TopNav";
+import LegalLinks from "@/components/layout/LegalLinks";
 import { AppProviders } from "@/lib/store";
 import MotionProvider from "@/components/ui/MotionProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
@@ -92,7 +93,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       data-scroll-behavior="smooth"
       className={`${anton.variable} ${inter.variable} h-full antialiased`}
     >
@@ -103,8 +104,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <AppProviders>
           <MotionProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brick focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-cream"
+            >
+              Skip to content
+            </a>
             <TopNav />
-            <main className="flex-1 pb-20 md:pb-0">{children}</main>
+            <main id="main" className="flex-1 pb-20 md:pb-0">
+              {children}
+              <LegalLinks />
+            </main>
             <BottomNav />
           </MotionProvider>
         </AppProviders>

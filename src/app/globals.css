@@ -145,3 +145,12 @@ body {
     transition: none;
   }
 }
+
+/* Visible keyboard focus everywhere (mouse clicks don't trigger it). */
+:focus-visible {
+  outline: 2px solid var(--color-brick);
+  outline-offset: 2px;
+}
+.bg-brick :focus-visible {
+  outline-color: var(--color-cream);
+}

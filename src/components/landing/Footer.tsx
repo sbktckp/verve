@@ -12,6 +12,13 @@ const clubLinks = [
   { href: "/about", label: "About" },
 ];
 
+const legalLinks = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/refunds", label: "Refunds" },
+];
+
 export default function Footer() {
   const { user, ready } = useAuth();
   const accountLinks =
@@ -21,6 +28,7 @@ export default function Footer() {
   const columns = [
     { title: "Club", links: clubLinks },
     { title: "Account", links: accountLinks },
+    { title: "Legal", links: legalLinks },
   ];
 
   return (
@@ -38,7 +46,7 @@ export default function Footer() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:flex sm:gap-16">
+          <div className="grid grid-cols-2 gap-8 sm:flex sm:gap-12">
             {columns.map((col) => (
               <div key={col.title}>
                 <p className="text-xs font-bold uppercase tracking-widest text-cream/50">

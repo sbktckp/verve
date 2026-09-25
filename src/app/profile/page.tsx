@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
 import StravaComingSoon from "@/components/profile/StravaComingSoon";
 import ProgressUpload from "@/components/profile/ProgressUpload";
+import DeleteAccount from "@/components/profile/DeleteAccount";
 import StatsGrid from "@/components/profile/StatsGrid";
 import ActivityList from "@/components/profile/ActivityList";
 import InsightsCard from "@/components/profile/InsightsCard";
@@ -318,6 +319,10 @@ export default function ProfilePage() {
           </div>
         )}
       </Reveal>
+
+      <DeleteAccount
+        upcomingRuns={myRuns.filter(({ reg }) => !reg.finishedAt).length}
+      />
     </div>
   );
 }

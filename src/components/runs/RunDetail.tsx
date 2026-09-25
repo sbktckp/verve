@@ -48,6 +48,7 @@ export default function RunDetail({
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [justRegistered, setJustRegistered] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
@@ -62,6 +63,7 @@ export default function RunDetail({
       router.push(`/auth?next=/runs/${run.id}`);
       return;
     }
+    if (!agreed) return;
     if (run.feeInr === 0) {
       setRegistering(true);
       await register(run.id);
@@ -95,6 +97,7 @@ export default function RunDetail({
           moment the page scrolls past a few pixels. */}
       <Link
         href="/runs"
+        aria-label="Back to runs"
         className="fixed left-4 top-20 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-ink/30 text-cream backdrop-blur-sm sm:left-6"
       >
         <ArrowLeft className="h-5 w-5" />
@@ -267,12 +270,44 @@ export default function RunDetail({
                 {!isFull && !closed && run.registrationOpensAt && (
                   <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
                 )}
+                {user && !closed && !isFull && !notYetOpen && (
+                  <label className="mb-4 flex items-start gap-3 text-xs leading-relaxed text-ink/70">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-brick"
+                    />
+                    <span>
+                      I am fit to run and take part at my own risk. I accept the{" "}
+                      <Link href="/terms" target="_blank" className="font-semibold text-brick underline underline-offset-2">
+                        Terms
+                      </Link>
+                      ,{" "}
+                      <Link href="/refunds" target="_blank" className="font-semibold text-brick underline underline-offset-2">
+                        Refund Policy
+                      </Link>{" "}
+                      and{" "}
+                      <Link href="/privacy" target="_blank" className="font-semibold text-brick underline underline-offset-2">
+                        Privacy Policy
+                      </Link>
+                      , and consent to Verve using my name and details to run
+                      this event.
+                    </span>
+                  </label>
+                )}
                 <Button
                   onClick={startRegister}
                   variant="brick"
                   size="lg"
                   className="w-full"
-                  disabled={closed || isFull || registering || notYetOpen}
+                  disabled={
+                    closed ||
+                    isFull ||
+                    registering ||
+                    notYetOpen ||
+                    (!!user && !agreed)
+                  }
                 >
                   {closed
                     ? "Registration closed"

@@ -97,7 +97,7 @@ export default function ProgressUpload({
       </p>
 
       <div className="mt-4 space-y-3">
-        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/20 px-3 text-sm font-medium text-ink/70 hover:border-brick/40 hover:text-brick">
+        <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brick border-ink/20 px-3 text-sm font-medium text-ink/70 hover:border-brick/40 hover:text-brick">
           <Upload className="h-4 w-4 shrink-0" />
           <span className="truncate">
             {file ? file.name : "Choose a screenshot"}
@@ -105,7 +105,7 @@ export default function ProgressUpload({
           <input
             type="file"
             accept="image/*"
-            className="hidden"
+            className="sr-only"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </label>
@@ -114,6 +114,7 @@ export default function ProgressUpload({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Optional note (e.g. September mileage)"
+          aria-label="Optional note"
           rows={2}
           className="w-full resize-none rounded-lg border border-ink/10 bg-cream/40 p-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-brick/30"
         />

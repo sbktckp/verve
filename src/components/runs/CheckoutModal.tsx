@@ -135,7 +135,15 @@ export default function CheckoutModal({
         onReady={() => setScriptReady(true)}
         onLoad={() => setScriptReady(true)}
       />
-      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Checkout"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && step === "review") onClose();
+        }}
+        className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center"
+      >
         <motion.div
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -165,6 +173,7 @@ export default function CheckoutModal({
                     onClick={onClose}
                     className="flex h-9 w-9 items-center justify-center rounded-full text-ink/50 hover:bg-ink/5"
                     aria-label="Close"
+                    autoFocus
                   >
                     <X className="h-4 w-4" />
                   </button>
