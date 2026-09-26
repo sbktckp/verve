@@ -29,6 +29,7 @@ export type RegistrationRow = {
   started_at: string | null;
   finished_at: string | null;
   chosen_distance_km: number | null;
+  amount_paid_inr: number | null;
 };
 
 const POLL_MS = 5000;
@@ -139,7 +140,7 @@ export default function LiveRegistrations({
       supabase
         .from("registrations")
         .select(
-          "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km"
+          "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km, amount_paid_inr"
         )
         .eq("run_id", runId)
         .order("created_at", { ascending: true }),
@@ -541,8 +542,8 @@ export default function LiveRegistrations({
                       {r.bib_number}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
-                      {distanceKm > 0 && !r.chosen_distance_km ? (
-                        `${distanceKm} km`
+                      {runId !== "verve-field-day" ? (
+                        distanceKm > 0 ? `${distanceKm} km` : "TBA"
                       ) : (
                         <select
                           aria-label="Distance"
@@ -570,7 +571,11 @@ export default function LiveRegistrations({
                             : "bg-amber-100 text-amber-700"
                         }`}
                       >
-                        {r.paid ? "Paid" : "Unpaid"}
+                        {r.paid
+                          ? r.amount_paid_inr != null
+                            ? `Paid ₹${r.amount_paid_inr}`
+                            : "Paid"
+                          : "Unpaid"}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">

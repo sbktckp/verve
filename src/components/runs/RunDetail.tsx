@@ -224,19 +224,9 @@ export default function RunDetail({
             </div>
           )}
 
-          {run.moreInfoUrl && (
-            <a
-              href={run.moreInfoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brick underline underline-offset-4"
-            >
-              Know more in detail
-            </a>
-          )}
         </div>
 
-        <RunLeaderboard results={results} />
+        <RunLeaderboard results={results} multiDistance={run.distanceKm === 0} />
 
         <div className="mt-10">
           <AnimatePresence mode="wait">

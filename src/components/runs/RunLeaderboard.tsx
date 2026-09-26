@@ -16,9 +16,15 @@ import {
 // distance each runner chose. Other runs have a single distance and no tabs.
 const DISTANCE_TABS = [3, 5, 7];
 
-export default function RunLeaderboard({ results }: { results: RunResult[] }) {
-  const isMultiDistance = results.some((r) => DISTANCE_TABS.includes(r.distanceKm));
-  const [tab, setTab] = useState(5);
+export default function RunLeaderboard({
+  results,
+  multiDistance,
+}: {
+  results: RunResult[];
+  multiDistance: boolean;
+}) {
+  const isMultiDistance = multiDistance;
+  const [tab, setTab] = useState(3);
   const inTab = (r: RunResult) => !isMultiDistance || r.distanceKm === tab;
 
   // Fastest pace first (same distance per tab, so also fastest time);
