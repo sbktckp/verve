@@ -1,0 +1,12 @@
+{
+  "name": "verve-race-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "18.4.0-beta.17",
+    "pg": "8.23.0"
+  }
+}

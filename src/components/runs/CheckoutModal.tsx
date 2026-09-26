@@ -21,7 +21,17 @@ type Registration = {
   chosenDistanceKm: number | null;
 };
 
-type Step = "review" | "processing" | "success" | "error";
+type Step = "review" | "confirm-price" | "processing" | "success" | "error";
+
+// What /api/payments/create-order returns once a seat is reserved.
+type Order = {
+  orderId: string;
+  amount: number;
+  currency: string;
+  keyId: string;
+  userName?: string;
+  userEmail?: string;
+};
 
 declare global {
   interface Window {
@@ -44,6 +54,7 @@ export default function CheckoutModal({
   const [step, setStep] = useState<Step>("review");
   const [error, setError] = useState<string | null>(null);
   const [scriptReady, setScriptReady] = useState(false);
+  const [lockedOrder, setLockedOrder] = useState<Order | null>(null);
 
   async function pay() {
     setError(null);
@@ -57,6 +68,25 @@ export default function CheckoutModal({
       const order = await orderRes.json();
       if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
 
+      // The price is locked when the seat is claimed, so it can differ from the
+      // one on screen (someone took the last cheaper seat a moment ago). Never
+      // open the payment sheet at a surprise amount: say so first.
+      if (Math.round(order.amount / 100) !== run.feeInr) {
+        setLockedOrder(order);
+        setStep("confirm-price");
+        return;
+      }
+      openRazorpay(order);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start checkout");
+      setStep("error");
+    }
+  }
+
+  function openRazorpay(order: Order) {
+    setError(null);
+    setStep("processing");
+    try {
       if (!scriptReady || !window.Razorpay) {
         throw new Error("Payment gateway is still loading, try again");
       }
@@ -187,6 +217,12 @@ export default function CheckoutModal({
                   <p className="font-display text-2xl text-brick">₹{run.feeInr}</p>
                 </div>
 
+                {run.priceHike && (
+                  <p className="mt-3 text-xs text-ink/50">
+                    Your price is locked for 10 minutes once you tap Pay.
+                  </p>
+                )}
+
                 <Button
                   onClick={pay}
                   variant="brick"
@@ -199,6 +235,45 @@ export default function CheckoutModal({
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/45">
                   <ShieldCheck className="h-3.5 w-3.5" /> Secured, verified server-side
                 </p>
+              </motion.div>
+            )}
+
+            {step === "confirm-price" && lockedOrder && (
+              <motion.div
+                key="confirm-price"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 text-amber-600">
+                  <AlertCircle className="h-6 w-6" />
+                </div>
+                <p className="mt-4 text-lg font-semibold text-ink">
+                  Your price is ₹{Math.round(lockedOrder.amount / 100)}
+                </p>
+                <p className="mt-2 text-sm text-ink/60">
+                  {Math.round(lockedOrder.amount / 100) > run.feeInr
+                    ? `The ₹${run.feeInr} seats were just claimed by other runners. `
+                    : "The price changed while you were checking out. "}
+                  Your spot is held for 10 minutes at ₹
+                  {Math.round(lockedOrder.amount / 100)}.
+                </p>
+                <Button
+                  onClick={() => openRazorpay(lockedOrder)}
+                  variant="brick"
+                  size="lg"
+                  className="mt-6 w-full"
+                >
+                  Continue, pay ₹{Math.round(lockedOrder.amount / 100)}
+                </Button>
+                <Button
+                  onClick={onClose}
+                  variant="ghost-ink"
+                  size="lg"
+                  className="mt-2 w-full"
+                >
+                  Not now
+                </Button>
               </motion.div>
             )}
 

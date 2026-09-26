@@ -39,12 +39,16 @@ export async function fulfillRazorpayOrder(
     userEmail,
     razorpayOrderId,
     razorpayPaymentId,
+    amountPaise,
   }: {
     runId: string;
     userId: string;
     userEmail: string | null;
     razorpayOrderId: string;
     razorpayPaymentId: string;
+    // What Razorpay actually captured. The webhook and reconcile tool already
+    // have it; the client verify call does not, so it is looked up instead.
+    amountPaise?: number | null;
   }
 ): Promise<FulfillResult> {
   const { data: runRow } = await supabase
@@ -54,6 +58,19 @@ export async function fulfillRazorpayOrder(
     .maybeSingle();
   if (!runRow) return { error: "Run not found", status: 404 };
   const run = mapRun(runRow as RunRow);
+
+  // The price is locked when the seat is claimed, so what this runner paid can
+  // differ from the run's price right now. Record the real amount, and never
+  // let a lookup failure block the ticket.
+  let paidInr: number | null = null;
+  try {
+    const paise =
+      amountPaise ??
+      Number((await getRazorpay().payments.fetch(razorpayPaymentId)).amount);
+    if (Number.isFinite(paise) && paise >= 0) paidInr = Math.round(paise / 100);
+  } catch (e) {
+    console.error("Could not read the paid amount for", razorpayPaymentId, e);
+  }
 
   const { data: registration, error } = await supabase
     .from("registrations")
@@ -65,6 +82,7 @@ export async function fulfillRazorpayOrder(
       paid: true,
       razorpay_order_id: razorpayOrderId,
       razorpay_payment_id: razorpayPaymentId,
+      amount_paid_inr: paidInr,
     })
     .select(
       "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at"
@@ -116,7 +134,7 @@ export async function fulfillRazorpayOrder(
 
   if (userEmail) {
     const ticket = ticketConfirmationEmail(run, registration.bib_number);
-    const receipt = paymentReceiptEmail(run, run.feeInr);
+    const receipt = paymentReceiptEmail(run, paidInr ?? run.feeInr);
     sendEmail({ to: userEmail, subject: ticket.subject, html: ticket.html }).catch(
       (e) => console.error("Failed to send ticket confirmation email:", e)
     );

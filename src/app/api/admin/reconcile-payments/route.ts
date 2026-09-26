@@ -74,6 +74,7 @@ export async function POST(request: Request) {
         userEmail: email,
         razorpayOrderId: payment.order_id as string,
         razorpayPaymentId: payment.id as string,
+        amountPaise: typeof payment.amount === "number" ? payment.amount : null,
       });
 
       if ("error" in result) {
