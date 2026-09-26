@@ -134,6 +134,7 @@ export default function LiveRegistrations({
   >(null);
   const mountedRef = useRef(true);
 
+  const backfilledRef = useRef(false);
   const refresh = useCallback(async () => {
     const supabase = createClient();
     const [{ data: regs }, { data: runRow }] = await Promise.all([
@@ -150,6 +151,30 @@ export default function LiveRegistrations({
     if (regs) setRows(regs as RegistrationRow[]);
     if (runRow) setRunStartedAt(runRow.started_at);
     if (!regs) return;
+
+    // One-time fill of amounts for payments made before they were recorded.
+    if (
+      !backfilledRef.current &&
+      regs.some((r) => r.paid && r.amount_paid_inr == null)
+    ) {
+      backfilledRef.current = true;
+      fetch("/api/admin/backfill-amounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const updated = data?.updated as Record<string, number> | undefined;
+          if (!updated || !mountedRef.current) return;
+          setRows((prev) =>
+            prev.map((r) =>
+              updated[r.id] != null ? { ...r, amount_paid_inr: updated[r.id] } : r
+            )
+          );
+        })
+        .catch(() => {});
+    }
 
     const userIds = [...new Set(regs.map((r) => r.user_id as string))];
     if (userIds.length) {
