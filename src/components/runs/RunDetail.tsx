@@ -226,7 +226,10 @@ export default function RunDetail({
 
         </div>
 
-        <RunLeaderboard results={results} multiDistance={run.distanceKm === 0} />
+        <RunLeaderboard
+          results={results} multiDistance={run.distanceKm === 0}
+          distanceKm={run.distanceKm}
+        />
 
         <div className="mt-10">
           <AnimatePresence mode="wait">

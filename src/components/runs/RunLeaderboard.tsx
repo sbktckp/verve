@@ -19,9 +19,11 @@ const DISTANCE_TABS = [3, 5, 7];
 export default function RunLeaderboard({
   results,
   multiDistance,
+  distanceKm,
 }: {
   results: RunResult[];
   multiDistance: boolean;
+  distanceKm: number;
 }) {
   const isMultiDistance = multiDistance;
   const [tab, setTab] = useState(3);
@@ -48,6 +50,9 @@ export default function RunLeaderboard({
     <section className="mt-10">
       <h2 className="flex items-center gap-2 font-display text-2xl tracking-wide text-ink">
         <Trophy className="h-5 w-5 text-brick" /> Leaderboard
+        {!isMultiDistance && distanceKm > 0 && (
+          <span className="text-base text-ink/50">· {distanceKm} km run</span>
+        )}
       </h2>
 
       {isMultiDistance && (
