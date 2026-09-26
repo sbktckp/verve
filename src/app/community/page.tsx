@@ -5,7 +5,6 @@ import Reveal from "@/components/ui/Reveal";
 import CommunityTabs from "@/components/community/CommunityTabs";
 import {
   getAnnouncements,
-  getEventKm,
   getLeaderboard,
   getRunnerCount,
 } from "@/lib/supabase/queries";
@@ -18,14 +17,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CommunityPage() {
-  const [announcements, leaderboard, runnerCount, eventKm] = await Promise.all([
+  const [announcements, leaderboard, runnerCount] = await Promise.all([
     getAnnouncements(),
     getLeaderboard(),
     getRunnerCount(),
-    getEventKm(),
   ]);
 
-  const totalKm = leaderboard.reduce((sum, e) => sum + e.totalKm, 0) + eventKm;
+  const totalKm = leaderboard.reduce((sum, e) => sum + e.totalKm, 0);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">

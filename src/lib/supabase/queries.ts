@@ -108,30 +108,6 @@ export async function getRunnerCount(): Promise<number | null> {
   }
 }
 
-// Km covered by finished event runs (chosen distance, else the run's own,
-// else 3 km for multi-distance runs). Strava km is summed separately.
-export async function getEventKm(): Promise<number> {
-  try {
-    const { data, error } = await createAdminClient()
-      .from("registrations")
-      .select("chosen_distance_km, runs(distance_km)")
-      .not("finished_at", "is", null);
-    if (error || !data) return 0;
-    return (
-      data as unknown as {
-        chosen_distance_km: number | null;
-        runs: { distance_km: number | null } | null;
-      }[]
-    ).reduce(
-      (sum, r) =>
-        sum + (r.chosen_distance_km || Number(r.runs?.distance_km) || 3),
-      0
-    );
-  } catch {
-    return 0;
-  }
-}
-
 export async function getAnnouncements(): Promise<Announcement[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
