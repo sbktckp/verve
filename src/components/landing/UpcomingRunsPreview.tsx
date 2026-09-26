@@ -2,12 +2,12 @@ import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import RunCard from "@/components/runs/RunCard";
 import Button from "@/components/ui/Button";
+import { isUpcomingRun } from "@/lib/mappers";
 import { getRuns } from "@/lib/supabase/queries";
 
 export default async function UpcomingRunsPreview() {
-  const now = new Date();
   const runs = (await getRuns())
-    .filter((r) => new Date(r.date) >= now)
+    .filter((r) => isUpcomingRun(r.date, r.startsAt))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 3);
 

@@ -2,6 +2,7 @@ import Reveal from "@/components/ui/Reveal";
 import RunsTabs from "@/components/runs/RunsTabs";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { isUpcomingRun } from "@/lib/mappers";
 import { getRuns } from "@/lib/supabase/queries";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,12 +16,11 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function RunsPage() {
   const runs = await getRuns();
-  const now = new Date();
   const upcoming = runs
-    .filter((r) => new Date(r.date) >= now)
+    .filter((r) => isUpcomingRun(r.date, r.startsAt))
     .sort((a, b) => a.date.localeCompare(b.date));
   const past = runs
-    .filter((r) => new Date(r.date) < now)
+    .filter((r) => !isUpcomingRun(r.date, r.startsAt))
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (

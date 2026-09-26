@@ -95,11 +95,37 @@ export function isSecondWind(row: RunRow): boolean {
 
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
+// Runs with a start time also close registration REG_CLOSE_AFTER_START_MS
+// after it (Field Day: 4 PM start, closes 5 PM) and leave "Upcoming"
+// UPCOMING_GRACE_MS after it (6 PM).
+export const REG_CLOSE_AFTER_START_MS = 60 * 60 * 1000;
+export const UPCOMING_GRACE_MS = 2 * 60 * 60 * 1000;
+
+// Still listed under Upcoming: before the grace window after starts_at, or
+// (no start time) until the run's date ends in IST.
+export function isUpcomingRun(
+  date: string,
+  startsAt: string | null | undefined
+): boolean {
+  if (startsAt)
+    return Date.now() < new Date(startsAt).getTime() + UPCOMING_GRACE_MS;
+  return (
+    date >=
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })
+  );
+}
+
 export function isRegistrationClosed(
   date: string,
-  startedAt: string | null | undefined
+  startedAt: string | null | undefined,
+  startsAt?: string | null
 ): boolean {
   if (startedAt) return true;
+  if (
+    startsAt &&
+    Date.now() >= new Date(startsAt).getTime() + REG_CLOSE_AFTER_START_MS
+  )
+    return true;
   const todayIst = new Date().toLocaleDateString("en-CA", {
     timeZone: "Asia/Kolkata",
   });
@@ -128,7 +154,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     pace: row.pace,
     image: row.image,
     moreInfoUrl: row.more_info_url,
-    registrationClosed: isRegistrationClosed(row.date, startedAt),
+    registrationClosed: isRegistrationClosed(row.date, startedAt, row.starts_at),
     registrationOpensAt: row.registration_opens_at ?? null,
     startsAt: row.starts_at ?? null,
   };
