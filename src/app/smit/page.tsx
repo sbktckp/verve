@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     "Director of Growth and Technology",
     "running club website",
     "smit.website",
-    "Examlytics co-founder",
+    "Examlytics founder and CEO",
     "Smit Bharat Patil Examlytics",
     "full-stack developer Bhubaneswar",
     "KIIT IIT Madras developer",
@@ -132,6 +132,7 @@ const jsonLd = {
         {
           "@type": "Organization",
           name: "Examlytics",
+          url: "https://examlytics.in",
           description: "AI-powered exam-prep platform for India's competitive entrance exams.",
         },
       ],
@@ -269,7 +270,7 @@ export default function SmitPage() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-ink/70">
-          Beyond Verve, I am co-founder of Examlytics, an AI-powered exam-prep platform
+          Beyond Verve, I am founder and CEO of Examlytics, an AI-powered exam-prep platform
           for India&apos;s competitive entrance exams, and I study Computer Science
           at KIIT and Data Science at IIT Madras.
         </p>
