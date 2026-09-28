@@ -96,10 +96,10 @@ export function isSecondWind(row: RunRow): boolean {
 // Registration and payment shut once the admin starts the run, or once its
 // date (IST) is in the past, whichever comes first.
 // Runs with a start time also close registration REG_CLOSE_AFTER_START_MS
-// after it (Field Day: 4 PM start, closes 6 PM) and leave "Upcoming"
-// UPCOMING_GRACE_MS after it (6 PM).
+// after it (Turf Social 2.0: 4 PM start, closes 6 PM) and leave "Upcoming"
+// UPCOMING_GRACE_MS after it (8 PM).
 export const REG_CLOSE_AFTER_START_MS = 2 * 60 * 60 * 1000;
-export const UPCOMING_GRACE_MS = 2 * 60 * 60 * 1000;
+export const UPCOMING_GRACE_MS = 4 * 60 * 60 * 1000;
 
 // Still listed under Upcoming: before the grace window after starts_at, or
 // (no start time) until the run's date ends in IST.

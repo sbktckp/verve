@@ -218,7 +218,7 @@ export async function renderTurfSocialOg(): Promise<Response> {
               opacity: 0.9,
             }}
           >
-            2 Oct · 4:30 – 6:30 PM · ververun.club/runs
+            2 Oct · 3:30 – 6:30 PM · ververun.club/runs
           </div>
         </div>
 
