@@ -6,7 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   Calendar,
+  Flag,
   MapPin,
+  Navigation,
   Ticket as TicketIcon,
   Users,
   Zap,
@@ -33,6 +35,45 @@ const imageGradients: Record<string, string> = {
   lake: "from-sky-700/60 via-brick-dark to-ink",
   quad: "from-amber-500/60 via-brick to-brick-dark",
 };
+
+// One stop on the route (start or turf session), with its own "Directions"
+// link — Google Maps opens the native app on phones and the web on desktop.
+function LocationRow({
+  icon: Icon,
+  kicker,
+  name,
+  lat,
+  lng,
+}: {
+  icon: typeof MapPin;
+  kicker: string;
+  name: string;
+  lat: number;
+  lng: number;
+}) {
+  return (
+    <div className="flex items-center gap-3 bg-cream/40 px-4 py-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brick/10 text-brick">
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-ink/45">
+          {kicker}
+        </p>
+        <p className="truncate text-sm font-semibold text-ink">{name}</p>
+      </div>
+      <a
+        href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
+      >
+        <Navigation className="h-3.5 w-3.5" />
+        Directions
+      </a>
+    </div>
+  );
+}
 
 export default function RunDetail({
   run,
@@ -198,32 +239,34 @@ export default function RunDetail({
           </h2>
           <p className="mt-2 text-ink/70">{run.description}</p>
 
-          <div className="mt-4 flex items-center gap-2 text-sm text-ink/70">
-            <MapPin className="h-4 w-4 shrink-0 text-brick" />
-            {run.location}
-          </div>
-
-          {run.startLat !== null && run.startLng !== null && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${run.startLat},${run.startLng}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
-              >
-                Open in Google Maps
-              </a>
-              <a
-                href={`https://maps.apple.com/?ll=${run.startLat},${run.startLng}&q=${encodeURIComponent(run.location)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
-              >
-                Open in Apple Maps
-              </a>
+          {run.startLat !== null && run.startLng !== null ? (
+            <div className="mt-4 overflow-hidden rounded-2xl border border-ink/10">
+              <LocationRow
+                icon={MapPin}
+                kicker="Start"
+                name={run.startLabel ?? run.location}
+                lat={run.startLat}
+                lng={run.startLng}
+              />
+              {run.endLat !== null && run.endLng !== null && (
+                <>
+                  <div className="ml-[1.65rem] h-3 w-px border-l-2 border-dashed border-ink/20" />
+                  <LocationRow
+                    icon={Flag}
+                    kicker="Turf session"
+                    name={run.endLabel ?? "Turf"}
+                    lat={run.endLat}
+                    lng={run.endLng}
+                  />
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="mt-4 flex items-center gap-2 text-sm text-ink/70">
+              <MapPin className="h-4 w-4 shrink-0 text-brick" />
+              {run.location}
             </div>
           )}
-
         </div>
 
         <RunLeaderboard

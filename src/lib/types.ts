@@ -6,6 +6,10 @@ export type Run = {
   location: string;
   startLat: number | null; // start point for the maps buttons
   startLng: number | null;
+  startLabel: string | null; // short name for the start pin, e.g. "Campus 25"
+  endLat: number | null; // second pin for runs that end somewhere else
+  endLng: number | null;
+  endLabel: string | null;
   distanceKm: number;
   feeInr: number; // 0 = free
   originalFeeInr: number | null; // old price to strike through when free
