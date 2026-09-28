@@ -43,10 +43,12 @@ export default function AlbumExperience({ album }: { album: Album }) {
         className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-8 sm:py-20"
       >
         <h2 className="mb-6 font-display text-4xl uppercase leading-[0.95] tracking-tight text-ink sm:mb-8 sm:text-6xl">
-          {album.board === "pitch" ? "The pitch" : "The table"}
+          {album.board === "pitch" ? "The pitch" : album.board === "track" ? "The track" : "The table"}
         </h2>
         <p className="-mt-3 mb-6 max-w-md text-sm text-ink/60 sm:-mt-4 sm:mb-8">
-          The highlights, no filler. Every frame is in the film below.
+          {album.board === "track"
+            ? "3, 5, 7 km, or just \"verve verve\" screamed at full volume. Every frame is in the film below."
+            : "The highlights, no filler. Every frame is in the film below."}
         </p>
         <PitchBoard photos={featured} board={album.board} onOpen={openFeatured} />
       </section>

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "01",
+    "width": 1600,
+    "height": 1067,
+    "label": "Pre race swagger",
+    "focus": "42% 42%",
+    "chapter": "The track",
+    "featured": false,
+    "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAQCdASoOAAkAA4BaJYgCdAYr6+bGVUAA/slb+Mf/8+NvOqQ5xjGRCzNgCGeU7P9x1OY3qYq0EGoRrZDHBFW/t2Sf672hhaTBO+P1PJsbtH7YTX+uTMlfzfcTZyh5HmRjZ5gAAAA="
+  },
+  {
+    "id": "02",
+    "width": 1063,
+    "height": 1600,
+    "label": "Personal best in the air",
+    "focus": "50% 45%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoOABUAPu1iqU2ppaOiMAgBMB2JbACdL1ABplnK1AynFA1EqAD9jHHlAMrZIjzE2MQKJrBYsyEfUjkNe2J9tCbE7GYk9Ihbpbc6cTP4bB6uSU5I/6wP+y9t8H3gLwCYwZoZ643Fzozdu9XUi9LJCcGA28AAAA=="
+  },
+  {
+    "id": "03",
+    "width": 1600,
+    "height": 1067,
+    "label": "The whole pack, out for laps",
+    "focus": "50% 60%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoOAAkAA4BaJbACdADdIMk/1wAA/s4A4MloAZs0t/slKMl+nh8CuEt+urxoxD7XCA9t0buagz7PGATcViLI2dVGDj5toNsCzxzugAAA"
+  },
+  {
+    "id": "04",
+    "width": 960,
+    "height": 1280,
+    "label": "Multitasking, badly",
+    "focus": "50% 40%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAwCdASoOABMAPu1iqU2ppaOiMAgBMB2JQBOgAzBae5kAAP6Q61fe9cosmzdEQUwr5rIKuRuGRt33heuGiNAGEH4kMyD+cYyv+5Wj4FxEiLPcWXXU/reQ3wVU5a52EAA="
+  },
+  {
+    "id": "05",
+    "width": 1200,
+    "height": 1600,
+    "label": "Squad pace",
+    "focus": "50% 45%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACwAwCdASoOABMAPu1iqU2ppaOiMAgBMB2JYgCw7CK5Z1XN1owUYAD+4QB2Dl9u2J+xBawE3XSa3jQaoi3dLjSy/Likhe7A8CJPnJDEmvOQVLxX46cuLT5AAAA="
+  },
+  {
+    "id": "06",
+    "width": 960,
+    "height": 1280,
+    "label": "Peace sign, race face",
+    "focus": "50% 40%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABwAwCdASoOABMAPu1iqU2ppaOiMAgBMB2JQBWAA9KFq1G4cCAA/ueS3zPY8ceIpVIP/UlZwHNTqgWwGLRAVshbC1I+KXwGyjSIvJW1iHjIAA=="
+  },
+  {
+    "id": "07",
+    "width": 1600,
+    "height": 1066,
+    "label": "Shhh, race secrets",
+    "focus": "42% 45%",
+    "chapter": "The track",
+    "featured": false,
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoOAAkAA4BaJYwC7H8AGZdwfeKWKQAA/gk2mRBlCUwf3i4Xvkf5MOPAsY2J0tTInZxebS+nhPnplZneqndA/1SwOZrw2NJDx23FmrgAAAA="
+  },
+  {
+    "id": "08",
+    "width": 854,
+    "height": 1280,
+    "label": "Baton in hand, nerves in full sprint",
+    "focus": "50% 45%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADQAwCdASoOABUAPu1iqU2ppaOiMAgBMB2JYgCsACHhkoLdAU69IwAA/rx5tYlx1knM9RQRiPRyi8XemrXljdD5VD1u+eAkZjMqW/rgI2VQNKKswYRkMR1aio0yd3Q9l6jQnzsgqAOhsxGwJgvVgPAjwAA="
+  },
+  {
+    "id": "09",
+    "width": 1600,
+    "height": 1066,
+    "label": "4x100m, baton already gone",
+    "focus": "55% 55%",
+    "chapter": "The track",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoOAAkAA4BaJbACdGuAAt4Q1zAgAP7Aff4NwowKFaWe0OOkrKnsnVVdnyMRjBaDc+udhvfa3YXvXAEhP3fNAAAA"
+  },
+  {
+    "id": "10",
+    "width": 854,
+    "height": 1280,
+    "label": "Headphones in, world out",
+    "focus": "50% 30%",
+    "chapter": "The track",
+    "featured": false,
+    "blur": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoOABUAPu1iqU2ppaOiMAgBMB2JYgC7IHADCWAQu0qWUWPdAAD+3Oun4n3kVLK0fNRd51eEuCkZ10OcfMFdIoCLLlgipnC9ge9XGB2Lu/+UVcMHL8fiSSviq2S4YxvRrGQlIoebIAAAAA=="
+  },
+  {
+    "id": "11",
+    "width": 1280,
+    "height": 720,
+    "label": "Every runner, one banner",
+    "focus": "50% 50%",
+    "chapter": "The pack",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoOAAgAA4BaJbACdAENyzWFJdwA/NinPnhd9ezdD+tswirIaW14/VeGuLSp6a86n4z+Tk7QAAA="
+  },
+  {
+    "id": "12",
+    "width": 1280,
+    "height": 720,
+    "label": "Verve verve, under the lights",
+    "focus": "50% 60%",
+    "chapter": "Under lights",
+    "featured": true,
+    "blur": "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoOAAgAA4BaJYwC7ADz4Q848AD+9c7JeZ/FLw0qdCls06sTM07E5SrpTm2JVzKuBG3D4xOo8AA="
+  }
+]

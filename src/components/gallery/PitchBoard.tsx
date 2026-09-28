@@ -42,6 +42,37 @@ function RoadLines({ className }: { className?: string }) {
   );
 }
 
+function TrackLines({ className }: { className?: string }) {
+  // A stadium oval: nested rounded rects read as a running track's lanes.
+  // Drawn on a 160 x 100 grid like PitchLines, so it shares the portrait rotate trick.
+  const insets = [4, 12, 20, 28, 36];
+  const body = (
+    <g fill="none" stroke="#f7ede0" strokeOpacity="0.5" strokeWidth="0.5">
+      {insets.map((inset) => (
+        <rect
+          key={inset}
+          x={inset}
+          y={inset}
+          width={160 - inset * 2}
+          height={100 - inset * 2}
+          rx={(100 - inset * 2) / 2}
+        />
+      ))}
+      <line x1="80" y1="4" x2="80" y2="96" strokeDasharray="2 2" />
+    </g>
+  );
+  return (
+    <>
+      <svg aria-hidden viewBox="0 0 160 100" preserveAspectRatio="none" className={clsx("hidden sm:block", className)}>
+        {body}
+      </svg>
+      <svg aria-hidden viewBox="0 0 100 180" preserveAspectRatio="none" className={clsx("sm:hidden", className)}>
+        <g transform="translate(100 0) rotate(90) scale(1.125 1)">{body}</g>
+      </svg>
+    </>
+  );
+}
+
 const rnd = (i: number, seed: number) => {
   const s = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
   return s - Math.floor(s);
@@ -255,7 +286,7 @@ export default function PitchBoard({
   onOpen,
 }: {
   photos: GalleryPhoto[];
-  board: "pitch" | "road";
+  board: "pitch" | "road" | "track";
   onOpen: (index: number) => void;
 }) {
   const MODES = ALL_MODES.filter(
@@ -322,7 +353,12 @@ export default function PitchBoard({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <p className="max-w-sm text-sm text-ink/70">
           <span className="font-bold text-ink">Drag the prints. Toss them.</span>{" "}
-          Tap one to blow it up. {board === "pitch" ? "Or call the coach and set them up." : "Or lay them out in a neat sheet."}
+          Tap one to blow it up.{" "}
+          {board === "pitch"
+            ? "Or call the coach and set them up."
+            : board === "track"
+              ? "Or line them up like a starting blocks."
+              : "Or lay them out in a neat sheet."}
         </p>
         <div
           role="tablist"
@@ -364,12 +400,16 @@ export default function PitchBoard({
                 backgroundImage:
                   "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 12.5%, transparent 12.5% 25%)",
               }
-            : { backgroundColor: "#2b2622" }
+            : board === "track"
+              ? { backgroundColor: "#a8391f" }
+              : { backgroundColor: "#2b2622" }
         }
       >
         <div className="grain-overlay" />
         {board === "pitch" ? (
           <PitchLines className="pointer-events-none absolute inset-0 h-full w-full" />
+        ) : board === "track" ? (
+          <TrackLines className="pointer-events-none absolute inset-0 h-full w-full" />
         ) : (
           <RoadLines className="pointer-events-none absolute inset-0 h-full w-full" />
         )}
@@ -405,7 +445,7 @@ export default function PitchBoard({
 
         {!inView && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center font-display text-sm uppercase tracking-widest text-cream/70">
-            Kick-off…
+            {board === "track" ? "On your marks…" : "Kick-off…"}
           </p>
         )}
       </div>

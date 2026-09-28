@@ -1,4 +1,5 @@
 import turfSocial from "./albums/verve-turf-social.json";
+import fieldDay from "./albums/verve-field-day.json";
 
 export type GalleryPhoto = {
   id: string;
@@ -24,8 +25,8 @@ export type Album = {
   tagline: string;
   /** ISO date of the run, shown when known */
   date?: string;
-  /** "pitch" boards get turf markings and a football line-up; "road" is plain asphalt */
-  board: "pitch" | "road";
+  /** "pitch" boards get turf markings and a football line-up; "road" is plain asphalt; "track" gets running lanes */
+  board: "pitch" | "road" | "track";
   /** photo ids used for the cover fan and hero prints (first = main cover) */
   cover: [string, string, string];
   photos: GalleryPhoto[];
@@ -41,6 +42,16 @@ const load = (slug: string, raw: RawPhoto[]): GalleryPhoto[] =>
 //   2. fill in the labels in src/lib/albums/<slug>.json
 //   3. add an entry below.
 export const ALBUMS: Album[] = [
+  {
+    slug: "verve-field-day",
+    title: "Verve Field Day",
+    tagline:
+      "3, 5 or 7 km on the track, a 4x100m relay, then volleyball and kabaddi under the floodlights. Except every raider yelled \"Verve verve\" instead of \"kabaddi kabaddi.\" No cap, the refs were confused too.",
+    date: "2026-09-28",
+    board: "track",
+    cover: ["02", "11", "09"],
+    photos: load("verve-field-day", fieldDay),
+  },
   {
     slug: "verve-turf-social",
     aliases: ["verve-turn-social"],
