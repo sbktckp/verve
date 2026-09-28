@@ -20,15 +20,18 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const album = findAlbum((await params).slug);
   if (!album) return {};
+  // Field Day gets a built collage via opengraph-image.tsx; other albums use
+  // their cover photo directly. Pass image: null so pageMetadata doesn't
+  // shadow the route's own opengraph-image file with the site default.
+  const isFieldDay = album.slug === "verve-field-day";
   const meta = pageMetadata({
     path: `/gallery/${album.slug}`,
     title: `${album.title} Photos | Verve Run Club Gallery`,
     description: album.tagline,
     absoluteTitle: true,
+    image: isFieldDay ? null : "/opengraph-image",
   });
-  // Field Day gets a built collage via opengraph-image.tsx; other albums use
-  // their cover photo directly.
-  if (album.slug === "verve-field-day") return meta;
+  if (isFieldDay) return meta;
   const cover = photoById(album, album.cover[0]);
   const image = { url: cover.src, width: cover.width, height: cover.height, alt: `${album.title} by Verve Run Club` };
   return {
