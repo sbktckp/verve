@@ -36,6 +36,13 @@ const imageGradients: Record<string, string> = {
   quad: "from-amber-500/60 via-brick to-brick-dark",
 };
 
+// iPhones/iPads open links better in Apple Maps (installed by default,
+// deep-links straight into turn-by-turn); everyone else gets Google Maps.
+function isApplePlatform() {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+}
+
 // One stop on the route (start or turf session), with its own "Directions"
 // link — Google Maps opens the native app on phones and the web on desktop.
 function LocationRow({
@@ -64,6 +71,15 @@ function LocationRow({
       </div>
       <a
         href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+        onClick={(e) => {
+          if (!isApplePlatform()) return;
+          e.preventDefault();
+          window.open(
+            `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(name)}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+        }}
         target="_blank"
         rel="noopener noreferrer"
         className="flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brick hover:text-brick"
