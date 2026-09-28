@@ -31,7 +31,7 @@ export default function GalleryPreview() {
             {album.title && ` From ${album.title}.`}
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
-            {["Runs", "Football", "Cricket", "Pickleball"].map((a) => (
+            {["Runs", "Relays", "Kabaddi", "Volleyball", "Football", "Cricket", "Pickleball"].map((a) => (
               <li
                 key={a}
                 className="rounded-full border-2 border-cream/40 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-cream"
