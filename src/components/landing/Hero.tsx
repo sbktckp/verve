@@ -40,7 +40,7 @@ function Word({
 
 export default function Hero() {
   const { user, ready } = useAuth();
-  const heroPhoto = photoById(ALBUMS[0], "01");
+  const heroPhoto = photoById(ALBUMS[0], "02");
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
