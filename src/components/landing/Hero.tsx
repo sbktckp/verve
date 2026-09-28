@@ -160,19 +160,19 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0, rotate: -4 }}
               transition={{ duration: 0.7, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ rotate: 0, scale: 1.03 }}
-              className="w-[68%] max-w-[16rem] self-center sm:w-64 lg:w-[22rem] lg:max-w-none lg:shrink-0 xl:w-[25rem]"
+              className="w-[52%] max-w-[13rem] self-center sm:w-48 lg:w-[16rem] lg:max-w-none lg:shrink-0 xl:w-[18rem]"
             >
               <div className="rounded-[4px] bg-[#faf4e6] p-2 pb-7 shadow-[0_24px_50px_-16px_rgb(0_0_0/0.55)] lg:p-3 lg:pb-9">
-                <div className="relative aspect-[3/2] overflow-hidden">
+                <div className="relative aspect-[2/3] overflow-hidden">
                   <Image
                     src={heroPhoto.src}
                     alt={heroPhoto.label}
                     fill
-                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 256px, 68vw"
+                    sizes="(min-width: 1024px) 300px, (min-width: 640px) 192px, 52vw"
                     placeholder="blur"
                     blurDataURL={heroPhoto.blur}
                     className="object-cover"
-                    style={{ objectPosition: heroPhoto.focus }}
+                    style={{ objectPosition: "50% 50%" }}
                   />
                 </div>
                 <p className="mt-2.5 text-center font-display text-sm uppercase tracking-wide text-ink/70 lg:text-base">
