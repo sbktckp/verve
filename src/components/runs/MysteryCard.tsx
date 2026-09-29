@@ -8,14 +8,15 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 
-// Midnight IST, 11 Oct 2026. Whatever this is, it starts the day of.
-const TARGET = new Date("2026-10-11T00:00:00+05:30").getTime();
+// The reveal drops 11:59 PM IST, 4 Oct 2026 — before the event itself,
+// which is on 11 Oct.
+const TARGET = new Date("2026-10-04T23:59:00+05:30").getTime();
 
 const REDACTED = ["▓▓▓▓▓▓ ▓▓▓ ▓▓▓▓▓▓▓▓", "▓▓ ▓▓▓▓▓▓▓, ▓▓▓▓▓▓▓ ▓▓▓▓", "▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓"];
 
-// Only the first wave gets the founder's price. Framing only — actual
+// Only the first wave gets special pricing. Framing only — actual
 // discounts are honored manually off the /admin/mystery list.
-const EARLY_ACCESS_CAP = 50;
+const EARLY_ACCESS_CAP = 20;
 
 function useCountdown(target: number) {
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -73,6 +74,7 @@ export default function MysteryCard() {
   const codename = useGlitchText("EVENT_0X11");
   const [interested, setInterested] = useState(false);
   const [count, setCount] = useState<number | null>(null);
+  const [rank, setRank] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -88,7 +90,13 @@ export default function MysteryCard() {
       .eq("user_id", user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data) setInterested(true);
+        if (data) {
+          setInterested(true);
+          supabase.rpc("mystery_interest_rank").then(({ data: r }) => {
+            const n = Number(r);
+            if (!Number.isNaN(n)) setRank(n);
+          });
+        }
       });
   }, [user]);
 
@@ -108,6 +116,9 @@ export default function MysteryCard() {
     if (!error) {
       setInterested(true);
       setCount((c) => (c === null ? c : c + 1));
+      const { data: r } = await supabase.rpc("mystery_interest_rank");
+      const n = Number(r);
+      if (!Number.isNaN(n)) setRank(n);
     }
   }
 
@@ -153,7 +164,7 @@ export default function MysteryCard() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
             </span>
-            {discountOpen ? "Founder pricing, limited" : "Founder pricing, claimed out"}
+            {discountOpen ? "Special pricing, limited" : "Special pricing, claimed out"}
           </span>
         </div>
 
@@ -178,22 +189,32 @@ export default function MysteryCard() {
 
         <p className="mt-5 max-w-md text-sm text-cream/70">
           We can&apos;t say what it is. We can say it&apos;s bigger than a run,
-          it&apos;s happening on <span className="font-bold text-cream">11 October 2026</span>,
-          and the pack that shows up will not be the same pack that leaves.
+          the reveal drops{" "}
+          <span className="font-bold text-cream">11:59 PM, 4 October</span>,
+          the event itself is{" "}
+          <span className="font-bold text-cream">11 October 2026</span>, and
+          the pack that shows up will not be the same pack that leaves.
           No cap.
         </p>
 
         <p className="mt-3 max-w-md text-sm text-amber-300">
-          <span className="font-bold">The catch:</span> tap in before the
-          countdown hits zero and you&apos;re quietly added to the founder&apos;s
-          price list. First {EARLY_ACCESS_CAP} get it. Everyone after finds out
-          the normal way.
+          <span className="font-bold">The catch:</span> the first{" "}
+          {EARLY_ACCESS_CAP} to tap in get special pricing, and find out what
+          this actually is a full 20 hours before everyone else. Everyone
+          after finds out the normal way, at the normal price.
+          {spotsLeft !== null && (
+            <span className="block font-bold text-amber-200">
+              {spotsLeft > 0
+                ? `Only ${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left.`
+                : "All spots are gone."}
+            </span>
+          )}
         </p>
 
         <div className="mt-6 flex items-end gap-3">
           {arrived ? (
             <p className="font-display text-2xl uppercase tracking-wide text-brick-light">
-              It&apos;s today. Watch this space.
+              It&apos;s out. Watch this space.
             </p>
           ) : (
             [
@@ -220,11 +241,16 @@ export default function MysteryCard() {
         <div className="mt-7 flex flex-wrap items-center gap-4">
           {!ready ? null : !user ? (
             <Button href="/auth" variant="brick" size="lg">
-              Sign in to claim founder pricing
+              Sign in to claim special pricing
             </Button>
           ) : interested ? (
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-emerald-300">
-              <Zap className="h-4 w-4" /> Locked in. Founder price is yours.
+              <Zap className="h-4 w-4" />
+              {rank === null
+                ? "Locked in."
+                : rank <= EARLY_ACCESS_CAP
+                  ? `You're #${rank} in line. Special price + a 20h head start, yours.`
+                  : `You're #${rank} in line. Special-price spots are gone, sorry.`}
             </span>
           ) : (
             <Button
@@ -242,11 +268,7 @@ export default function MysteryCard() {
         <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-cream/40">
           {count === null
             ? "Loading interest…"
-            : spotsLeft !== null && spotsLeft > 0
-              ? `${spotsLeft} of ${EARLY_ACCESS_CAP} founder spots left · ${count} already in`
-              : spotsLeft === 0
-                ? `All ${EARLY_ACCESS_CAP} founder spots claimed · ${count} in the room`
-                : `${count} runner${count === 1 ? "" : "s"} already curious`}
+            : `${count} runner${count === 1 ? "" : "s"} already curious`}
         </p>
       </div>
       </div>
