@@ -211,6 +211,29 @@ export function raceCompletionEmail(
   };
 }
 
+export function turfSocial2ReminderEmail(run: Run, name?: string) {
+  const who = name ? escapeHtml(name.trim().split(" ")[0]) : "bestie";
+  return {
+    subject: "You ran Turf Social 1.0. 2.0 needs you too",
+    html: wrapper(
+      "Don't miss round two",
+      `${who}, we saved you a spot`,
+      `
+      ${paragraph(`You pulled up for <strong>Verve Turf Social</strong>, but we don't see you registered for <strong>${run.title}</strong> yet. Same energy, bigger turf session, don't sit this one out.`)}
+      ${detailTable([
+        ["Date", "2 Oct 2026"],
+        ["Time", run.time],
+        ["Route", run.location],
+        ["Distance", `${run.distanceKm} km`],
+      ])}
+      ${button(`${SITE_URL}/runs/${run.id}`, "Register now")}
+      ${note("Early bird seats go fast and the price hikes as they fill, so lock in before it's not funny anymore.")}
+      `,
+      `Register for ${run.title} before the early bird price is gone.`
+    ),
+  };
+}
+
 export function announcementEmail(title: string, body: string) {
   return {
     subject: `Verve: ${title}`,

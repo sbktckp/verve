@@ -14,10 +14,14 @@ function getClient() {
 // through this rather than each caller touching Resend directly.
 export async function sendEmail({
   to,
+  cc,
+  bcc,
   subject,
   html,
 }: {
   to: string | string[];
+  cc?: string | string[];
+  bcc?: string | string[];
   subject: string;
   html: string;
 }) {
@@ -28,6 +32,8 @@ export async function sendEmail({
   const { error } = await getClient().emails.send({
     from: FROM,
     to,
+    cc,
+    bcc,
     subject,
     html,
   });
