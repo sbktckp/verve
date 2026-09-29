@@ -39,6 +39,7 @@ export default async function AdminRunRegistrationsPage({
       "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km"
     )
     .eq("run_id", id)
+    .eq("hidden", false)
     .order("created_at", { ascending: true });
 
   const rows = (registrations ?? []) as RegistrationRow[];

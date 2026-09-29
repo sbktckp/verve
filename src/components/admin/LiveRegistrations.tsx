@@ -156,6 +156,7 @@ export default function LiveRegistrations({
           "id, user_id, user_email, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km, amount_paid_inr"
         )
         .eq("run_id", runId)
+        .eq("hidden", false)
         .order("created_at", { ascending: true }),
       supabase.from("runs").select("started_at").eq("id", runId).maybeSingle(),
     ]);
