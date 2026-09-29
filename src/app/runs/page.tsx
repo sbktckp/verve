@@ -1,5 +1,6 @@
 import Reveal from "@/components/ui/Reveal";
 import RunsTabs from "@/components/runs/RunsTabs";
+import MysteryCard from "@/components/runs/MysteryCard";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { isUpcomingRun } from "@/lib/mappers";
@@ -33,6 +34,10 @@ export default async function RunsPage() {
           Runs, let&apos;s gooo
         </h1>
       </Reveal>
+
+      <div className="mt-8">
+        <MysteryCard />
+      </div>
 
       <RunsTabs upcoming={upcoming} past={past} />
     </div>
