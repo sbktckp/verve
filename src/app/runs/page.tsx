@@ -35,11 +35,11 @@ export default async function RunsPage() {
         </h1>
       </Reveal>
 
+      <RunsTabs upcoming={upcoming} past={past} />
+
       <div className="mt-8">
         <MysteryCard />
       </div>
-
-      <RunsTabs upcoming={upcoming} past={past} />
     </div>
   );
 }

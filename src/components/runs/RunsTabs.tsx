@@ -49,12 +49,12 @@ export default function RunsTabs({
       <div key={tab} className="tab-in mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Plain, not Reveal: it sits at the top of the page, where
             whileInView can leave content stuck faded. */}
+        {featured && <FeaturedRunCard run={featured} />}
         {runs.map((run, i) => (
           <Reveal key={run.id} delay={Math.min(i * 0.06, 0.3)}>
             <RunCard run={run} />
           </Reveal>
         ))}
-        {featured && <FeaturedRunCard run={featured} />}
       </div>
 
       {allRuns.length === 0 && (
