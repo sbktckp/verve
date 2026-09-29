@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Eye, Lock } from "lucide-react";
+import { Eye, Lock, Zap } from "lucide-react";
 import GrainOverlay from "@/components/ui/GrainOverlay";
 import Sunburst from "@/components/ui/Sunburst";
 import Button from "@/components/ui/Button";
@@ -12,6 +12,10 @@ import { createClient } from "@/lib/supabase/client";
 const TARGET = new Date("2026-10-11T00:00:00+05:30").getTime();
 
 const REDACTED = ["▓▓▓▓▓▓ ▓▓▓ ▓▓▓▓▓▓▓▓", "▓▓ ▓▓▓▓▓▓▓, ▓▓▓▓▓▓▓ ▓▓▓▓", "▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓"];
+
+// Only the first wave gets the founder's price. Framing only — actual
+// discounts are honored manually off the /admin/mystery list.
+const EARLY_ACCESS_CAP = 50;
 
 function useCountdown(target: number) {
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -115,8 +119,14 @@ export default function MysteryCard() {
   const seconds = totalSeconds % 60;
   const arrived = remaining === 0;
 
+  const spotsLeft =
+    count === null ? null : Math.max(0, EARLY_ACCESS_CAP - count);
+  const discountOpen = spotsLeft === null || spotsLeft > 0;
+
   return (
-    <div className="relative col-span-full overflow-hidden rounded-3xl border border-cream/10 bg-ink text-cream shadow-2xl">
+    <div className="relative col-span-full">
+      <div className="absolute -inset-1.5 animate-pulse rounded-[30px] bg-gradient-to-r from-amber-400 via-brick to-amber-400 opacity-40 blur-lg" />
+      <div className="relative overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-ink text-cream shadow-2xl">
       <GrainOverlay />
       <div
         aria-hidden
@@ -137,6 +147,13 @@ export default function MysteryCard() {
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-cream/50">
             <Eye className="h-3 w-3" /> Verve eyes only
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-300">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
+            </span>
+            {discountOpen ? "Founder pricing, limited" : "Founder pricing, claimed out"}
           </span>
         </div>
 
@@ -164,6 +181,13 @@ export default function MysteryCard() {
           it&apos;s happening on <span className="font-bold text-cream">11 October 2026</span>,
           and the pack that shows up will not be the same pack that leaves.
           No cap.
+        </p>
+
+        <p className="mt-3 max-w-md text-sm text-amber-300">
+          <span className="font-bold">The catch:</span> tap in before the
+          countdown hits zero and you&apos;re quietly added to the founder&apos;s
+          price list. First {EARLY_ACCESS_CAP} get it. Everyone after finds out
+          the normal way.
         </p>
 
         <div className="mt-6 flex items-end gap-3">
@@ -196,11 +220,11 @@ export default function MysteryCard() {
         <div className="mt-7 flex flex-wrap items-center gap-4">
           {!ready ? null : !user ? (
             <Button href="/auth" variant="brick" size="lg">
-              Sign in to get notified
+              Sign in to claim founder pricing
             </Button>
           ) : interested ? (
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-emerald-300">
-              You&apos;re on the list
+              <Zap className="h-4 w-4" /> Locked in. Founder price is yours.
             </span>
           ) : (
             <Button
@@ -208,16 +232,23 @@ export default function MysteryCard() {
               size="lg"
               onClick={markInterested}
               disabled={submitting}
+              className="shadow-lg shadow-amber-400/20"
             >
-              {submitting ? "Marking you down…" : "I'm interested"}
+              {submitting ? "Locking you in…" : "I'm interested, lock my price"}
             </Button>
           )}
-          {count !== null && count > 0 && (
-            <p className="text-xs font-semibold uppercase tracking-widest text-cream/40">
-              {count} runner{count === 1 ? "" : "s"} already curious
-            </p>
-          )}
         </div>
+
+        <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-cream/40">
+          {count === null
+            ? "Loading interest…"
+            : spotsLeft !== null && spotsLeft > 0
+              ? `${spotsLeft} of ${EARLY_ACCESS_CAP} founder spots left · ${count} already in`
+              : spotsLeft === 0
+                ? `All ${EARLY_ACCESS_CAP} founder spots claimed · ${count} in the room`
+                : `${count} runner${count === 1 ? "" : "s"} already curious`}
+        </p>
+      </div>
       </div>
     </div>
   );
