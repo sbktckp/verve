@@ -48,6 +48,18 @@ function formatElapsed(ms: number) {
   return formatDuration(Math.floor(Math.max(0, ms) / 1000));
 }
 
+// Runs can span past midnight or be reviewed days later, so the date
+// matters as much as the time everywhere admin shows a timestamp.
+function formatDateTime(iso: string) {
+  return new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
 // Final results round to whole seconds, matching the stored result.
 function formatPace(elapsedMs: number, distanceKm: number) {
   return formatPaceLabel(
@@ -388,7 +400,7 @@ export default function LiveRegistrations({
           </p>
           <p className="mt-1 text-sm font-medium text-ink">
             {runStartedAt
-              ? `Started at ${new Date(runStartedAt).toLocaleTimeString()}`
+              ? `Started at ${formatDateTime(runStartedAt)}`
               : `Not started · ${readyCount} checked in and ready`}
           </p>
         </div>
@@ -673,8 +685,8 @@ export default function LiveRegistrations({
           <ul className="max-h-96 divide-y divide-ink/5 overflow-y-auto">
             {logEvents.map((e, i) => (
               <li key={i} className="flex items-baseline gap-3 px-5 py-2.5 text-sm">
-                <span className="w-20 shrink-0 tabular-nums text-xs text-ink/45">
-                  {new Date(e.at).toLocaleTimeString()}
+                <span className="w-32 shrink-0 tabular-nums text-xs text-ink/45">
+                  {formatDateTime(e.at)}
                 </span>
                 <span className={LOG_STYLE[e.kind]}>{e.text}</span>
               </li>
