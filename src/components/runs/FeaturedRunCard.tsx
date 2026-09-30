@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDateLong } from "@/lib/format";
+import MoviePerk from "@/components/runs/MoviePerk";
 
 // A run is featured while its early bird price is live: registration open,
 // spots left, and a price hike genuinely coming.
@@ -67,6 +68,8 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
               {run.location}
             </div>
           </div>
+
+          <MoviePerk run={run} />
 
           <div>
             <div className="flex items-baseline gap-3">

@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
+import { PERK_MOVIE } from "@/lib/perks";
 
 const BRICK = "#b23226";
 const BRICK_DARK = "#8f2720";
@@ -176,15 +177,38 @@ export async function renderTurfSocialOg(): Promise<Response> {
           <div
             style={{
               display: "flex",
+              flexDirection: "column",
+              alignSelf: "flex-start",
               marginTop: 24,
-              color: CREAM,
-              fontSize: 32,
-              fontWeight: 800,
-              textTransform: "uppercase",
-              letterSpacing: 1,
+              background: GOLD,
+              color: INK,
+              padding: "10px 24px 12px",
+              borderRadius: 14,
+              transform: "rotate(-2deg)",
+              boxShadow: "0 10px 24px rgba(0,0,0,0.4)",
             }}
           >
-            Run first. Then the real main event.
+            <div
+              style={{
+                display: "flex",
+                fontFamily: display,
+                fontSize: 44,
+                lineHeight: 1,
+                textTransform: "uppercase",
+              }}
+            >
+              Free {PERK_MOVIE} tickets
+            </div>
+            <div
+              style={{
+                display: "flex",
+                marginTop: 4,
+                fontSize: 23,
+                fontWeight: 800,
+              }}
+            >
+              Top 2 runners win 2 tickets each
+            </div>
           </div>
 
           <div style={{ display: "flex", gap: 10, marginTop: 20 }}>

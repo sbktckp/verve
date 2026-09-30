@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin, Users, Zap } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDate } from "@/lib/format";
+import MoviePerk from "@/components/runs/MoviePerk";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -117,6 +118,7 @@ export default function RunCard({ run }: { run: Run }) {
           </div>
         </div>
       </div>
+      {!closed && <MoviePerk run={run} variant="compact" />}
     </Link>
   );
 }

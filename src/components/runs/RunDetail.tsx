@@ -20,6 +20,7 @@ import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
+import MoviePerk from "@/components/runs/MoviePerk";
 import RegistrationOpensCountdown, {
   useRegistrationNotYetOpen,
 } from "@/components/runs/RegistrationOpensCountdown";
@@ -199,6 +200,11 @@ export default function RunDetail({
           <div className="mt-6">
             <SaleBanner run={run} />
             <FreeBanner run={run} />
+          </div>
+        )}
+        {!closed && (
+          <div className="mt-4 empty:hidden">
+            <MoviePerk run={run} variant="banner" />
           </div>
         )}
         {/* Plain div, not Reveal: this card sits above the fold right at
