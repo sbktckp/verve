@@ -3,8 +3,10 @@ import { pageMetadata } from "@/lib/seo";
 import { formatKm } from "@/lib/stats";
 import Reveal from "@/components/ui/Reveal";
 import CommunityTabs from "@/components/community/CommunityTabs";
+import KmChart from "@/components/community/KmChart";
 import {
   getAnnouncements,
+  getDailyKm,
   getLeaderboard,
   getRunnerCount,
 } from "@/lib/supabase/queries";
@@ -17,10 +19,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function CommunityPage() {
-  const [announcements, leaderboard, runnerCount] = await Promise.all([
+  const [announcements, leaderboard, runnerCount, dailyKm] = await Promise.all([
     getAnnouncements(),
     getLeaderboard(),
     getRunnerCount(),
+    getDailyKm(30),
   ]);
 
   const totalKm = leaderboard.reduce((sum, e) => sum + e.totalKm, 0);
@@ -57,6 +60,8 @@ export default async function CommunityPage() {
           )}
         </div>
       </Reveal>
+
+      <KmChart days={dailyKm} />
 
       <CommunityTabs
         initialAnnouncements={announcements}

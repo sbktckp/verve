@@ -18,8 +18,8 @@ import type {
 type Tab = "announcements" | "leaderboard";
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: "announcements", label: "Feed" },
   { id: "leaderboard", label: "Leaders" },
+  { id: "announcements", label: "Feed" },
 ];
 
 export default function CommunityTabs({

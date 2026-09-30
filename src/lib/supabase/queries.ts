@@ -11,6 +11,8 @@ import {
 } from "@/lib/mappers";
 import type {
   Announcement,
+  DayKm,
+  DayKmItem,
   RunResult,
   LeaderboardEntry,
   Run,
@@ -166,4 +168,79 @@ export async function getRunResults(runId: string): Promise<RunResult[]> {
     avatarUrl: (row.avatar_url as string | null | undefined) ?? null,
     elapsedSeconds: row.elapsed_seconds as number | null,
   }));
+}
+
+const DAY_MS = 86_400_000;
+const MAX_ITEMS_PER_DAY = 6;
+
+// Community km per day for the last `days` days (today included, IST).
+// strava_activities is RLS-private, so this reads with the service role and
+// only ever returns per-day aggregates: event runs collapse into one item,
+// solo activities show the runner's public leaderboard name.
+export async function getDailyKm(days = 30): Promise<DayKm[]> {
+  const todayIst = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const end = new Date(`${todayIst}T00:00:00Z`).getTime();
+  const dates = Array.from({ length: days }, (_, i) =>
+    new Date(end - (days - 1 - i) * DAY_MS).toISOString().slice(0, 10)
+  );
+
+  const empty = dates.map((date) => ({ date, km: 0, items: [], moreItems: 0 }));
+  try {
+    const admin = createAdminClient();
+    const [{ data: acts, error }, { data: runs }] = await Promise.all([
+      admin
+        .from("strava_activities")
+        .select("user_id, name, date, distance_km")
+        .gte("date", dates[0])
+        .lte("date", dates[dates.length - 1]),
+      admin.from("runs").select("title"),
+    ]);
+    if (error || !acts) return empty;
+
+    const runTitles = new Set((runs ?? []).map((r) => r.title as string));
+    const soloIds = [
+      ...new Set(
+        acts.filter((a) => !runTitles.has(a.name)).map((a) => a.user_id as string)
+      ),
+    ];
+    const { data: profiles } = soloIds.length
+      ? await admin.from("profiles").select("id, name").in("id", soloIds)
+      : { data: [] };
+    const nameById = new Map(
+      (profiles ?? []).map((p) => [p.id as string, p.name as string])
+    );
+
+    const byDate = new Map<string, Map<string, DayKmItem>>();
+    for (const a of acts) {
+      const km = Number(a.distance_km);
+      if (!(km > 0)) continue;
+      const isRun = runTitles.has(a.name);
+      const key = isRun ? `run:${a.name}` : `user:${a.user_id}`;
+      const day = byDate.get(a.date) ?? new Map<string, DayKmItem>();
+      const item = day.get(key) ?? {
+        label: isRun ? (a.name as string) : (nameById.get(a.user_id) ?? "A Verve runner"),
+        km: 0,
+        kind: isRun ? ("run" as const) : ("runner" as const),
+        runners: 0,
+      };
+      item.km += km;
+      item.runners += 1;
+      day.set(key, item);
+      byDate.set(a.date, day);
+    }
+
+    return dates.map((date) => {
+      const all = [...(byDate.get(date)?.values() ?? [])].sort((a, b) => b.km - a.km);
+      return {
+        date,
+        km: all.reduce((s, i) => s + i.km, 0),
+        items: all.slice(0, MAX_ITEMS_PER_DAY),
+        moreItems: Math.max(0, all.length - MAX_ITEMS_PER_DAY),
+      };
+    });
+  } catch {
+    return empty;
+  }
 }

@@ -110,3 +110,20 @@ export type RunResult = {
   // null = checked in at the turf but did not run
   elapsedSeconds: number | null;
 };
+
+// One day of community mileage for the "last 30 days" chart. Event runs are
+// collapsed into a single item (label = run title) so a day never lists every
+// participant; solo activities are one item per runner.
+export type DayKmItem = {
+  label: string;
+  km: number;
+  kind: "run" | "runner";
+  runners: number; // 1 for a solo activity
+};
+
+export type DayKm = {
+  date: string; // ISO date
+  km: number;
+  items: DayKmItem[]; // biggest first, capped
+  moreItems: number; // items dropped by the cap
+};
