@@ -96,10 +96,12 @@ export default function RunCard({ run }: { run: Run }) {
             <MapPin className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{run.location}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Zap className="h-3.5 w-3.5 shrink-0" />
-            <span>{run.pace} pace</span>
-          </div>
+          {run.pace.toLowerCase() !== "tba" && (
+            <div className="flex items-center gap-1.5">
+              <Zap className="h-3.5 w-3.5 shrink-0" />
+              <span>{run.pace} pace</span>
+            </div>
+          )}
           <div className="flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 shrink-0" />
             <span className={closed || isFull ? "font-semibold text-brick" : ""}>
