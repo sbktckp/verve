@@ -191,13 +191,24 @@ export async function renderTurfSocialOg(): Promise<Response> {
             <div
               style={{
                 display: "flex",
-                fontFamily: display,
-                fontSize: 44,
-                lineHeight: 1,
+                fontSize: 22,
+                fontWeight: 800,
+                letterSpacing: 3,
                 textTransform: "uppercase",
               }}
             >
-              Free {PERK_MOVIE} tickets
+              Free movie tickets
+            </div>
+            <div
+              style={{
+                display: "flex",
+                fontFamily: display,
+                fontSize: 40,
+                lineHeight: 1.05,
+                textTransform: "uppercase",
+              }}
+            >
+              {PERK_MOVIE}
             </div>
             <div
               style={{

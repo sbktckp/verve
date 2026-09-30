@@ -20,7 +20,7 @@ export default function MoviePerk({
       <div className="flex items-center gap-2 border-t-2 border-amber-400 bg-gradient-to-r from-amber-400 to-amber-300 px-4 py-2.5 text-ink">
         <Clapperboard className="h-4 w-4 shrink-0" />
         <span className="text-xs font-extrabold uppercase leading-tight tracking-wide">
-          Free {PERK_MOVIE} tickets
+          Free tickets to {PERK_MOVIE}
           <span className="font-bold normal-case tracking-normal text-ink/70">
             {" "}
             · top 2 runners win 2 each
@@ -46,7 +46,7 @@ export default function MoviePerk({
           big ? "text-3xl sm:text-4xl" : "text-2xl"
         }`}
       >
-        Free {PERK_MOVIE} tickets
+        Free tickets to {PERK_MOVIE}
       </p>
       <p className="mt-1.5 text-sm font-bold leading-snug text-ink/80">
         Top 2 runners each win 2 tickets. That&apos;s 4 seats, straight to the
