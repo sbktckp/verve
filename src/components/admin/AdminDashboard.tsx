@@ -49,7 +49,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-brick">
             Admin
@@ -58,7 +58,7 @@ export default function AdminDashboard() {
             Progress Review, let&apos;s check the receipts
           </h1>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
           <Link
             href="/admin/runs"
             className="flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink"

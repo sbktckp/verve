@@ -689,7 +689,7 @@ export default function LiveRegistrations({
                 <span className="w-32 shrink-0 tabular-nums text-xs text-ink/45">
                   {formatDateTime(e.at)}
                 </span>
-                <span className={LOG_STYLE[e.kind]}>{e.text}</span>
+                <span className={`min-w-0 ${LOG_STYLE[e.kind]}`}>{e.text}</span>
               </li>
             ))}
           </ul>
