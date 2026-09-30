@@ -27,7 +27,7 @@ export default function MoviePerk({
         <span className="text-xs font-extrabold uppercase leading-tight tracking-wide">
           Free tickets to {PERK_MOVIE}
           <span className="block font-bold normal-case tracking-normal text-ink/70">
-            First 2 to finish win 2 each
+            In cinemas 2 Oct
           </span>
         </span>
       </div>
@@ -58,13 +58,8 @@ export default function MoviePerk({
           Free tickets to {PERK_MOVIE}
         </p>
         <p className="mt-3 max-w-[30ch] text-sm sm:max-w-[34ch] font-bold leading-snug text-cream/90">
-          The first 2 runners to complete the run each win 2 tickets. That&apos;s 4 seats up for grabs.
+          Run with us on 2 Oct, and movie night could be on us.
         </p>
-        {big && (
-          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-amber-300/80">
-            In cinemas 2 Oct · same day as the run
-          </p>
-        )}
       </div>
     </div>
   );

@@ -235,7 +235,7 @@ export async function renderTurfSocialOg(): Promise<Response> {
                 fontWeight: 800,
               }}
             >
-              First 2 to finish win 2 tickets each
+              In cinemas 2 Oct
             </div>
             </div>
           </div>
