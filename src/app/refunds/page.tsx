@@ -57,6 +57,12 @@ export default function RefundsPage() {
             of the announcement and we will refund you in full.
           </li>
           <li>
+            <strong>Minor changes:</strong> {LEGAL.name} has full authority to
+            change minor run details, such as timings, route, meeting point,
+            format, activities, prizes, perks or giveaways. If the run still goes ahead, no refund is
+            due.
+          </li>
+          <li>
             <strong>Weather or safety:</strong> we may delay, shorten or modify
             a run for safety. If the run still goes ahead, no refund is due.
           </li>

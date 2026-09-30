@@ -114,6 +114,13 @@ export default function TermsPage() {
           safety, weather, venue or other reasons. Consequences for your payment
           are set out in the <Link href="/refunds">Refund Policy</Link>.
         </p>
+        <p className="mt-3">
+          {LEGAL.name} has full authority to change minor details of any run at
+          any time, such as timings, route, meeting point, format, activities,
+          prizes, perks or giveaways, with or without prior notice. We will try to update the run page and
+          let registered runners know where we can. Minor changes do not entitle
+          you to a refund.
+        </p>
       </section>
 
       <section>

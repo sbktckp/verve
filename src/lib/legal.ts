@@ -6,5 +6,5 @@ export const LEGAL = {
   officerName: "Smit Bharat Patil",
   officerTitle: "Grievance Officer",
   officerEmail: "patilsmit2006@gmail.com",
-  updated: "25 September 2026",
+  updated: "30 September 2026",
 } as const;
