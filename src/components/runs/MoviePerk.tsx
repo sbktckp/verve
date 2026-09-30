@@ -27,7 +27,7 @@ export default function MoviePerk({
         <span className="text-xs font-extrabold uppercase leading-tight tracking-wide">
           Free tickets to {PERK_MOVIE}
           <span className="block font-bold normal-case tracking-normal text-ink/70">
-            Top 2 runners win 2 each
+            First 2 to finish win 2 each
           </span>
         </span>
       </div>
@@ -43,24 +43,25 @@ export default function MoviePerk({
         alt=""
         className="absolute inset-0 h-full w-full object-cover object-[50%_18%]"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" />
-      <div className={`relative ${big ? "p-4 sm:p-6" : "p-3.5"}`}>
+      <div className="absolute inset-0 bg-ink/65 sm:bg-gradient-to-r sm:from-ink sm:via-ink/85 sm:to-ink/30" />
+      <div
+        className={`relative flex flex-col items-center text-center sm:items-start sm:text-left ${big ? "px-5 py-6 sm:p-6" : "px-4 py-5"}`}
+      >
         <span className="flex w-fit items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
           <Clapperboard className="h-3.5 w-3.5" /> Movie night on us
         </span>
         <p
-          className={`mt-2 max-w-[20ch] font-display leading-[0.95] tracking-wide text-amber-300 ${
-            big ? "text-3xl sm:text-5xl" : "text-2xl"
+          className={`mt-2 max-w-[16ch] font-display sm:max-w-[20ch] leading-[0.95] tracking-wide text-amber-300 ${
+            big ? "text-4xl sm:text-5xl" : "text-3xl"
           }`}
         >
           Free tickets to {PERK_MOVIE}
         </p>
-        <p className="mt-2 max-w-[34ch] text-sm font-bold leading-snug text-cream/90">
-          Top 2 runners on the leaderboard each win 2 tickets. That&apos;s 4
-          seats up for grabs.
+        <p className="mt-3 max-w-[30ch] text-sm sm:max-w-[34ch] font-bold leading-snug text-cream/90">
+          The first 2 runners to complete the run each win 2 tickets. That&apos;s 4 seats up for grabs.
         </p>
         {big && (
-          <p className="mt-2 text-[11px] font-bold uppercase tracking-widest text-amber-300/80">
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-amber-300/80">
             In cinemas 2 Oct · same day as the run
           </p>
         )}

@@ -4,13 +4,21 @@ import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
-import { PERK_MOVIE } from "@/lib/perks";
+import { PERK_MOVIE, PERK_POSTER } from "@/lib/perks";
 
 const BRICK = "#b23226";
 const BRICK_DARK = "#8f2720";
 const CREAM = "#f0e4cc";
 const INK = "#1a1512";
 const GOLD = "#ffd84a";
+
+async function poster() {
+  const buf = await sharp(path.join(process.cwd(), "public", PERK_POSTER))
+    .resize(180, 225)
+    .jpeg({ quality: 80 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${buf.toString("base64")}`;
+}
 
 async function photo(name: string) {
   const buf = await readFile(path.join(process.cwd(), "public/og", name));
@@ -60,7 +68,7 @@ function Tile({
 // Link-preview card for Verve Turf Social 2.0, built from real photos of
 // the first Turf Social. Used for /runs and the 2.0 run page.
 export async function renderTurfSocialOg(): Promise<Response> {
-  const [anton, logo, runners, football, cricket, pickleball] =
+  const [anton, logo, runners, football, cricket, pickleball, moviePoster] =
     await Promise.all([
       loadAnton(),
       loadLogo(),
@@ -68,6 +76,7 @@ export async function renderTurfSocialOg(): Promise<Response> {
       photo("football.jpg"),
       photo("cricket.jpg"),
       photo("pickleball.jpg"),
+      poster(),
     ]);
   const display = anton ? "Anton" : "sans-serif";
 
@@ -177,17 +186,25 @@ export async function renderTurfSocialOg(): Promise<Response> {
           <div
             style={{
               display: "flex",
-              flexDirection: "column",
+              alignItems: "center",
+              gap: 16,
               alignSelf: "flex-start",
               marginTop: 24,
               background: GOLD,
               color: INK,
-              padding: "10px 24px 12px",
+              padding: "12px 24px 12px 12px",
               borderRadius: 14,
               transform: "rotate(-2deg)",
               boxShadow: "0 10px 24px rgba(0,0,0,0.4)",
             }}
           >
+            <img
+              src={moviePoster}
+              width={80}
+              height={100}
+              style={{ borderRadius: 6, objectFit: "cover", boxShadow: "0 6px 14px rgba(0,0,0,0.4)" }}
+            />
+            <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
                 display: "flex",
@@ -218,7 +235,8 @@ export async function renderTurfSocialOg(): Promise<Response> {
                 fontWeight: 800,
               }}
             >
-              Top 2 runners win 2 tickets each
+              First 2 to finish win 2 tickets each
+            </div>
             </div>
           </div>
 
