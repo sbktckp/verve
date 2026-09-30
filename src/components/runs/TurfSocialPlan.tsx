@@ -36,9 +36,9 @@ export default function TurfSocialPlan({ run }: { run: Run }) {
             Finish first, watch free
           </p>
           <p className="mt-1 text-sm text-ink/80">
-            The first 2 runners to complete the run each get 2 free tickets to{" "}
-            <span className="font-bold">{PERK_MOVIE}</span>. That&apos;s 4 seats
-            for the runners who cross the line first.
+            The 1st female finisher gets 2 free tickets to{" "}
+            <span className="font-bold">{PERK_MOVIE}</span>, and so does the 1st
+            male finisher. That&apos;s 4 seats, 2 for each.
           </p>
         </div>
       </div>
