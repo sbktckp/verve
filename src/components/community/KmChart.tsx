@@ -19,17 +19,12 @@ const long = (date: string) => `${WEEKDAYS[parse(date).getDay()]}, ${short(date)
 
 export default function KmChart({ days }: { days: DayKm[] }) {
   const total = useMemo(() => days.reduce((s, d) => s + d.km, 0), [days]);
-  const peakIndex = useMemo(
-    () => days.reduce((best, d, i) => (d.km > days[best].km ? i : best), 0),
-    [days]
-  );
-  const [selected, setSelected] = useState(peakIndex);
+  const [selected, setSelected] = useState<number | null>(null);
 
   if (total <= 0) return null;
 
   const max = Math.max(...days.map((d) => d.km));
-  const activeDays = days.filter((d) => d.km > 0).length;
-  const day = days[selected];
+  const day = selected === null ? null : days[selected];
 
   // Cumulative line, drawn on a 0-100 box stretched over the bars.
   return (
@@ -55,10 +50,6 @@ export default function KmChart({ days }: { days: DayKm[] }) {
             <Flame className="h-3.5 w-3.5 text-amber-300" />
             Best day {formatKm(max)} km
           </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-cream/10 px-3 py-1.5">
-            <Footprints className="h-3.5 w-3.5 text-amber-300" />
-            {activeDays} active
-          </span>
         </div>
       </div>
 
@@ -79,7 +70,7 @@ export default function KmChart({ days }: { days: DayKm[] }) {
               <button
                 key={d.date}
                 type="button"
-                onClick={() => setSelected(i)}
+                onClick={() => setSelected(selected === i ? null : i)}
                 onMouseEnter={() => setSelected(i)}
                 onFocus={() => setSelected(i)}
                 aria-label={`${long(d.date)}: ${formatKm(d.km)} km`}
@@ -119,6 +110,11 @@ export default function KmChart({ days }: { days: DayKm[] }) {
         <span>Today</span>
       </div>
 
+      {day === null ? (
+        <p className="relative mt-5 text-center text-xs font-semibold uppercase tracking-widest text-cream/45">
+          Tap a bar to see who ran
+        </p>
+      ) : (
       <motion.div
         key={day.date}
         initial={{ opacity: 0, y: 6 }}
@@ -175,6 +171,7 @@ export default function KmChart({ days }: { days: DayKm[] }) {
           </ul>
         )}
       </motion.div>
+      )}
     </section>
   );
 }

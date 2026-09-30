@@ -29,7 +29,7 @@ export default function CommunityTabs({
   initialAnnouncements: Announcement[];
   leaderboard: LeaderboardEntry[];
 }) {
-  const [tab, setTab] = useState<Tab>("announcements");
+  const [tab, setTab] = useState<Tab>("leaderboard");
   const [announcements, setAnnouncements] = useState(initialAnnouncements);
   const [composerOpen, setComposerOpen] = useState(false);
   const [draft, setDraft] = useState("");
