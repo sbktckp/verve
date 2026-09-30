@@ -7,3 +7,5 @@ export const PERK_MOVIE = "Drishyam: The Conclusion";
 export function hasMoviePerk(runId: string): boolean {
   return PERK_RUN_IDS.includes(runId);
 }
+
+export const PERK_POSTER = "/perks/drishyam-conclusion.jpg";

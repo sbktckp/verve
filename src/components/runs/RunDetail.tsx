@@ -21,6 +21,7 @@ import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
 import MoviePerk from "@/components/runs/MoviePerk";
+import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
 import RegistrationOpensCountdown, {
   useRegistrationNotYetOpen,
 } from "@/components/runs/RegistrationOpensCountdown";
@@ -260,6 +261,7 @@ export default function RunDetail({
             About this run
           </h2>
           <p className="mt-2 text-ink/70">{run.description}</p>
+          <TurfSocialPlan run={run} />
 
           {run.startLat !== null && run.startLng !== null ? (
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/10">
