@@ -22,6 +22,8 @@ export type Run = {
   earlyBird: boolean; // lowest tier is the one on offer
   secondWind: boolean; // the middle price tier is live
   spotsTotal: number;
+  uncapped: boolean; // no real seat limit: never show a seat count
+  registrationClosesAt: string | null; // ISO timestamp; drives the closing countdown
   spotsTaken: number;
   description: string;
   pace: string;

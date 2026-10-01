@@ -61,7 +61,7 @@ function runJsonLd(run: Run) {
           name: SITE_NAME,
           url: SITE_URL,
         },
-        maximumAttendeeCapacity: run.spotsTotal,
+        ...(run.uncapped ? {} : { maximumAttendeeCapacity: run.spotsTotal }),
         offers: {
           "@type": "Offer",
           url,

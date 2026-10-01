@@ -80,7 +80,17 @@ export function tierSpotsLeft(row: RunRow): number | null {
   if (!row.price_tiers || row.price_tiers.length === 0) return null;
   const tier = row.price_tiers.find((t) => row.spots_taken < t.upTo);
   if (!tier) return null;
+  // Open-ended runs have no real seat count to show.
+  if (isUncapped(row.spots_total)) return null;
   return Math.min(tier.upTo, row.spots_total) - row.spots_taken;
+}
+
+// A run with no real seat limit stores a very large spots_total (the database
+// still needs a number). Anything at or above this is "uncapped", so the UI
+// must never print a seat count for it.
+export const UNCAPPED_FROM = 500;
+export function isUncapped(spotsTotal: number): boolean {
+  return spotsTotal >= UNCAPPED_FROM;
 }
 
 // True while the lowest price is the one on offer.
@@ -101,9 +111,9 @@ export function isSecondWind(row: RunRow): boolean {
 // date (IST) is in the past, whichever comes first.
 // Runs with a start time also close registration REG_CLOSE_AFTER_START_MS
 // after it (Turf Social 2.0: 4 PM start, closes 6 PM) and leave "Upcoming"
-// UPCOMING_GRACE_MS after it (8 PM).
+// UPCOMING_GRACE_MS after it (7:30 PM).
 export const REG_CLOSE_AFTER_START_MS = 2 * 60 * 60 * 1000;
-export const UPCOMING_GRACE_MS = 4 * 60 * 60 * 1000;
+export const UPCOMING_GRACE_MS = 3.5 * 60 * 60 * 1000;
 
 // Still listed under Upcoming: before the grace window after starts_at, or
 // (no start time) until the run's date ends in IST.
@@ -157,6 +167,10 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     earlyBird: isEarlyBird(row),
     secondWind: isSecondWind(row),
     spotsTotal: row.spots_total,
+    uncapped: isUncapped(row.spots_total),
+    registrationClosesAt: row.starts_at
+      ? new Date(new Date(row.starts_at).getTime() + REG_CLOSE_AFTER_START_MS).toISOString()
+      : null,
     spotsTaken: row.spots_taken,
     description: row.description,
     pace: row.pace,

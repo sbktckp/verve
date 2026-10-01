@@ -72,6 +72,14 @@ export default function RunCard({ run }: { run: Run }) {
               ₹{run.priceHike.regularFee}
             </span>
           </span>
+        ) : run.uncapped && !closed && !notYetOpen && !isFull ? (
+          <span className="relative ml-auto flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-lg shadow-amber-400/40">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brick opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-brick" />
+            </span>
+            Reopened ₹{run.feeInr}
+          </span>
         ) : (
           <span className="ml-auto rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-cream">
             ₹{run.feeInr}
@@ -111,6 +119,8 @@ export default function RunCard({ run }: { run: Run }) {
                 ? "Registration opens soon"
                 : isFull
                 ? "Full, sorry bestie"
+                : run.uncapped
+                ? "More spots opened, closing soon"
                 : spotsLeft <= 5
                 ? "Few spots left, hurry"
                 : run.tierSpotsLeft != null

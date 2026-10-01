@@ -20,6 +20,7 @@ import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
 import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
+import ReopenedBanner from "@/components/runs/ReopenedBanner";
 import MoviePerk from "@/components/runs/MoviePerk";
 import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
 import RegistrationOpensCountdown, {
@@ -202,6 +203,7 @@ export default function RunDetail({
         {!notYetOpen && !closed && !isFull && (
           <div className="mt-6">
             <SaleBanner run={run} />
+            <ReopenedBanner run={run} />
             <FreeBanner run={run} />
           </div>
         )}
@@ -227,6 +229,8 @@ export default function RunDetail({
                 ? "Opens soon"
                 : isFull
                 ? "Full"
+                : run.uncapped
+                ? "Open"
                 : spotsLeft <= 5
                 ? "Few spots left"
                 : "Filling fast"

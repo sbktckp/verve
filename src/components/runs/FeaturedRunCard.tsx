@@ -10,7 +10,7 @@ export function isOnSale(run: Run): boolean {
   const notYetOpen =
     !!run.registrationOpensAt && new Date(run.registrationOpensAt) > new Date();
   return (
-    !!run.priceHike &&
+    (!!run.priceHike || run.uncapped) &&
     !run.registrationClosed &&
     !notYetOpen &&
     run.spotsTotal - run.spotsTaken > 0
@@ -47,7 +47,13 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300" />
             </span>
-            {run.earlyBird ? "Early bird live" : run.secondWind ? "Second Wind live" : "Selling fast"}
+            {run.uncapped
+              ? "Registrations reopened"
+              : run.earlyBird
+                ? "Early bird live"
+                : run.secondWind
+                  ? "Second Wind live"
+                  : "Selling fast"}
           </span>
 
           <h2 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">
@@ -85,6 +91,11 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
             {hike && (
               <p className="mt-1 text-sm font-bold text-amber-300">
                 Only {hike.spotsLeft} spot{hike.spotsLeft === 1 ? "" : "s"} left at this price
+              </p>
+            )}
+            {run.uncapped && (
+              <p className="mt-1 text-sm font-bold text-amber-300">
+                You asked, we opened more spots. Closing soon.
               </p>
             )}
           </div>
