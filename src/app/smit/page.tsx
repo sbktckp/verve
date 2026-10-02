@@ -14,6 +14,7 @@ import {
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import { jsonLdString } from "@/lib/seo";
+import { PERSON_ID, sharedPerson } from "@/lib/entity";
 
 const URL = "https://ververun.club/smit";
 const WEBSITE = "https://smit.website";
@@ -105,52 +106,19 @@ const jsonLd = {
       url: URL,
       name: TITLE,
       description: DESCRIPTION,
-      mainEntity: { "@id": `${URL}#person` },
+      about: { "@id": PERSON_ID },
+      mainEntity: { "@id": PERSON_ID },
       isPartOf: { "@type": "WebSite", name: "Verve Run Club", url: "https://ververun.club" },
     },
     {
-      "@type": "Person",
-      "@id": `${URL}#person`,
-      name: "Smit Bharat Patil",
-      givenName: "Smit",
-      familyName: "Patil",
-      jobTitle: [
-        "Founder & CEO, Examlytics",
-        "Director of Growth & Technology, Verve Run Club",
-        "Full Stack Engineer, NEXelite Media",
-        "Tech Lead, Kronicle DebSoc",
-        "Tech Lead, Kamakshi & HeForShe",
-      ],
+      ...sharedPerson,
       description: DESCRIPTION,
-      url: URL,
+      url: WEBSITE,
+      mainEntityOfPage: { "@id": `${URL}#page` },
       image: "https://ververun.club/team/smit-portrait.webp",
-      sameAs: [WEBSITE, ...socials.map((x) => x.href)],
       knowsAbout: [
-        "Examlytics", "NEXelite Media", "Web development", "Technology leadership", "Next.js", "Supabase", "Growth marketing", "Community building"],
-      alumniOf: [
-        { "@type": "CollegeOrUniversity", name: "KIIT University" },
-        { "@type": "CollegeOrUniversity", name: "IIT Madras" },
-      ],
-      worksFor: [
-        {
-          "@type": "SportsOrganization",
-          name: "Verve Run Club",
-          url: "https://ververun.club",
-          sport: "Running",
-        },
-        {
-          "@type": "Organization",
-          name: "Examlytics",
-          url: "https://examlytics.in",
-          description: "AI-powered exam-prep platform for India's competitive entrance exams.",
-        },
-        {
-          "@type": "Organization",
-          name: "NEXelite Media",
-          url: "https://nexelite.media",
-        },
-        { "@type": "Organization", name: "Kronicle DebSoc" },
-        { "@type": "Organization", name: "Kamakshi & HeForShe" },
+        "Examlytics", "NEXelite Media", "Web development", "Next.js", "Supabase", "Growth marketing",
+        "Community building", "Technology leadership",
       ],
     },
     {
