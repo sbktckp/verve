@@ -9,3 +9,12 @@ export function hasMoviePerk(runId: string): boolean {
 }
 
 export const PERK_POSTER = "/perks/drishyam-conclusion.jpg";
+
+// First male / first female finisher per perk run — each wins free movie
+// tickets. Keyed by run id, then registration id.
+export const PERK_WINNERS: Record<string, Record<string, string>> = {
+  "verve-turf-social-2": {
+    "d834e2fa-5df1-4b16-9827-91cc83fe72c2": "1st male finisher",
+    "e239ee67-a56d-4eef-bb64-b1161f276779": "1st female finisher",
+  },
+};

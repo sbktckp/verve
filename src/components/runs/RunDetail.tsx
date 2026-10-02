@@ -300,6 +300,7 @@ export default function RunDetail({
         </div>
 
         <RunLeaderboard
+          runId={run.id}
           results={results} multiDistance={run.distanceKm === 0}
           distanceKm={run.distanceKm}
         />

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Trophy } from "lucide-react";
+import { Ticket, Trophy } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import type { RunResult } from "@/lib/types";
+import { PERK_MOVIE, PERK_WINNERS } from "@/lib/perks";
 import {
   compareRacePace,
   formatDuration,
@@ -17,10 +18,12 @@ import {
 const DISTANCE_TABS = [3, 5, 7];
 
 export default function RunLeaderboard({
+  runId,
   results,
   multiDistance,
   distanceKm,
 }: {
+  runId: string;
   results: RunResult[];
   multiDistance: boolean;
   distanceKm: number;
@@ -40,6 +43,7 @@ export default function RunLeaderboard({
       ),
     (a, b) => a.name.localeCompare(b.name)
   );
+  const winners = PERK_WINNERS[runId] ?? {};
   const turfOnly = results
     .filter((r) => r.elapsedSeconds === null && inTab(r))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -96,7 +100,12 @@ export default function RunLeaderboard({
               </thead>
               <tbody>
                 {finishers.map(({ item: r, rank }) => (
-                  <tr key={r.id} className="border-b border-ink/5 last:border-0">
+                  <tr
+                    key={r.id}
+                    className={`border-b border-ink/5 last:border-0 ${
+                      winners[r.id] ? "bg-brick/5" : ""
+                    }`}
+                  >
                     <td className="whitespace-nowrap px-5 py-3 font-bold text-brick">
                       {rank}
                     </td>
@@ -107,7 +116,15 @@ export default function RunLeaderboard({
                           src={r.avatarUrl}
                           className="h-7 w-7 text-[10px]"
                         />
-                        {r.name}
+                        <span className="flex flex-col">
+                          {r.name}
+                          {winners[r.id] && (
+                            <span className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-brick">
+                              <Ticket className="h-3 w-3" />
+                              {winners[r.id]} · free {PERK_MOVIE} tickets
+                            </span>
+                          )}
+                        </span>
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink/70">
