@@ -134,7 +134,9 @@ export function isRegistrationClosed(
   startedAt: string | null | undefined,
   startsAt?: string | null
 ): boolean {
-  if (startedAt) return true;
+  // Runs with a scheduled start stay open until the 2-hour cutoff below, even
+  // after the clock has been started; runs without one close on start.
+  if (startedAt && !startsAt) return true;
   if (
     startsAt &&
     Date.now() >= new Date(startsAt).getTime() + REG_CLOSE_AFTER_START_MS
