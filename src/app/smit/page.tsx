@@ -115,8 +115,8 @@ const jsonLd = {
       givenName: "Smit",
       familyName: "Patil",
       jobTitle: [
-        "Director of Growth & Technology, Verve Run Club",
         "Founder & CEO, Examlytics",
+        "Director of Growth & Technology, Verve Run Club",
         "Full Stack Engineer, NEXelite Media",
         "Tech Lead, Kronicle DebSoc",
         "Tech Lead, Kamakshi & HeForShe",
