@@ -19,7 +19,7 @@ const URL = "https://ververun.club/smit";
 const WEBSITE = "https://smit.website";
 const TITLE = "Smit Bharat Patil | Director of Growth & Technology, Verve Run Club";
 const DESCRIPTION =
-  "Smit Bharat Patil is the Director of Growth and Technology at Verve Run Club, Bhubaneswar. He built the club's website, ticketing and payments, and runs its growth.";
+  "Smit Bharat Patil is the Director of Growth & Technology at Verve Run Club, Bhubaneswar. He built the club's website, ticketing and payments, and runs its growth.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -30,12 +30,15 @@ export const metadata: Metadata = {
     "Smit Patil",
     "Verve Run Club",
     "Verve Run Club Bhubaneswar",
-    "Director of Growth and Technology",
+    "Director of Growth & Technology",
     "running club website",
     "smit.website",
-    "Examlytics founder and CEO",
+    "Founder & CEO Examlytics",
     "Smit Bharat Patil Examlytics",
-    "full-stack developer Bhubaneswar",
+    "Full Stack Engineer NEXelite Media",
+    "Tech Lead Kronicle DebSoc",
+    "Tech Lead Kamakshi & HeForShe",
+    "full stack engineer Bhubaneswar",
     "KIIT IIT Madras developer",
   ],
   authors: [{ name: "Smit Bharat Patil", url: WEBSITE }],
@@ -111,13 +114,19 @@ const jsonLd = {
       name: "Smit Bharat Patil",
       givenName: "Smit",
       familyName: "Patil",
-      jobTitle: "Director of Growth and Technology",
+      jobTitle: [
+        "Director of Growth & Technology, Verve Run Club",
+        "Founder & CEO, Examlytics",
+        "Full Stack Engineer, NEXelite Media",
+        "Tech Lead, Kronicle DebSoc",
+        "Tech Lead, Kamakshi & HeForShe",
+      ],
       description: DESCRIPTION,
       url: URL,
       image: "https://ververun.club/team/smit-portrait.webp",
       sameAs: [WEBSITE, ...socials.map((x) => x.href)],
       knowsAbout: [
-        "Examlytics","Web development", "Next.js", "Supabase", "Growth marketing", "Community building"],
+        "Examlytics", "NEXelite Media", "Web development", "Technology leadership", "Next.js", "Supabase", "Growth marketing", "Community building"],
       alumniOf: [
         { "@type": "CollegeOrUniversity", name: "KIIT University" },
         { "@type": "CollegeOrUniversity", name: "IIT Madras" },
@@ -135,6 +144,13 @@ const jsonLd = {
           url: "https://examlytics.in",
           description: "AI-powered exam-prep platform for India's competitive entrance exams.",
         },
+        {
+          "@type": "Organization",
+          name: "NEXelite Media",
+          url: "https://nexelite.media",
+        },
+        { "@type": "Organization", name: "Kronicle DebSoc" },
+        { "@type": "Organization", name: "Kamakshi & HeForShe" },
       ],
     },
     {
@@ -172,7 +188,7 @@ export default function SmitPage() {
             Smit Bharat <span className="text-brick">Patil</span>
           </h1>
           <p className="mt-5 text-lg text-ink/70">
-            Full-stack developer and entrepreneur. I built the Verve website in
+            Full Stack Engineer and entrepreneur. I built the Verve website in
             two nights and help the community grow, from the first sign-up to
             the finish line scan.
           </p>
@@ -194,7 +210,7 @@ export default function SmitPage() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border-2 border-ink">
             <Image
               src="/team/smit-portrait.webp"
-              alt="Smit Bharat Patil, Director of Growth and Technology at Verve Run Club"
+              alt="Smit Bharat Patil, Director of Growth & Technology at Verve Run Club"
               fill
               priority
               sizes="(min-width: 768px) 340px, 90vw"
@@ -220,7 +236,7 @@ export default function SmitPage() {
       <Reveal delay={0.05} className="mt-14">
         <h2 className="font-display text-3xl tracking-wide text-ink">What I do</h2>
         <p className="mt-3 text-ink/70">
-          As Director of Growth and Technology at Verve, I own two things: the
+          As Director of Growth & Technology at Verve, I own two things: the
           product and the pipeline. On the product side that means the website,
           ticketing, payments and race-day tools every runner touches. On the
           growth side it means launching runs, pricing seats, and getting the
@@ -270,9 +286,10 @@ export default function SmitPage() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-ink/70">
-          Beyond Verve, I am founder and CEO of Examlytics, an AI-powered exam-prep platform
-          for India&apos;s competitive entrance exams, and I study Computer Science
-          at KIIT and Data Science at IIT Madras.
+          Beyond Verve, I am Founder &amp; CEO of Examlytics, an AI-powered exam-prep platform
+          for India&apos;s competitive entrance exams, a Full Stack Engineer at NEXelite
+          Media, and Tech Lead at Kronicle DebSoc and Kamakshi &amp; HeForShe. I study
+          Computer Science at KIIT and Data Science at IIT Madras.
         </p>
       </Reveal>
 
