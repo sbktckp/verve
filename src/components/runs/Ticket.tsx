@@ -37,7 +37,14 @@ export default function Ticket({
       <div className="flex items-center justify-between gap-3 border-b border-dashed border-cream/25 p-5">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
-            <CheckCircle2 className="h-3.5 w-3.5" /> Confirmed, you&apos;re locked in
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {checkedInAt
+              ? `Checked in · ${new Date(checkedInAt).toLocaleTimeString("en-IN", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZone: "Asia/Kolkata",
+                })}`
+              : "Confirmed, you're locked in"}
           </p>
           <h3 className="mt-1 font-display text-2xl leading-none tracking-wide">
             {run.title}
