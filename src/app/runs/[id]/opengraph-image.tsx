@@ -41,6 +41,15 @@ export default async function Image({
 }) {
   const { id } = await params;
   if (id === "verve-turf-social-2") return renderTurfSocialOg();
+  // The poster is 2:1, so it gets a pre-cropped 1200x630 copy for previews.
+  if (id === "mental-health-awareness-run") {
+    const file = await readFile(
+      path.join(process.cwd(), "public/og/mental-health-awareness-run.jpg")
+    );
+    return new Response(new Uint8Array(file), {
+      headers: { "Content-Type": "image/jpeg" },
+    });
+  }
   const run = await getRun(id);
 
   // A real poster beats anything satori could draw, so serve it byte for
