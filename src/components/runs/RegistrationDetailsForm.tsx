@@ -158,9 +158,9 @@ const RATING_LABEL: Record<number, string> = {
   10: "Thriving",
 };
 
-// Optional self-rating. Stays "unset" (null) until the runner moves it, and
+// Self-rating. Stays "unset" (null) until the runner moves it, and
 // can be cleared again, so skipping it never records a value.
-function RatingSlider({
+export function RatingSlider({
   value,
   onChange,
 }: {

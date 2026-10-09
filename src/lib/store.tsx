@@ -31,6 +31,7 @@ type Registration = {
   startedAt: string | null;
   finishedAt: string | null;
   chosenDistanceKm: number | null;
+  mentalHealthRating?: number | null;
 };
 
 // Extra runner details some runs ask for at registration.
@@ -81,7 +82,7 @@ const RegistrationsContext = createContext<RegistrationsContextValue | null>(
 );
 
 const REGISTRATION_COLUMNS =
-  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km";
+  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at, chosen_distance_km, mental_health_rating";
 
 function mapRegistration(r: {
   id: string;
@@ -93,6 +94,7 @@ function mapRegistration(r: {
   started_at: string | null;
   finished_at: string | null;
   chosen_distance_km: number | null;
+  mental_health_rating?: number | null;
 }): Registration {
   return {
     id: r.id,
@@ -104,6 +106,7 @@ function mapRegistration(r: {
     startedAt: r.started_at,
     finishedAt: r.finished_at,
     chosenDistanceKm: r.chosen_distance_km,
+    mentalHealthRating: r.mental_health_rating ?? null,
   };
 }
 

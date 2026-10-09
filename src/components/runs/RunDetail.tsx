@@ -22,6 +22,7 @@ import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
 import ReopenedBanner from "@/components/runs/ReopenedBanner";
 import MoviePerk from "@/components/runs/MoviePerk";
+import RatingPrompt from "@/components/runs/RatingPrompt";
 import CollabPoster, { hasCollabPoster } from "@/components/runs/CollabPoster";
 import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
 import RegistrationOpensCountdown, {
@@ -397,6 +398,16 @@ export default function RunDetail({
                     chosenDistanceKm={myTicket.chosenDistanceKm}
                   />
                 )}
+                {myTicket &&
+                  run.requiresDetails &&
+                  myTicket.mentalHealthRating == null && (
+                    <RatingPrompt
+                      registrationId={myTicket.id}
+                      onSaved={(r) =>
+                        addRegistration({ ...myTicket, mentalHealthRating: r })
+                      }
+                    />
+                  )}
               </motion.div>
             ) : (
               <motion.div key="cta" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
