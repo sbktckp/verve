@@ -86,8 +86,8 @@ export default function RegistrationDetailsForm({
           </span>
         </div>
         <p className="mt-0.5 text-xs text-ink/55">
-          All fields are required to register. Shared only with the Verve and
-          NSS organisers.
+          Name, roll no., phone, hostel name and hostel mail id are needed to
+          register. Shared only with the Verve and NSS organisers.
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
