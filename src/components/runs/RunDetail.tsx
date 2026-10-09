@@ -120,6 +120,18 @@ export default function RunDetail({
   const [details, setDetails] = useState<RegistrationDetails>(EMPTY_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Runs that need runner details can't be submitted until every field is valid.
+  const detailsInvalid =
+    run.requiresDetails &&
+    !!user &&
+    validateDetails({
+      fullName: (details.fullName || user.name).trim(),
+      rollNo: details.rollNo.trim(),
+      phone: details.phone.replace(/[\s-]/g, ""),
+      hostelName: details.hostelName.trim(),
+      hostelEmail: details.hostelEmail.trim(),
+    }) !== null;
+
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
@@ -420,6 +432,7 @@ export default function RunDetail({
                     isFull ||
                     registering ||
                     notYetOpen ||
+                    detailsInvalid ||
                     (!!user && !agreed)
                   }
                 >

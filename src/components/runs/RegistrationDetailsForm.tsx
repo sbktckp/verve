@@ -53,7 +53,7 @@ export default function RegistrationDetailsForm({
     <div className="mb-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5">
       <p className="font-display text-xl tracking-wide text-ink">Your details</p>
       <p className="mt-0.5 text-xs text-ink/55">
-        Needed for this run. Shared only with the Verve and NSS organisers.
+        All fields are required to register. Shared only with the Verve and NSS organisers.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {FIELDS.map((f) => (
