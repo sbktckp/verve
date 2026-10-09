@@ -51,7 +51,7 @@ export default async function AdminRunRegistrationsPage({
     ? await supabase
         .from("registrations")
         .select(
-          "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email"
+          "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email, mental_health_rating"
         )
         .eq("run_id", id)
         .eq("hidden", false)

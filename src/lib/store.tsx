@@ -40,6 +40,7 @@ export type RegistrationDetails = {
   phone: string;
   hostelName: string;
   hostelEmail: string;
+  mentalHealthRating: number | null; // optional 1-10, null = skipped
 };
 
 type AuthContextValue = {
@@ -401,6 +402,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             phone: details.phone,
             hostel_name: details.hostelName,
             hostel_email: details.hostelEmail,
+            mental_health_rating: details.mentalHealthRating,
           }),
         })
         .select(REGISTRATION_COLUMNS)

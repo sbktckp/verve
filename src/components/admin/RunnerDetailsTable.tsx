@@ -15,10 +15,11 @@ export type RunnerDetailsRow = {
   phone: string | null;
   hostel_name: string | null;
   hostel_email: string | null;
+  mental_health_rating: number | null;
 };
 
 const COLUMNS =
-  "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email";
+  "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email, mental_health_rating";
 const POLL_MS = 10000;
 
 // Quote every cell, and neutralise leading = + - @ so a spreadsheet never
@@ -36,6 +37,7 @@ function toCsv(rows: RunnerDetailsRow[]) {
     "Phone no.",
     "Hostel name",
     "Hostel mail id",
+    "Mental health rating (1-10)",
     "Account email",
     "Bib",
     "Registered at",
@@ -48,6 +50,7 @@ function toCsv(rows: RunnerDetailsRow[]) {
       r.phone,
       r.hostel_name,
       r.hostel_email,
+      r.mental_health_rating == null ? "" : String(r.mental_health_rating),
       r.user_email,
       r.bib_number,
       new Date(r.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
@@ -60,6 +63,22 @@ function toCsv(rows: RunnerDetailsRow[]) {
   );
   // BOM so Excel reads the file as UTF-8.
   return `﻿${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
+}
+
+// Group stats for the optional 1-10 rating: how many answered, the average,
+// and a count per score.
+function ratingStats(rows: RunnerDetailsRow[]) {
+  const counts = Array.from({ length: 10 }, () => 0);
+  let sum = 0;
+  let n = 0;
+  for (const r of rows) {
+    const v = r.mental_health_rating;
+    if (v == null || v < 1 || v > 10) continue;
+    counts[v - 1] += 1;
+    sum += v;
+    n += 1;
+  }
+  return { counts, n, avg: n ? sum / n : null, max: Math.max(1, ...counts) };
 }
 
 export default function RunnerDetailsTable({
@@ -92,6 +111,8 @@ export default function RunnerDetailsTable({
       clearInterval(id);
     };
   }, [refresh]);
+
+  const stats = ratingStats(rows);
 
   function download() {
     const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
@@ -127,18 +148,61 @@ export default function RunnerDetailsTable({
         </button>
       </div>
 
+      <div className="mt-4 rounded-xl bg-cream/60 p-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+              Mental health ratings
+            </p>
+            <p className="mt-1 text-sm text-ink/70">
+              {stats.n} of {rows.length} answered
+              {rows.length > 0 && ` (${Math.round((stats.n / rows.length) * 100)}%)`}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="font-display text-4xl leading-none text-brick">
+              {stats.avg === null ? "–" : stats.avg.toFixed(1)}
+            </p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-ink/45">
+              Average / 10
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex h-24 items-end gap-1.5" role="img" aria-label="Count of runners per rating from 1 to 10">
+          {stats.counts.map((c, i) => (
+            <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <span className="text-[10px] font-bold tabular-nums text-ink/60">
+                {c > 0 ? c : ""}
+              </span>
+              <div
+                className="w-full rounded-t bg-brick"
+                style={{ height: `${c === 0 ? 2 : Math.max(6, (c / stats.max) * 100)}%`, opacity: c === 0 ? 0.2 : 1 }}
+              />
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 flex gap-1.5">
+          {stats.counts.map((_, i) => (
+            <span key={i} className="flex-1 text-center text-[10px] font-semibold text-ink/45">
+              {i + 1}
+            </span>
+          ))}
+        </div>
+      </div>
+
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-ink/50">No registrations yet.</p>
       ) : (
         <div className="-mx-4 mt-4 overflow-x-auto px-4">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="border-b border-ink/10 text-[11px] font-bold uppercase tracking-widest text-ink/45">
                 <th className="py-2 pr-3">Name</th>
                 <th className="py-2 pr-3">Roll no.</th>
                 <th className="py-2 pr-3">Phone</th>
                 <th className="py-2 pr-3">Hostel</th>
-                <th className="py-2">Hostel mail id</th>
+                <th className="py-2 pr-3">Hostel mail id</th>
+                <th className="py-2">Rating</th>
               </tr>
             </thead>
             <tbody>
@@ -150,8 +214,11 @@ export default function RunnerDetailsTable({
                   <td className="py-2 pr-3 text-ink/80">{r.roll_no ?? "-"}</td>
                   <td className="py-2 pr-3 text-ink/80">{r.phone ?? "-"}</td>
                   <td className="py-2 pr-3 text-ink/80">{r.hostel_name ?? "-"}</td>
-                  <td className="py-2 break-all text-ink/80">
+                  <td className="py-2 pr-3 break-all text-ink/80">
                     {r.hostel_email ?? "-"}
+                  </td>
+                  <td className="py-2 font-semibold text-ink">
+                    {r.mental_health_rating ?? "-"}
                   </td>
                 </tr>
               ))}

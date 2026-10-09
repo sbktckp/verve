@@ -131,6 +131,7 @@ export default function RunDetail({
       phone: details.phone.replace(/[\s-]/g, ""),
       hostelName: details.hostelName.trim(),
       hostelEmail: details.hostelEmail.trim(),
+      mentalHealthRating: details.mentalHealthRating,
     }) !== null;
 
   // The collab run shows its full poster below the hero, so the hero stays plain.
@@ -159,6 +160,7 @@ export default function RunDetail({
           phone: details.phone.replace(/[\s-]/g, ""),
           hostelName: details.hostelName.trim(),
           hostelEmail: details.hostelEmail.trim(),
+          mentalHealthRating: details.mentalHealthRating,
         };
         const problem = validateDetails(clean);
         if (problem) {
@@ -215,10 +217,12 @@ export default function RunDetail({
       </Link>
 
       <div
-        className={`relative flex h-40 items-center overflow-hidden sm:h-52 ${
+        className={`relative flex min-h-40 items-center overflow-hidden py-6 sm:min-h-52 ${
           heroPoster
             ? ""
-            : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
+            : hasCollabPoster(run)
+              ? "bg-gradient-to-br from-teal-600 via-teal-800 to-ink"
+              : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
         {heroPoster && (
@@ -248,9 +252,17 @@ export default function RunDetail({
             {run.title}
           </h1>
           {run.collaborator && (
-            <p className="mt-3 inline-flex max-w-full items-center rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-300 sm:text-xs">
-              In collaboration with {run.collaborator}
-            </p>
+            <div className="mt-4 flex max-w-full items-stretch gap-3">
+              <span className="w-1 shrink-0 rounded-full bg-amber-300" />
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/70">
+                  In collaboration with
+                </p>
+                <p className="font-display text-xl leading-tight tracking-wide text-amber-300 sm:text-2xl">
+                  {run.collaborator}
+                </p>
+              </div>
+            </div>
           )}
         </div>
       </div>
