@@ -26,8 +26,16 @@ import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
 import RegistrationOpensCountdown, {
   useRegistrationNotYetOpen,
 } from "@/components/runs/RegistrationOpensCountdown";
-import { useAuth, useRegistrations } from "@/lib/store";
+import {
+  useAuth,
+  useRegistrations,
+  type RegistrationDetails,
+} from "@/lib/store";
 import RunLeaderboard from "@/components/runs/RunLeaderboard";
+import RegistrationDetailsForm, {
+  EMPTY_DETAILS,
+  validateDetails,
+} from "@/components/runs/RegistrationDetailsForm";
 import type { Run, RunResult } from "@/lib/types";
 
 const imageGradients: Record<string, string> = {
@@ -109,6 +117,8 @@ export default function RunDetail({
   const [justRegistered, setJustRegistered] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [details, setDetails] = useState<RegistrationDetails>(EMPTY_DETAILS);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
@@ -125,10 +135,35 @@ export default function RunDetail({
     }
     if (!agreed) return;
     if (run.feeInr === 0) {
+      let clean: RegistrationDetails | undefined;
+      if (run.requiresDetails) {
+        clean = {
+          fullName: (details.fullName || user.name).trim(),
+          rollNo: details.rollNo.trim(),
+          phone: details.phone.replace(/[\s-]/g, ""),
+          hostelName: details.hostelName.trim(),
+          hostelEmail: details.hostelEmail.trim(),
+        };
+        const problem = validateDetails(clean);
+        if (problem) {
+          setFormError(problem);
+          return;
+        }
+      }
+      setFormError(null);
       setRegistering(true);
-      await register(run.id);
-      setRegistering(false);
-      setJustRegistered(true);
+      try {
+        await register(run.id, clean);
+        setJustRegistered(true);
+      } catch (e) {
+        setFormError(
+          e instanceof Error && e.message
+            ? e.message
+            : "Couldn't register, please try again."
+        );
+      } finally {
+        setRegistering(false);
+      }
     } else {
       setCheckoutOpen(true);
     }
@@ -196,6 +231,11 @@ export default function RunDetail({
           <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl">
             {run.title}
           </h1>
+          {run.collaborator && (
+            <p className="mt-2 text-xs font-bold uppercase tracking-widest text-amber-300 sm:text-sm">
+              In collaboration with {run.collaborator}
+            </p>
+          )}
         </div>
       </div>
 
@@ -337,6 +377,13 @@ export default function RunDetail({
                 {!isFull && !closed && run.registrationOpensAt && (
                   <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
                 )}
+                {user && run.requiresDetails && !closed && !isFull && !notYetOpen && (
+                  <RegistrationDetailsForm
+                    value={{ ...details, fullName: details.fullName || user.name }}
+                    onChange={setDetails}
+                    error={formError}
+                  />
+                )}
                 {user && !closed && !isFull && !notYetOpen && (
                   <label className="mb-4 flex items-start gap-3 text-xs leading-relaxed text-ink/70">
                     <input
@@ -386,6 +433,11 @@ export default function RunDetail({
                     ? "RSVP - Free, lock in"
                     : `Register - ₹${run.feeInr}`}
                 </Button>
+                {formError && !run.requiresDetails && (
+                  <p role="alert" className="mt-2 text-center text-sm font-semibold text-brick">
+                    {formError}
+                  </p>
+                )}
                 {!user && ready && (
                   <p className="mt-2 text-center text-xs text-ink/50">
                     You&apos;ll be asked to sign in first.

@@ -6,7 +6,7 @@ import type { Run } from "@/lib/types";
 
 // Shown on open-ended runs (no seat limit). Nothing here claims scarcity.
 export default function ReopenedBanner({ run }: { run: Run }) {
-  if (!run.uncapped || run.registrationClosed) return null;
+  if (!run.uncapped || run.feeInr === 0 || run.registrationClosed) return null;
 
   return (
     <motion.div

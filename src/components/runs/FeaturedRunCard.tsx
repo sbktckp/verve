@@ -10,6 +10,7 @@ export function isOnSale(run: Run): boolean {
   const notYetOpen =
     !!run.registrationOpensAt && new Date(run.registrationOpensAt) > new Date();
   return (
+    run.feeInr > 0 &&
     (!!run.priceHike || run.uncapped) &&
     !run.registrationClosed &&
     !notYetOpen &&

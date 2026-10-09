@@ -1,0 +1,164 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Download } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+export type RunnerDetailsRow = {
+  id: string;
+  user_email: string | null;
+  bib_number: string;
+  created_at: string;
+  checked_in_at: string | null;
+  full_name: string | null;
+  roll_no: string | null;
+  phone: string | null;
+  hostel_name: string | null;
+  hostel_email: string | null;
+};
+
+const COLUMNS =
+  "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email";
+const POLL_MS = 10000;
+
+// Quote every cell, and neutralise leading = + - @ so a spreadsheet never
+// runs a runner's input as a formula.
+function csvCell(value: string | null | undefined) {
+  let v = value ?? "";
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
+  return `"${v.replace(/"/g, '""')}"`;
+}
+
+function toCsv(rows: RunnerDetailsRow[]) {
+  const header = [
+    "Name",
+    "Roll no.",
+    "Phone no.",
+    "Hostel name",
+    "Hostel mail id",
+    "Account email",
+    "Bib",
+    "Registered at",
+    "Checked in",
+  ];
+  const lines = rows.map((r) =>
+    [
+      r.full_name,
+      r.roll_no,
+      r.phone,
+      r.hostel_name,
+      r.hostel_email,
+      r.user_email,
+      r.bib_number,
+      new Date(r.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+      r.checked_in_at
+        ? new Date(r.checked_in_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        : "No",
+    ]
+      .map(csvCell)
+      .join(",")
+  );
+  // BOM so Excel reads the file as UTF-8.
+  return `﻿${[header.map(csvCell).join(","), ...lines].join("\r\n")}\r\n`;
+}
+
+export default function RunnerDetailsTable({
+  runId,
+  runTitle,
+  initialRows,
+}: {
+  runId: string;
+  runTitle: string;
+  initialRows: RunnerDetailsRow[];
+}) {
+  const [rows, setRows] = useState(initialRows);
+  const mountedRef = useRef(true);
+
+  const refresh = useCallback(async () => {
+    const { data } = await createClient()
+      .from("registrations")
+      .select(COLUMNS)
+      .eq("run_id", runId)
+      .eq("hidden", false)
+      .order("created_at", { ascending: true });
+    if (mountedRef.current && data) setRows(data as RunnerDetailsRow[]);
+  }, [runId]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const id = setInterval(() => void refresh(), POLL_MS);
+    return () => {
+      mountedRef.current = false;
+      clearInterval(id);
+    };
+  }, [refresh]);
+
+  function download() {
+    const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${runTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-runners.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+            Runner details
+          </p>
+          <p className="mt-1 text-sm font-medium text-ink">
+            {rows.length} registered
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={download}
+          disabled={rows.length === 0}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream disabled:opacity-50"
+        >
+          <Download className="h-4 w-4" />
+          Export CSV
+        </button>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="mt-4 text-sm text-ink/50">No registrations yet.</p>
+      ) : (
+        <div className="-mx-4 mt-4 overflow-x-auto px-4">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-ink/10 text-[11px] font-bold uppercase tracking-widest text-ink/45">
+                <th className="py-2 pr-3">Name</th>
+                <th className="py-2 pr-3">Roll no.</th>
+                <th className="py-2 pr-3">Phone</th>
+                <th className="py-2 pr-3">Hostel</th>
+                <th className="py-2">Hostel mail id</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-b border-ink/5 last:border-0">
+                  <td className="py-2 pr-3 font-semibold text-ink">
+                    {r.full_name ?? "-"}
+                  </td>
+                  <td className="py-2 pr-3 text-ink/80">{r.roll_no ?? "-"}</td>
+                  <td className="py-2 pr-3 text-ink/80">{r.phone ?? "-"}</td>
+                  <td className="py-2 pr-3 text-ink/80">{r.hostel_name ?? "-"}</td>
+                  <td className="py-2 break-all text-ink/80">
+                    {r.hostel_email ?? "-"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { ADMIN_EMAILS } from "@/lib/admin";
 import { getRun } from "@/lib/supabase/queries";
 import { formatRunDateLong } from "@/lib/format";
+import RunnerDetailsTable, {
+  type RunnerDetailsRow,
+} from "@/components/admin/RunnerDetailsTable";
 import LiveRegistrations, {
   type RegistrationRow,
 } from "@/components/admin/LiveRegistrations";
@@ -44,6 +47,18 @@ export default async function AdminRunRegistrationsPage({
 
   const rows = (registrations ?? []) as RegistrationRow[];
 
+  const { data: details } = run.requiresDetails
+    ? await supabase
+        .from("registrations")
+        .select(
+          "id, user_email, bib_number, created_at, checked_in_at, full_name, roll_no, phone, hostel_name, hostel_email"
+        )
+        .eq("run_id", id)
+        .eq("hidden", false)
+        .order("created_at", { ascending: true })
+    : { data: [] };
+  const detailRows = (details ?? []) as RunnerDetailsRow[];
+
   const { data: profiles } = rows.length
     ? await supabase
         .from("profiles")
@@ -76,6 +91,14 @@ export default async function AdminRunRegistrationsPage({
       <p className="mt-2 text-sm text-ink/60">
         {formatRunDateLong(run.date)} · {run.time} · {rows.length} registered
       </p>
+
+      {run.requiresDetails && (
+        <RunnerDetailsTable
+          runId={id}
+          runTitle={run.title}
+          initialRows={detailRows}
+        />
+      )}
 
       <LiveRegistrations
         runId={id}

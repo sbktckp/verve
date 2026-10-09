@@ -32,6 +32,8 @@ export type Run = {
   registrationClosed: boolean; // run has started or its date has passed
   registrationOpensAt: string | null; // ISO timestamp; null = open now
   startsAt: string | null; // ISO timestamp of flag-off; drives the run-starts-in timer
+  collaborator: string | null; // partner org, shown as "in collaboration with"
+  requiresDetails: boolean; // registration asks for name, roll no., phone, hostel
 };
 
 export type EventMeta = {

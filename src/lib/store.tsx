@@ -33,6 +33,15 @@ type Registration = {
   chosenDistanceKm: number | null;
 };
 
+// Extra runner details some runs ask for at registration.
+export type RegistrationDetails = {
+  fullName: string;
+  rollNo: string;
+  phone: string;
+  hostelName: string;
+  hostelEmail: string;
+};
+
 type AuthContextValue = {
   user: User | null;
   ready: boolean;
@@ -57,7 +66,10 @@ type AuthContextValue = {
 type RegistrationsContextValue = {
   registrations: Registration[];
   isRegistered: (runId: string) => boolean;
-  register: (runId: string) => Promise<Registration>;
+  register: (
+    runId: string,
+    details?: RegistrationDetails
+  ) => Promise<Registration>;
   addRegistration: (entry: Registration) => void;
   refreshRegistrations: () => Promise<void>;
 };
@@ -372,7 +384,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // inserts the registration server-side only after checking the Razorpay
   // signature, then the caller hands the result to addRegistration.
   const register = useCallback(
-    async (runId: string) => {
+    async (runId: string, details?: RegistrationDetails) => {
       if (!user) throw new Error("Must be signed in to register");
       const bibNumber = randomBib();
       const { data, error } = await supabase
@@ -383,6 +395,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
           user_email: user.email,
           bib_number: bibNumber,
           paid: false,
+          ...(details && {
+            full_name: details.fullName,
+            roll_no: details.rollNo,
+            phone: details.phone,
+            hostel_name: details.hostelName,
+            hostel_email: details.hostelEmail,
+          }),
         })
         .select(REGISTRATION_COLUMNS)
         .single();

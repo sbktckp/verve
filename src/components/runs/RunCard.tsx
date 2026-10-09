@@ -98,6 +98,11 @@ export default function RunCard({ run }: { run: Run }) {
         <p className="mt-1.5 text-sm font-medium text-brick">
           {formatRunDate(run.date)} · {run.time}
         </p>
+        {run.collaborator && (
+          <p className="mt-0.5 text-xs font-semibold text-ink/60">
+            In collaboration with {run.collaborator}
+          </p>
+        )}
 
         <div className="mt-3 space-y-1.5 text-sm text-ink/70">
           <div className="flex items-center gap-1.5">
@@ -119,6 +124,8 @@ export default function RunCard({ run }: { run: Run }) {
                 ? "Registration opens soon"
                 : isFull
                 ? "Full, sorry bestie"
+                : run.uncapped && run.feeInr === 0
+                ? "Free, open to all"
                 : run.uncapped
                 ? "More spots opened, closing soon"
                 : spotsLeft <= 5
