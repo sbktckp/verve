@@ -22,6 +22,7 @@ import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
 import ReopenedBanner from "@/components/runs/ReopenedBanner";
 import MoviePerk from "@/components/runs/MoviePerk";
+import RunRatingStats from "@/components/runs/RunRatingStats";
 import RatingPrompt from "@/components/runs/RatingPrompt";
 import CollabPoster, { hasCollabPoster } from "@/components/runs/CollabPoster";
 import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
@@ -338,6 +339,12 @@ export default function RunDetail({
           </h2>
           <p className="mt-2 text-ink/70">{run.description}</p>
           <TurfSocialPlan run={run} />
+          {run.requiresDetails && (
+            <RunRatingStats
+              runId={run.id}
+              refreshKey={myTicket?.mentalHealthRating ?? null}
+            />
+          )}
 
           {run.startLat !== null && run.startLng !== null ? (
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/10">
