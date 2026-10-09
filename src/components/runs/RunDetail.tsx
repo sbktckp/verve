@@ -22,6 +22,7 @@ import RegistrationCountdown from "@/components/runs/RegistrationCountdown";
 import SaleBanner from "@/components/runs/SaleBanner";
 import ReopenedBanner from "@/components/runs/ReopenedBanner";
 import MoviePerk from "@/components/runs/MoviePerk";
+import CollabPoster, { hasCollabPoster } from "@/components/runs/CollabPoster";
 import TurfSocialPlan from "@/components/runs/TurfSocialPlan";
 import RegistrationOpensCountdown, {
   useRegistrationNotYetOpen,
@@ -132,6 +133,9 @@ export default function RunDetail({
       hostelEmail: details.hostelEmail.trim(),
     }) !== null;
 
+  // The collab run shows its full poster below the hero, so the hero stays plain.
+  const heroPoster = run.image.startsWith("/") && !hasCollabPoster(run);
+
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
@@ -212,12 +216,12 @@ export default function RunDetail({
 
       <div
         className={`relative flex h-40 items-center overflow-hidden sm:h-52 ${
-          run.image.startsWith("/")
+          heroPoster
             ? ""
             : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        {run.image.startsWith("/") && (
+        {heroPoster && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -244,7 +248,7 @@ export default function RunDetail({
             {run.title}
           </h1>
           {run.collaborator && (
-            <p className="mt-2 text-xs font-bold uppercase tracking-widest text-amber-300 sm:text-sm">
+            <p className="mt-3 inline-flex max-w-full items-center rounded-full border border-amber-300/60 bg-amber-300/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-300 sm:text-xs">
               In collaboration with {run.collaborator}
             </p>
           )}
@@ -268,6 +272,7 @@ export default function RunDetail({
             page load, and Reveal's scroll-triggered whileInView animation
             can get stuck at its initial (faded, offset) state for content
             that's already in the viewport on mount. */}
+        <CollabPoster run={run} />
         <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-4">
           <DetailStat icon={Calendar} label="Date" value={formatRunDate(run.date)} />
           <DetailStat icon={Zap} label="Time" value={run.time} />
