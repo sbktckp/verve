@@ -177,7 +177,7 @@ function RatingSlider({
             How would you rate your mental health right now?
           </p>
           <p className="mt-0.5 text-xs text-ink/50">
-            Optional. 1 is rough, 10 is great. Anonymous in the group stats.
+            1 is rough, 10 is great.
           </p>
         </div>
         <span
