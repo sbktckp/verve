@@ -390,6 +390,9 @@ export default function RunDetail({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
               >
+                {run.startsAt && !closed && !myTicket?.checkedInAt && (
+                  <RegistrationCountdown startsAt={run.startsAt} />
+                )}
                 <h2 className="mb-3 font-display text-2xl tracking-wide text-ink">
                   Your Ticket
                 </h2>
