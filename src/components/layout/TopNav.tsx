@@ -12,6 +12,7 @@ import { ADMIN_EMAILS } from "@/lib/admin";
 import { CHRISTMAS } from "@/lib/festive";
 import StringLights from "@/components/festive/StringLights";
 import SantaHat from "@/components/festive/SantaHat";
+import HollySprig from "@/components/festive/HollySprig";
 
 const baseLinks = [
   { href: "/", label: "Home" },
@@ -69,16 +70,27 @@ export default function TopNav() {
                 href={href}
                 className={clsx(
                   "relative py-1 text-sm font-semibold uppercase tracking-wide transition-colors",
-                  active ? "text-brick" : "text-ink/60 hover:text-ink"
+                  active
+                    ? CHRISTMAS
+                      ? "text-xmas"
+                      : "text-brick"
+                    : "text-ink/60 hover:text-ink"
                 )}
               >
                 {label}
                 {active && (
                   <motion.span
                     layoutId="topnav-underline"
-                    className="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-brick"
+                    className={clsx(
+                      "absolute inset-x-0 -bottom-1.5 rounded-full",
+                      CHRISTMAS ? "candy-cane h-1" : "h-0.5 bg-brick"
+                    )}
                     transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                  />
+                  >
+                    {CHRISTMAS && (
+                      <HollySprig className="absolute -right-3 -top-2 h-3 w-5" />
+                    )}
+                  </motion.span>
                 )}
               </Link>
             );

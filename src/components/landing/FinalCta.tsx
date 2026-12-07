@@ -6,10 +6,31 @@ import { CHRISTMAS } from "@/lib/festive";
 export default function FinalCta() {
   return (
     <section className="px-6 pb-16 sm:px-8 sm:pb-24">
-      <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border-2 border-ink bg-brick p-8 text-center text-cream shadow-[8px_8px_0_0_var(--color-ink)] sm:p-14">
+      <Reveal className={`relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border-2 border-ink ${CHRISTMAS ? "bg-xmas" : "bg-brick"} p-8 text-center text-cream shadow-[8px_8px_0_0_var(--color-ink)] sm:p-14`}>
         {CHRISTMAS && (
           <>
             <span className="snowcap" />
+            {/* baubles hanging from the top edge */}
+            {[
+              { left: "8%", len: 34, c: "#e0b14a" },
+              { left: "16%", len: 58, c: "#fffaf0" },
+              { left: "84%", len: 46, c: "#1f5c3a" },
+              { left: "92%", len: 26, c: "#e0b14a" },
+            ].map((b, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className="xmas-sway pointer-events-none absolute top-0 hidden flex-col items-center sm:flex"
+                style={{ left: b.left, animationDelay: `${i * 0.7}s` }}
+              >
+                <span className="w-px bg-cream/50" style={{ height: b.len }} />
+                <span className="h-1.5 w-2 rounded-sm bg-[#b5a37a]" />
+                <span
+                  className="h-7 w-7 rounded-full shadow-[inset_-4px_-5px_8px_rgb(0_0_0/0.3)]"
+                  style={{ background: b.c }}
+                />
+              </span>
+            ))}
             <Snowflake
               spin
               className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 text-cream/10"

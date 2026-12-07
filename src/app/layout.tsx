@@ -7,6 +7,7 @@ import LegalLinks from "@/components/layout/LegalLinks";
 import { AppProviders } from "@/lib/store";
 import MotionProvider from "@/components/ui/MotionProvider";
 import Snowfall from "@/components/festive/Snowfall";
+import FestiveDock from "@/components/festive/FestiveDock";
 import { CHRISTMAS } from "@/lib/festive";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
 
@@ -119,6 +120,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </main>
             <BottomNav />
             {CHRISTMAS && <Snowfall />}
+            {CHRISTMAS && <FestiveDock />}
           </MotionProvider>
         </AppProviders>
       </body>

@@ -40,7 +40,7 @@ export default function BottomNav() {
                 href={href}
                 className={clsx(
                   "relative flex h-16 min-w-11 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-wide transition-colors active:scale-90",
-                  active ? "text-brick" : "text-ink/50"
+                  active ? (CHRISTMAS ? "text-xmas" : "text-brick") : "text-ink/50"
                 )}
               >
                 {active && (

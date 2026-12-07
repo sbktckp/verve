@@ -1,3 +1,5 @@
+import Kicker from "@/components/festive/Kicker";
+import HiddenGift from "@/components/festive/HiddenGift";
 import Reveal from "@/components/ui/Reveal";
 import RunsTabs from "@/components/runs/RunsTabs";
 import type { Metadata } from "next";
@@ -24,11 +26,12 @@ export default async function RunsPage() {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 sm:px-8 sm:py-14">
+    <div className="relative mx-auto max-w-6xl px-6 py-10 sm:px-8 sm:py-14">
+      <HiddenGift id="runs" className="absolute right-6 top-8 sm:right-8 sm:top-12" />
       <Reveal>
-        <span className="text-xs font-bold uppercase tracking-widest text-brick">
+        <Kicker>
           Calendar
-        </span>
+        </Kicker>
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
           Runs, let&apos;s gooo
         </h1>

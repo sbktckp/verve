@@ -1,9 +1,11 @@
+import Kicker from "@/components/festive/Kicker";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import RunCard from "@/components/runs/RunCard";
 import Button from "@/components/ui/Button";
 import { isUpcomingRun } from "@/lib/mappers";
 import { getRuns } from "@/lib/supabase/queries";
+import { CHRISTMAS } from "@/lib/festive";
 
 export default async function UpcomingRunsPreview() {
   const runs = (await getRuns())
@@ -12,13 +14,33 @@ export default async function UpcomingRunsPreview() {
     .slice(0, 3);
 
   return (
-    <section className="bg-ink py-16 text-cream sm:py-24">
+    <section className="relative bg-ink py-16 text-cream sm:py-24">
+      {CHRISTMAS && (
+        <>
+          <span className="snowcap" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            {Array.from({ length: 18 }).map((_, i) => (
+              <span
+                key={i}
+                className="twinkle absolute rounded-full bg-gold"
+                style={{
+                  left: `${(i * 41) % 100}%`,
+                  top: `${(i * 29) % 100}%`,
+                  width: `${2 + (i % 3)}px`,
+                  height: `${2 + (i % 3)}px`,
+                  animationDelay: `${(i % 7) * 0.4}s`,
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
         <Reveal className="flex items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-cream/60">
+            <Kicker onDark>
               Upcoming
-            </span>
+            </Kicker>
             <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">
               Next runs, don&apos;t miss out
             </h2>

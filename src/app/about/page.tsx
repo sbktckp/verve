@@ -1,3 +1,5 @@
+import Kicker from "@/components/festive/Kicker";
+import HiddenGift from "@/components/festive/HiddenGift";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
@@ -28,9 +30,9 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
       <Reveal>
-        <span className="text-xs font-bold uppercase tracking-widest text-brick">
+        <Kicker>
           About
-        </span>
+        </Kicker>
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
           Verve Run Club
         </h1>
@@ -91,7 +93,9 @@ export default function AboutPage() {
           and speak with any organizer at your next session.
         </p>
         <TeamSection />
-        <div className="mt-12 overflow-hidden rounded-2xl">
+        <div className="relative mt-12">
+          <HiddenGift id="about" className="absolute -right-2 -top-6" />
+        <div className="overflow-hidden rounded-2xl">
           <Image
             src="/team/team-photo.jpg"
             alt="The Verve run club team"
@@ -99,6 +103,7 @@ export default function AboutPage() {
             height={1125}
             className="h-auto w-full object-cover"
           />
+        </div>
         </div>
       </Reveal>
 

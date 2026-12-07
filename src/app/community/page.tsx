@@ -1,3 +1,5 @@
+import Kicker from "@/components/festive/Kicker";
+import HiddenGift from "@/components/festive/HiddenGift";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { formatKm } from "@/lib/stats";
@@ -39,11 +41,12 @@ export default async function CommunityPage() {
   const totalKm = leaderboard.reduce((sum, e) => sum + e.totalKm, 0);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
+    <div className="relative mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
+      <HiddenGift id="community" className="absolute right-6 top-10 sm:right-8 sm:top-14" />
       <Reveal>
-        <span className="text-xs font-bold uppercase tracking-widest text-brick">
+        <Kicker>
           Verve
-        </span>
+        </Kicker>
         <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
           The Fam
         </h1>

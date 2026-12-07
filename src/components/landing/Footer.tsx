@@ -33,8 +33,23 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative bg-brick text-cream">
-      {CHRISTMAS && <span className="snowcap" />}
+    <footer className={`relative text-cream ${CHRISTMAS ? "bg-xmas-dark" : "bg-brick"}`}>
+      {CHRISTMAS && (
+        <>
+          <span className="snowcap" />
+          {/* Santa's sleigh crossing the sky, and a snowy treeline */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-4 h-10 overflow-hidden">
+            <span className="sleigh absolute top-1 whitespace-nowrap text-2xl">🦌🦌🛷</span>
+          </div>
+          <svg aria-hidden viewBox="0 0 1200 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full opacity-40">
+            {Array.from({ length: 30 }).map((_, i) => {
+              const x = i * 41 + 10;
+              const h = 22 + ((i * 17) % 30);
+              return <polygon key={i} points={`${x - 14},60 ${x},${60 - h} ${x + 14},60`} fill="#4a0612" />;
+            })}
+          </svg>
+        </>
+      )}
       <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8 sm:py-20">
         <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
           <div>

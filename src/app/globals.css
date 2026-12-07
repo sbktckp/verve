@@ -13,6 +13,10 @@
   --color-pine: #1f5c3a;
   --color-pine-dark: #163f29;
   --color-gold: #e0b14a;
+  /* Deeper, cooler Christmas red than the brand brick, for ribbons/baubles */
+  --color-xmas: #c8102e;
+  --color-xmas-dark: #8e0b20;
+  --color-berry: #e23b3b;
 
   /* Semantic aliases */
   --color-background: var(--color-cream);
@@ -34,6 +38,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* decorative bleed (garlands, glows, tilted prints) must never create a
+     sideways scrollbar; clip (not hidden) keeps position: sticky working */
+  overflow-x: clip;
 }
 
 /* Hide scrollbars on horizontally-scrollable mobile rails */
@@ -71,7 +78,7 @@ body {
   color: transparent;
 }
 
-/* ── motion & feel ─────────────────────────────────────────────────────── */
+/* â”€â”€ motion & feel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 ::selection {
   background: var(--color-brick);
   color: var(--color-cream);
@@ -136,7 +143,7 @@ body {
   box-shadow: none;
 }
 
-/* ── Christmas ─────────────────────────────────────────────────────────── */
+/* â”€â”€ Christmas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes snowfall {
   from {
     transform: translate3d(0, -5vh, 0) rotate(0deg);
@@ -306,9 +313,133 @@ body {
   animation: gold-shimmer 4.5s linear infinite;
 }
 
+/* Gift-wrap ribbon: a gold cross over any red box (cards, buttons) */
+.gift-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.gift-wrap::before,
+.gift-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #c9952f, #f3d27a 45%, #c9952f);
+  opacity: 0.9;
+}
+.gift-wrap::before {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 7px);
+  width: 14px;
+}
+.gift-wrap::after {
+  left: 0;
+  right: 0;
+  top: calc(50% - 7px);
+  height: 14px;
+  background: linear-gradient(180deg, #c9952f, #f3d27a 45%, #c9952f);
+}
+
+/* Candy-cane frame: a striped border drawn with a mask so radius works */
+.candy-border {
+  position: relative;
+}
+.candy-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 4px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-linear-gradient(-45deg, var(--color-xmas) 0 9px, #fffaf0 9px 18px);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Bauble on a string: tap to set it swinging */
+@keyframes bauble-swing {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(22deg); }
+  35% { transform: rotate(-16deg); }
+  55% { transform: rotate(10deg); }
+  75% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+.bauble {
+  transform-origin: top center;
+  transition: transform 0.2s ease;
+}
+.bauble.is-swinging {
+  animation: bauble-swing 1.4s cubic-bezier(0.36, 0, 0.3, 1);
+}
+@media (hover: hover) {
+  .bauble:hover {
+    transform: rotate(6deg) scale(1.06);
+  }
+}
+
+/* A wrapped present that wobbles every few seconds to ask for a tap */
+@keyframes gift-wobble {
+  0%, 82%, 100% { transform: rotate(0deg) scale(1); }
+  86% { transform: rotate(-9deg) scale(1.06); }
+  90% { transform: rotate(8deg) scale(1.06); }
+  94% { transform: rotate(-4deg) scale(1.03); }
+}
+.gift-wobble {
+  animation: gift-wobble 4.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+/* Bell ring for hover on bell icons */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(16deg); }
+  40% { transform: rotate(-14deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+}
+.group:hover .bell-ring,
+.bell-ring.is-ringing {
+  animation: bell-ring 0.8s ease-in-out;
+  transform-origin: 50% 10%;
+}
+
+/* Twinkling star/sparkle dots */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.twinkle {
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+/* Santa's sleigh gliding across the footer sky every so often */
+@keyframes sleigh-fly {
+  0% { transform: translate(-15vw, 10px) rotate(-4deg); }
+  50% { transform: translate(50vw, -4px) rotate(2deg); }
+  100% { transform: translate(115vw, 8px) rotate(-3deg); }
+}
+.sleigh {
+  left: 0;
+  animation: sleigh-fly 16s linear infinite;
+  transform: scaleX(-1);
+}
+
+/* Holly kicker: section labels go Christmas red */
+.kicker-xmas {
+  color: var(--color-xmas);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-sway,
-  .text-shimmer {
+  .text-shimmer,
+  .gift-wobble,
+  .twinkle,
+  .bauble.is-swinging,
+  .bell-ring,
+  .sleigh {
     animation: none !important;
   }
 }

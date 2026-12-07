@@ -1,3 +1,4 @@
+import Kicker from "@/components/festive/Kicker";
 import type { ReactNode } from "react";
 import { LEGAL } from "@/lib/legal";
 
@@ -12,9 +13,9 @@ export default function LegalPage({
 }) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16">
-      <p className="text-xs font-bold uppercase tracking-widest text-brick">
+      <Kicker>
         Legal
-      </p>
+      </Kicker>
       <h1 className="mt-2 font-display text-5xl tracking-wide text-ink sm:text-6xl">
         {title}
       </h1>

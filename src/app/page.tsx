@@ -13,6 +13,7 @@ import Footer from "@/components/landing/Footer";
 import AdventCalendar from "@/components/festive/AdventCalendar";
 import ChristmasRunSpotlight from "@/components/festive/ChristmasRunSpotlight";
 import { CHRISTMAS } from "@/lib/festive";
+import Garland from "@/components/festive/Garland";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
@@ -28,11 +29,13 @@ export default function Home() {
       <Hero />
       {CHRISTMAS && <ChristmasRunSpotlight />}
       {CHRISTMAS && <AdventCalendar />}
+      {CHRISTMAS && <Garland className="mt-6" />}
       <AboutSection />
       <HowItWorks />
       <GalleryPreview />
       <UpcomingRunsPreview />
       <CrewTeaser />
+      {CHRISTMAS && <Garland />}
       <CommunityPreview />
       <Faq />
       <FinalCta />

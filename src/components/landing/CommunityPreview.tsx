@@ -1,4 +1,6 @@
-import { ArrowRight, Megaphone } from "lucide-react";
+import Kicker from "@/components/festive/Kicker";
+import { ArrowRight, Bell, Megaphone } from "lucide-react";
+import { CHRISTMAS } from "@/lib/festive";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import { getAnnouncements } from "@/lib/supabase/queries";
@@ -10,9 +12,9 @@ export default async function CommunityPreview() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8 sm:py-24">
       <Reveal>
-        <span className="text-xs font-bold uppercase tracking-widest text-brick">
+        <Kicker>
           Community
-        </span>
+        </Kicker>
         <h2 className="mt-3 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
           The tea on what&apos;s happening
         </h2>
@@ -21,9 +23,10 @@ export default async function CommunityPreview() {
       <div className="mt-10 space-y-3 sm:mt-14">
         {latest.map((a, i) => (
           <Reveal key={a.id} delay={i * 0.08}>
-            <div className="flex items-start gap-4 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:p-5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick/10 text-brick">
-                <Megaphone className="h-5 w-5" />
+            <div className={`group relative flex items-start gap-4 overflow-hidden rounded-2xl border bg-white/50 p-4 transition-all duration-300 sm:p-5 ${CHRISTMAS ? "border-xmas/20 hover:-translate-y-0.5 hover:border-xmas/50 hover:shadow-[0_10px_24px_-14px_var(--color-xmas)]" : "border-ink/10"}`}>
+              {CHRISTMAS && <span aria-hidden className="candy-cane absolute inset-y-0 left-0 w-1.5" />}
+              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${CHRISTMAS ? "bg-xmas text-gold" : "bg-brick/10 text-brick"}`}>
+                {CHRISTMAS ? <Bell className="bell-ring h-5 w-5" /> : <Megaphone className="h-5 w-5" />}
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
