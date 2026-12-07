@@ -3,6 +3,7 @@ import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
 import Button from "@/components/ui/Button";
 import TeamSection from "@/components/about/TeamSection";
+import Highlights from "@/components/about/Highlights";
 
 const URL = "https://ververun.club/about";
 const TITLE = "About Verve Run Club | Meet the Crew";
@@ -70,7 +71,15 @@ export default function AboutPage() {
         </p>
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-8">
+      <Reveal delay={0.08} className="mt-8">
+        <h2 className="font-display text-2xl tracking-wide text-ink">
+          Highlights
+        </h2>
+        <p className="mt-2 text-ink/70">A few receipts from the pack.</p>
+        <Highlights />
+      </Reveal>
+
+      <Reveal delay={0.1} className="mt-10">
         <h2 className="font-display text-2xl tracking-wide text-ink">
           The team
         </h2>
