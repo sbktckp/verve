@@ -500,7 +500,7 @@ export default function RunDetail({
                     <p className="min-w-0 flex-1 text-xs font-semibold text-ink/70">
                       Don&apos;t miss the drop. Set a reminder for when registrations open.
                     </p>
-                    <AddToCalendar event={opensEvent} label="Remind me" />
+                    <AddToCalendar event={opensEvent} label="Remind me" align="right" />
                   </div>
                 )}
                 {CHRISTMAS && canSignUp && <RegistrationSteps steps={steps} />}

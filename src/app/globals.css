@@ -31,6 +31,11 @@
 
 html {
   scroll-behavior: smooth;
+  /* No sideways scrolling anywhere. Phones pan the viewport (not the body),
+     so the guard has to sit on <html> too; hidden first for browsers
+     without clip support. */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -272,8 +277,8 @@ body {
 /* Snow resting on the top edge of a card or band */
 .snowcap {
   position: absolute;
-  left: -2px;
-  right: -2px;
+  left: 0;
+  right: 0;
   top: -9px;
   height: 18px;
   pointer-events: none;

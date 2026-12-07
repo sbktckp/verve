@@ -14,11 +14,14 @@ export default function AddToCalendar({
   event,
   label = "Add to calendar",
   dark = false,
+  align = "left",
   className,
 }: {
   event: CalEvent;
   label?: string;
   dark?: boolean;
+  /** which edge the menu lines up with; use "right" when the pill sits at the right of the screen */
+  align?: "left" | "right";
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -54,7 +57,10 @@ export default function AddToCalendar({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-30 mt-2 w-52 overflow-hidden rounded-2xl border-2 border-ink bg-cream text-ink shadow-[4px_4px_0_0_var(--color-xmas)]"
+            className={clsx(
+              "absolute top-full z-30 mt-2 w-52 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-2 border-ink bg-cream text-ink shadow-[4px_4px_0_0_var(--color-xmas)]",
+              align === "right" ? "right-0" : "left-0"
+            )}
           >
             <a
               href={googleCalendarUrl(event)}

@@ -32,8 +32,8 @@ export default function Garland({ className, dark = false }: { className?: strin
       </svg>
 
       {/* bow at each end and a star in the middle */}
-      <span aria-hidden className="absolute left-0 top-0 -translate-x-1/3 -translate-y-1/3 text-2xl">🎀</span>
-      <span aria-hidden className="absolute right-0 top-0 translate-x-1/3 -translate-y-1/3 text-2xl">🎀</span>
+      <span aria-hidden className="absolute left-0 top-0 -translate-y-1/3 text-2xl sm:-translate-x-1/3">🎀</span>
+      <span aria-hidden className="absolute right-0 top-0 -translate-y-1/3 text-2xl sm:translate-x-1/3">🎀</span>
       <button
         type="button"
         aria-label="Pop the star"
