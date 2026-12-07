@@ -33,7 +33,7 @@ type FulfillResult =
 // Shared by both the client-driven verify flow (fires right after checkout,
 // for instant UI feedback) and the Razorpay webhook (the reliable backstop
 // that fires server-to-server even if the customer's browser never comes
-// back — e.g. a UPI app switch that doesn't return, or the tab getting
+// back: e.g. a UPI app switch that doesn't return, or the tab getting
 // closed). Both call this with the same (run_id, user_id) pair, so the
 // unique registrations constraint makes whichever one runs second a no-op
 // instead of a duplicate ticket.
@@ -108,7 +108,7 @@ export async function fulfillRazorpayOrder(
 
   if (error) {
     // Unique (run_id, user_id) violation means this order was already
-    // fulfilled once — by the client verify call, the webhook, or a retry
+    // fulfilled once: by the client verify call, the webhook, or a retry
     // of either. Treat it as success rather than a duplicate ticket.
     if (error.code === "23505") {
       const { data: already } = await supabase

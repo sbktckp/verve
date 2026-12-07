@@ -9,7 +9,7 @@ alter table public.runs add column visible_to_email text;
 
 -- Registrations are unique per (run_id, user_id), so "a few tickets to
 -- test with" means a few small private runs rather than a few rows on one
--- run — each is its own bib/QR pair the tester can start and finish
+-- run: each is its own bib/QR pair the tester can start and finish
 -- independently.
 insert into public.runs (
   id, title, date, time, location, distance_km, fee_inr, spots_total,
@@ -61,7 +61,7 @@ on conflict (id) do nothing;
 
 -- Issue one ticket per test run to sbktckp@gmail.com, if that account has
 -- already signed in at least once (auth.users only has a row once they
--- have). Safe no-op otherwise — rerun this block once they've signed up.
+-- have). Safe no-op otherwise: rerun this block once they've signed up.
 do $$
 declare
   tester_id uuid;

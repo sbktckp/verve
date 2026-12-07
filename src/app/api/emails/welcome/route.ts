@@ -12,7 +12,7 @@ export async function POST() {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  // Atomically claim the "send" — the update only affects a row if
+  // Atomically claim the "send": the update only affects a row if
   // welcome_email_sent is still false, so two concurrent calls (e.g. two
   // tabs both firing SIGNED_IN) can't both win this race and both send.
   const { data: claimed } = await supabase
@@ -32,7 +32,7 @@ export async function POST() {
     await sendEmail({ to: user.email, subject, html });
   } catch (error) {
     console.error("Failed to send welcome email:", error);
-    // Already claimed — a transient send failure here means this account
+    // Already claimed: a transient send failure here means this account
     // just won't get a welcome email, which is an acceptable trade-off
     // for guaranteeing it never sends twice.
     return NextResponse.json({ ok: false }, { status: 200 });

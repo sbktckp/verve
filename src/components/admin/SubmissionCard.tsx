@@ -128,7 +128,7 @@ export default function SubmissionCard({
           rel="noreferrer"
           className="mt-3 block overflow-hidden rounded-xl border border-ink/10"
         >
-          {/* Admin-only tool viewing per-submission signed URLs — plain
+          {/* Admin-only tool viewing per-submission signed URLs: plain
               <img> is simpler here than wiring next/image for a one-off
               preview. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

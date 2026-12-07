@@ -1,7 +1,7 @@
 -- The Jingle Run: Verve's Christmas run, duo tickets only.
 -- 80 runners = 40 duos. Price is per duo:
 --   first 60 seats (30 duos) ₹199 early bird,
---   last 20 seats (10 duos)  ₹249 — hidden tier, the site only hints at a hike.
+--   last 20 seats (10 duos)  ₹249: hidden tier, the site only hints at a hike.
 -- Registration opens at midnight IST, 8 Dec 2026. Date/time/place drop later.
 insert into public.runs (
   id, title, date, time, location, distance_km, fee_inr, spots_total,

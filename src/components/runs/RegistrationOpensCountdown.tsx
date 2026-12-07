@@ -63,6 +63,6 @@ export function useRegistrationNotYetOpen(opensAt: string | null): boolean {
   if (opensAtMs === null) return false;
   // now === null on the server and on first client render, so this starts
   // "not yet open" everywhere and only flips once the effect confirms the
-  // real time — same hydration-safety trick as the countdown above.
+  // real time: same hydration-safety trick as the countdown above.
   return now === null || now < opensAtMs;
 }

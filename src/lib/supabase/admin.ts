@@ -2,7 +2,7 @@ import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 // Service-role client for contexts with no user session to key RLS off of
-// — right now that's exactly one caller: the Razorpay webhook, which is a
+// right now that's exactly one caller: the Razorpay webhook, which is a
 // server-to-server call from Razorpay with no cookies at all. Never expose
 // this to the browser or use it where a user-scoped client would do.
 export function createAdminClient() {

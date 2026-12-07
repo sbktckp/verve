@@ -234,7 +234,7 @@ function TicketQr({ registrationId }: { registrationId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Generate once at a size that still looks crisp blown up full-screen —
+    // Generate once at a size that still looks crisp blown up full-screen,
     // the thumbnail just scales it down.
     QRCode.toDataURL(registrationId, { margin: 1, width: 640 }).then((url) => {
       if (!cancelled) setDataUrl(url);
@@ -307,7 +307,7 @@ function TicketQr({ registrationId }: { registrationId: string }) {
 }
 
 // Elapsed time is anchored to the server-recorded startedAt timestamp and
-// ticks locally every second — it keeps counting through a dropped
+// ticks locally every second: it keeps counting through a dropped
 // connection since it never needs the network to advance, but the
 // timestamp itself can only ever be written by an admin's scan (see
 // registrations RLS), so a runner can't fake or alter it from their end.

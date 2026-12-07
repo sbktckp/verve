@@ -8,13 +8,13 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
 
-// The reveal drops 11:59 PM IST, 4 Oct 2026 — before the event itself,
+// The reveal drops 11:59 PM IST, 4 Oct 2026: before the event itself,
 // which is on 11 Oct.
 const TARGET = new Date("2026-10-04T23:59:00+05:30").getTime();
 
 const REDACTED = ["▓▓▓▓▓▓ ▓▓▓ ▓▓▓▓▓▓▓▓", "▓▓ ▓▓▓▓▓▓▓, ▓▓▓▓▓▓▓ ▓▓▓▓", "▓▓▓▓ ▓▓▓▓▓▓ ▓▓▓▓▓▓▓▓▓"];
 
-// Only the first wave gets special pricing. Framing only — actual
+// Only the first wave gets special pricing. Framing only: actual
 // discounts are honored manually off the /admin/mystery list.
 const EARLY_ACCESS_CAP = 20;
 
@@ -34,7 +34,7 @@ function useCountdown(target: number) {
 function useGlitchText(text: string, everyMs = 3400) {
   const [display, setDisplay] = useState(text);
   useEffect(() => {
-    const glyphs = "!<>-_\\/[]{}—=+*^?#";
+    const glyphs = "!<>-_\\/[]{}~=+*^?#";
     let frame = 0;
     let raf: ReturnType<typeof setInterval> | null = null;
     const scramble = () => {

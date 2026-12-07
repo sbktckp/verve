@@ -1,6 +1,6 @@
 -- A hidden registration is a real ticket (scans and checks in normally)
 -- that doesn't count toward spots_taken and doesn't show in the admin
--- registrations list — used for comp/guest passes.
+-- registrations list: used for comp/guest passes.
 alter table public.registrations add column hidden boolean not null default false;
 
 drop view public.runs_with_spots;

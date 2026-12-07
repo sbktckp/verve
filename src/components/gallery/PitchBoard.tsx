@@ -19,7 +19,7 @@ type Slot = { x: number; y: number; r: number };
 const PAD = 6; // print border
 const CAPTION = 24; // polaroid chin
 
-// [line from own goal (0 = keeper), lateral position 0..1] — a 1-3-3-2
+// [line from own goal (0 = keeper), lateral position 0..1]: a 1-3-3-2
 const FORMATION: [number, number][] = [
   [0, 0.5],
   [1, 0.2],

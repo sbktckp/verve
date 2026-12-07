@@ -25,7 +25,7 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refreshes the session cookie if expired — required for Server Components,
+  // Refreshes the session cookie if expired: required for Server Components,
   // which can only read cookies, not write them.
   await supabase.auth.getUser();
 

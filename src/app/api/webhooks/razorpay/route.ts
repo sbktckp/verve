@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
   }
 
-  // Signature is computed over the exact raw bytes Razorpay sent — must be
+  // Signature is computed over the exact raw bytes Razorpay sent: must be
   // read before any JSON parsing touches the body.
   const rawBody = await request.text();
   const signature = request.headers.get("x-razorpay-signature");
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  // Only payment.captured actually means "money received" — ignore every
+  // Only payment.captured actually means "money received": ignore every
   // other subscribed/unsubscribed event type with a plain ack so Razorpay
   // doesn't retry it forever.
   if (event.event !== "payment.captured") {

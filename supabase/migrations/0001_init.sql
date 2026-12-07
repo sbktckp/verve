@@ -87,7 +87,7 @@ create policy "Users can register themselves for a run"
 -- denormalized counter. Deliberately NOT security_invoker: it runs with
 -- the view owner's privileges so anonymous visitors see accurate totals
 -- even though registrations rows themselves are only selectable by their
--- own user (RLS above) — the view only ever exposes an aggregate count,
+-- own user (RLS above): the view only ever exposes an aggregate count,
 -- never another user's row.
 create view public.runs_with_spots as
 select

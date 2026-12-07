@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   // Razorpay's documented signature scheme: HMAC-SHA256 of
   // "order_id|payment_id" using the account's key secret. This is the only
-  // thing that proves the payment actually happened — everything else in
+  // thing that proves the payment actually happened: everything else in
   // the request body is client-supplied and untrusted until this passes.
   const expected = createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
   // This same (run_id, user_id) pair is also what the Razorpay webhook
   // fulfills as a server-to-server backstop, so whichever of the two runs
-  // first wins and the other is a no-op via the unique constraint — see
+  // first wins and the other is a no-op via the unique constraint: see
   // fulfillRazorpayOrder.
   const result = await fulfillRazorpayOrder(supabase, {
     runId,

@@ -23,7 +23,7 @@ type SunburstProps = {
 
 /**
  * The sunburst medallion from the Verve mark. Reused as a loading spinner,
- * section divider, and badge/ticket ornament — always drawn from the same
+ * section divider, and badge/ticket ornament: always drawn from the same
  * path generator so every instance stays visually identical.
  */
 export default function Sunburst({

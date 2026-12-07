@@ -253,7 +253,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         loadRegistrations(nextUser.id);
         loadProfile(nextUser);
         if (event === "SIGNED_IN") {
-          // Idempotent server-side (profiles.welcome_email_sent) — safe to
+          // Idempotent server-side (profiles.welcome_email_sent): safe to
           // call on every login, not just a brand-new account.
           fetch("/api/emails/welcome", { method: "POST" }).catch(() => {});
         }
@@ -384,7 +384,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     ]);
   }, []);
 
-  // Free RSVPs only — paid runs go through /api/payments/verify, which
+  // Free RSVPs only: paid runs go through /api/payments/verify, which
   // inserts the registration server-side only after checking the Razorpay
   // signature, then the caller hands the result to addRegistration.
   const register = useCallback(

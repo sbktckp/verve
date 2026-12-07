@@ -48,7 +48,7 @@ function beep() {
     osc.stop(ctx.currentTime + 0.2);
     osc.onended = () => ctx.close();
   } catch {
-    // audio isn't critical to the scan flow — ignore if unsupported/blocked
+    // audio isn't critical to the scan flow: ignore if unsupported/blocked
   }
 }
 
@@ -96,7 +96,7 @@ export default function ScannerView() {
           scanner.pause(true);
         }
       } catch {
-        // ignore — some browsers throw if paused mid-frame, not worth blocking on
+        // ignore: some browsers throw if paused mid-frame, not worth blocking on
       }
     }
     beep();
@@ -124,7 +124,7 @@ export default function ScannerView() {
         try {
           html5QrCodeRef.current?.resume();
         } catch {
-          // ignore — camera may have been stopped/unmounted in the meantime
+          // ignore: camera may have been stopped/unmounted in the meantime
         }
       }, RESCAN_COOLDOWN_MS);
     }
@@ -161,7 +161,7 @@ export default function ScannerView() {
           void handleDecoded(decodedText);
         },
         () => {
-          // per-frame decode miss — expected while aiming the camera, ignore
+          // per-frame decode miss: expected while aiming the camera, ignore
         }
       );
       if (mountedRef.current) setCameraState("running");
@@ -212,7 +212,7 @@ export default function ScannerView() {
       <div className="relative mt-6 min-h-[320px] overflow-hidden rounded-2xl border border-ink/10 bg-white">
         {/* Always kept in the layout (never display:none) so it has a real
             width/height when html5-qrcode measures the container to size
-            the video feed — hiding it would start the camera into a 0x0 box. */}
+            the video feed: hiding it would start the camera into a 0x0 box. */}
         <div id={readerId} className="min-h-[320px]" />
 
         {justScanned && (

@@ -8,7 +8,7 @@ type MonthlyStats = {
 };
 
 // Plain statistics computed from the distance/time/pace the Verve team
-// enters after verifying a runner's uploaded Strava screenshot — no AI
+// enters after verifying a runner's uploaded Strava screenshot: no AI
 // involved, just arithmetic over that data.
 function buildInsights(stats: MonthlyStats): string[] {
   if (stats.totalRuns === 0) {

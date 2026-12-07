@@ -6,7 +6,7 @@ import { sendEmail } from "@/lib/email/send";
 import { raceStartEmail } from "@/lib/email/templates";
 
 // Starts the race for every runner who's already checked in (scanned or
-// manually entered) but not yet started — their clocks all start together,
+// manually entered) but not yet started: their clocks all start together,
 // right now. Anyone checked in after this point starts immediately on
 // their own scan instead (see /api/admin/scan).
 export async function POST(

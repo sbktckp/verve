@@ -135,7 +135,7 @@ export async function POST(request: Request) {
   }
 
   if (!registration.started_at) {
-    // Checked in, but the admin hasn't started the run yet — nothing to do.
+    // Checked in, but the admin hasn't started the run yet: nothing to do.
     return NextResponse.json({
       action: "already-checked-in",
       runnerName,

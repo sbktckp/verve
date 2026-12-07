@@ -22,13 +22,13 @@ import { ADMIN_EMAILS } from "@/lib/admin";
 // The `runs_with_spots`/`announcements`/`leaderboard` schema may not be
 // migrated onto the connected Supabase project yet (PGRST205 = table not
 // found in the schema cache). Degrade to an empty result in that case
-// instead of 500ing the whole page — real errors are still logged.
+// instead of 500ing the whole page: real errors are still logged.
 function isMissingSchemaError(error: { code?: string } | null): boolean {
   return error?.code === "PGRST205" || error?.code === "42P01";
 }
 
 // `runs_with_spots` is deliberately not security_invoker (see its
-// definition), so it returns every run regardless of RLS — including ones
+// definition), so it returns every run regardless of RLS: including ones
 // flagged `visible_to_email` for private testers (e.g. a QR/bib scan dry
 // run). That gate has to be enforced here instead: everyone sees public
 // runs, but a `visible_to_email` run only shows for one of its listed

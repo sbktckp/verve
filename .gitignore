@@ -43,3 +43,6 @@ supabase/.temp/
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+
+# Written by `next dev` for AI coding agents; kept local only.
+AGENTS.md

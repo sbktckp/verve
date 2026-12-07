@@ -6,7 +6,7 @@ import { getRazorpay } from "@/lib/razorpay";
 import { fulfillRazorpayOrder } from "@/lib/payments/fulfillOrder";
 
 // Backfills any captured Razorpay payment that never turned into a
-// registration — the exact gap the webhook now closes going forward, but
+// registration: the exact gap the webhook now closes going forward, but
 // this sweeps up anything captured before the webhook existed, or any
 // payment the webhook itself somehow missed (e.g. it was misconfigured for
 // a stretch). Walks Razorpay's own payment history directly, so it's the

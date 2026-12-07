@@ -9,7 +9,7 @@ function getClient() {
   return client;
 }
 
-// Single reusable send path — every transactional email (ticket
+// Single reusable send path: every transactional email (ticket
 // confirmations, announcement broadcasts, payment receipts, ...) goes
 // through this rather than each caller touching Resend directly.
 export async function sendEmail({
@@ -26,7 +26,7 @@ export async function sendEmail({
   html: string;
 }) {
   if (!process.env.RESEND_API_KEY) {
-    console.warn("RESEND_API_KEY not set — skipping email send:", subject);
+    console.warn("RESEND_API_KEY not set, skipping email send:", subject);
     return;
   }
   const { error } = await getClient().emails.send({

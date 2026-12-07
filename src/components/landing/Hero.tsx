@@ -49,7 +49,7 @@ export default function Hero() {
     target: sectionRef,
     offset: ["start start", "end start"],
   });
-  // Content eases up and fades as the hero scrolls out — a cheap but
+  // Content eases up and fades as the hero scrolls out: a cheap but
   // effective parallax that makes the section feel alive, not static.
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -80]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
@@ -62,7 +62,7 @@ export default function Hero() {
     >
       <GrainOverlay />
 
-      {/* faint oversized sunburst, upper-right — spins on its own and also
+      {/* faint oversized sunburst, upper-right: spins on its own and also
           tracks scroll so it feels tied to the page, not just decorative */}
       <motion.div
         style={{ rotate: sunburstRotate }}

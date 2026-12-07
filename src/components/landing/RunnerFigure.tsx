@@ -33,10 +33,10 @@ const FOOT_REACH = 10;
 // rather than dragged.
 const THIGH: number[] = [20, 6, -10, -26, -34, -18, 10, 24, 20];
 const FOLD: number[] = [8, 4, 2, 18, 68, 72, 45, 18, 8];
-// Single-segment arm swing, phased to lead the opposite-side leg — slightly
+// Single-segment arm swing, phased to lead the opposite-side leg: slightly
 // wider amplitude than the leg cycle reads more natural at running cadence.
 const ARM: number[] = [-30, -14, 6, 24, 34, 24, 6, -18, -30];
-// Non-uniform timing: stance is brisk, swing recovery lingers a touch —
+// Non-uniform timing: stance is brisk, swing recovery lingers a touch,
 // matches how a real stride actually spends its time, not a metronome.
 const TIMES = [0, 0.09, 0.19, 0.32, 0.5, 0.64, 0.77, 0.9, 1];
 
@@ -88,7 +88,7 @@ function buildArm(shoulder: { x: number; y: number }, armCycle: number[]) {
  * A stylized running silhouette. Each keyframe is computed via forward
  * kinematics (hip -> knee -> ankle, shoulder -> hand) so joints stay
  * connected by construction, then handed to Framer Motion as literal
- * coordinate keyframes — cheaper and far less fiddly than nested rotating
+ * coordinate keyframes: cheaper and far less fiddly than nested rotating
  * groups with CSS transform-origins. `phase` staggers multiple figures into
  * a believable pack; the back leg/arm reuse the same cycle rotated by half a
  * stride rather than a hand-mirrored duplicate.
@@ -120,7 +120,7 @@ export default function RunnerFigure({
 
   return (
     <svg viewBox="0 0 130 180" className={className} fill="none">
-      {/* fixed ground shadow — stays put while the body bobs above it */}
+      {/* fixed ground shadow: stays put while the body bobs above it */}
       <motion.ellipse
         cx={62}
         cy={171}
@@ -179,7 +179,7 @@ export default function RunnerFigure({
           opacity={0.5}
         />
 
-        {/* back arm — paired in-phase with the front leg */}
+        {/* back arm: paired in-phase with the front leg */}
         <motion.line
           x1={SHOULDER.x}
           y1={SHOULDER.y}
@@ -214,7 +214,7 @@ export default function RunnerFigure({
         {ponytail && (
           // Attaches at the back of the head (the runner faces +x, so the
           // occiput sits toward smaller x) and trails behind and below,
-          // swinging gently with the stride — never crossing in front of
+          // swinging gently with the stride: never crossing in front of
           // the face.
           <motion.path
             initial={{ d: "M55 24 Q42 30 45 48 Q46 58 40 64" }}
@@ -292,7 +292,7 @@ export default function RunnerFigure({
           fill={color}
         />
 
-        {/* front arm — paired in-phase with the back leg */}
+        {/* front arm: paired in-phase with the back leg */}
         <motion.line
           x1={SHOULDER.x}
           y1={SHOULDER.y}

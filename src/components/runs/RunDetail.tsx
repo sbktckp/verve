@@ -70,7 +70,7 @@ function isApplePlatform() {
 }
 
 // One stop on the route (start or turf session), with its own "Directions"
-// link — Google Maps opens the native app on phones and the web on desktop.
+// link: Google Maps opens the native app on phones and the web on desktop.
 function LocationRow({
   icon: Icon,
   kicker,

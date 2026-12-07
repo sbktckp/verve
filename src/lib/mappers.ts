@@ -8,7 +8,7 @@ import type {
 } from "./types";
 import { formatPace, paceSecPerKm } from "./stats";
 
-// Row shapes as they come back from Supabase (snake_case) — kept minimal,
+// Row shapes as they come back from Supabase (snake_case): kept minimal,
 // only the columns each mapper actually reads.
 
 export type PriceTier = {
@@ -51,7 +51,7 @@ export type RunRow = {
   date_tba?: boolean | null;
 };
 
-// Ticket price steps up automatically as spots fill — e.g. early bird for
+// Ticket price steps up automatically as spots fill: e.g. early bird for
 // the first 30, then normal, then last-minute. Falls back to the flat
 // fee_inr for runs with no tiers set.
 export function currentFee(row: RunRow): number {

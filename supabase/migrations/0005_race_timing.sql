@@ -1,5 +1,5 @@
 -- Server-authoritative race timing: only an admin's scan (via RLS below)
--- can ever write these — a runner's own client has no update policy on
+-- can ever write these: a runner's own client has no update policy on
 -- registrations at all, so there is no path for them to move their own
 -- start/finish time regardless of their connection.
 alter table public.registrations

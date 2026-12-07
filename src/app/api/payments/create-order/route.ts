@@ -118,7 +118,7 @@ export async function POST(request: Request) {
 
   // Amount comes from the reserved hold, never from the client, so a
   // tampered request can't buy a ₹1 order for a ₹500 run. Razorpay also
-  // rejects orders under 100 paise — guard it here for a clean error.
+  // rejects orders under 100 paise: guard it here for a clean error.
   const amountPaise = hold.fee * 100;
   if (amountPaise < 100) {
     return NextResponse.json(

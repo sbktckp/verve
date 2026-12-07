@@ -18,7 +18,7 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // setAll called from a Server Component — ignore, proxy.ts
+            // setAll called from a Server Component: ignore, proxy.ts
             // refreshes the session cookie on every request instead.
           }
         },

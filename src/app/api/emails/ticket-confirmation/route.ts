@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   try {
     await sendEmail({ to: user.email, subject, html });
   } catch (error) {
-    // Email delivery is best-effort — the registration itself already
+    // Email delivery is best-effort: the registration itself already
     // succeeded, so don't fail the request over a mail provider hiccup.
     console.error("Failed to send ticket confirmation email:", error);
   }
