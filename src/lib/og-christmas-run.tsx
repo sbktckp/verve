@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
 import type { Run } from "@/lib/types";
+import { formatRunDate } from "@/lib/format";
 
 const PINE = "#1f5c3a";
 const PINE_DARK = "#123322";
@@ -18,7 +19,7 @@ function seeded(i: number) {
 }
 
 // Link preview for the festive duo run. Never shows the hidden price tier,
-// the placeholder date, or any name for the run.
+// a placeholder date (date_tba), or any name for the run.
 export async function renderChristmasRunOg(run: Run | null) {
   const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
   const display = antonData ? "Anton" : "sans-serif";
@@ -187,6 +188,23 @@ export async function renderChristmasRunOg(run: Run | null) {
             <div style={{ display: "flex", color: CREAM, fontSize: 30, letterSpacing: 1 }}>
               {status}
             </div>
+            {run && !run.dateTba && (
+              <div
+                style={{
+                  display: "flex",
+                  marginLeft: 8,
+                  padding: "4px 14px",
+                  borderRadius: 9999,
+                  background: CREAM,
+                  color: PINE_DARK,
+                  fontSize: 26,
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                }}
+              >
+                {formatRunDate(run.date)}
+              </div>
+            )}
           </div>
 
           <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
