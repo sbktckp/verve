@@ -12,9 +12,9 @@ create policy "Authenticated users can check the admin list"
   to authenticated
   using (true);
 
-insert into public.admins (email) values
-  ('patilsmit2006@gmail.com'),
-  ('admin2@example.com');
+-- Admin emails are not committed. Add each admin once in the Supabase SQL
+-- editor:  insert into public.admins (email) values ('you@example.com');
+-- and list the same addresses in the ADMIN_EMAILS environment variable.
 
 create function public.is_admin()
 returns boolean

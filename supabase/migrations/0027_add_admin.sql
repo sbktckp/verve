@@ -1,3 +1,3 @@
-insert into public.admins (email) values
-  ('admin3@example.com')
-on conflict (email) do nothing;
+-- Originally added one more admin. Admin emails are no longer committed:
+-- see the note in 0004_admin.sql for how to add an admin.
+select 1;

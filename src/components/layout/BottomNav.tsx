@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { Home, CalendarDays, Users, Images, Info, ShieldCheck } from "lucide-react";
 import { clsx } from "clsx";
 import { motion } from "framer-motion";
-import { useAuth } from "@/lib/store";
-import { ADMIN_EMAILS } from "@/lib/admin";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import { CHRISTMAS } from "@/lib/festive";
 
 const baseItems = [
@@ -19,8 +18,7 @@ const baseItems = [
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email);
+  const isAdmin = useIsAdmin();
   const items = isAdmin
     ? [...baseItems, { href: "/admin", label: "Admin", icon: ShieldCheck }]
     : baseItems;
