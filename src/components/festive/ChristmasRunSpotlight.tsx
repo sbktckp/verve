@@ -3,7 +3,7 @@ import { isUpcomingRun } from "@/lib/mappers";
 import { isChristmasRun } from "@/lib/christmasRun";
 import ChristmasFeaturedCard from "./ChristmasFeaturedCard";
 
-/** Homepage spotlight for the Jingle Run, right under the hero. */
+/** Homepage spotlight for the Christmas run, right under the hero. */
 export default async function ChristmasRunSpotlight() {
   const run = (await getRuns()).find(
     (r) =>

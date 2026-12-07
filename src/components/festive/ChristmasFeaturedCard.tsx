@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
-import { formatRunDateLong } from "@/lib/format";
+import { runDateLabel } from "@/lib/format";
 import { CHRISTMAS_PERKS } from "@/lib/christmasRun";
 import XmasRunArt from "./XmasRunArt";
 import { OpensClock, SpotsMeter } from "./ChristmasRunPanel";
 
-/** Featured card for the Jingle Run: art, opening clock, duo price, seats, perks. */
+/** Featured card for the Christmas run: art, opening clock, duo price, seats, perks. */
 export default function ChristmasFeaturedCard({ run }: { run: Run }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -31,15 +31,24 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
         <span className="snowcap" />
         <div className="relative min-h-56 lg:min-h-[320px]">
           <XmasRunArt dense className="transition-transform duration-700 ease-out group-hover:scale-105" />
-          <div className="relative flex h-full flex-col justify-center p-6 sm:p-8">
-            <span className="w-fit rounded-full bg-gold px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
-              🎄 Christmas special · duo ticket
-            </span>
-            <h2 className="text-shimmer mt-3 font-display text-5xl leading-[0.9] tracking-tight text-cream sm:text-7xl">
+          {/* text sits in the clear sky above the tree line */}
+          <div className="relative flex h-full flex-col p-6 pb-24 sm:p-8 sm:pb-28">
+            <div className="flex flex-wrap gap-1.5">
+              <span className="rounded-full bg-gold px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-md shadow-ink/20">
+                🎄 Festive special
+              </span>
+              <span className="rounded-full bg-cream/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-cream ring-1 ring-cream/25 backdrop-blur-sm">
+                Duo ticket · 2 runners
+              </span>
+            </div>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.3em] text-cream/60">
+              Verve&apos;s festive run
+            </p>
+            <h2 className="text-shimmer mt-1 font-display text-5xl leading-none tracking-tight text-cream drop-shadow-[0_4px_14px_rgb(0_0_0/0.35)] sm:text-6xl">
               {run.title}
             </h2>
-            <p className="mt-2 text-sm font-semibold text-cream/80">
-              One ticket, you + your plus-one.
+            <p className="mt-2 max-w-xs text-sm leading-snug text-cream/80">
+              Name drops soon. One ticket covers you and your plus-one.
             </p>
           </div>
         </div>
@@ -86,7 +95,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-cream/60">
             <span className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-gold" /> {formatRunDateLong(run.date)}
+              <Calendar className="h-3.5 w-3.5 text-gold" /> {runDateLabel(run, true)}
             </span>
             <span className="flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-gold" /> {run.location}

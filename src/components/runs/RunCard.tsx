@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin, Users, Zap } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDate } from "@/lib/format";
+import { DATE_TBA_LABEL } from "@/lib/format";
 import MoviePerk from "@/components/runs/MoviePerk";
 import XmasRunArt from "@/components/festive/XmasRunArt";
 import { isChristmasRun } from "@/lib/christmasRun";
@@ -107,7 +108,11 @@ export default function RunCard({ run }: { run: Run }) {
         </div>
 
         <p className="mt-1.5 text-sm font-medium text-brick">
-          {formatRunDate(run.date)} · {run.time}
+          {run.dateTba
+            ? /announced soon/i.test(run.time)
+              ? "Date & time announced soon"
+              : `${DATE_TBA_LABEL} · ${run.time}`
+            : `${formatRunDate(run.date)} · ${run.time}`}
         </p>
         {run.collaborator && (
           <p className="mt-0.5 text-xs font-semibold text-ink/60">

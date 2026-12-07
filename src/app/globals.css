@@ -297,6 +297,9 @@ body {
     currentColor 60%
   );
   background-size: 200% 100%;
+  /* background-clip only paints inside the box: with tight display
+     leading the glyph tops would be cut off, so give them room. */
+  padding-block: 0.12em 0.04em;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

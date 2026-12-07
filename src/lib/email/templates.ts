@@ -133,7 +133,7 @@ export function ticketConfirmationEmail(run: Run, bibNumber: string) {
       ${paragraph(`Your spot for <strong>${run.title}</strong> is officially secured. Certified runner era starts now.`)}
       ${detailTable([
         ["Bib number", bibNumber],
-        ["Date", run.date],
+        ["Date", run.dateTba ? "Announced soon" : run.date],
         ["Time", run.time],
         ["Location", run.location],
       ])}
@@ -174,7 +174,7 @@ export function duoPairedEmail(
       ${detailTable([
         ["Your bib", bibNumber],
         [`${partner}'s bib`, partnerBib],
-        ["Date", run.date],
+        ["Date", run.dateTba ? "Announced soon" : run.date],
         ["Time", run.time],
         ["Location", run.location],
       ])}
@@ -197,7 +197,7 @@ export function paymentReceiptEmail(run: Run, amountInr: number) {
       ${detailTable([
         ["Amount paid", `₹${amountInr}`],
         ["Run", run.title],
-        ["Date", run.date],
+        ["Date", run.dateTba ? "Announced soon" : run.date],
       ])}
       `
     ),

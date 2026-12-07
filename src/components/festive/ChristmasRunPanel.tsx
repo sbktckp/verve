@@ -111,7 +111,7 @@ export function SpotsMeter({ run, dark = false }: { run: Run; dark?: boolean }) 
   );
 }
 
-/** The festive block on the Jingle Run page: countdown, price hint, seats, perks. */
+/** The festive block on the Christmas run page: countdown, price hint, seats, perks. */
 export default function ChristmasRunPanel({ run }: { run: Run }) {
   const opensAt = run.registrationOpensAt;
   const now = useNow(!!opensAt);

@@ -14,7 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { formatRunDate } from "@/lib/format";
+import { runDateLabel } from "@/lib/format";
 import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
 import CheckoutModal from "@/components/runs/CheckoutModal";
@@ -259,7 +259,7 @@ export default function RunDetail({
         <div className="relative mx-auto w-full max-w-3xl pl-16 pr-6 text-cream sm:px-8">
           {xmas && (
             <span className="mr-2 rounded-full bg-gold px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
-              🎄 Christmas special
+              🎄 Festive special
             </span>
           )}
           <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink empty:hidden">
@@ -308,7 +308,7 @@ export default function RunDetail({
             that's already in the viewport on mount. */}
         <CollabPoster run={run} />
         <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-4">
-          <DetailStat icon={Calendar} label="Date" value={formatRunDate(run.date)} />
+          <DetailStat icon={Calendar} label="Date" value={run.dateTba ? "Announced soon" : runDateLabel(run)} />
           <DetailStat icon={Zap} label="Time" value={run.time} />
           <DetailStat
             icon={Users}
@@ -534,7 +534,7 @@ export default function RunDetail({
             href={`mailto:patilsmit2006@gmail.com?subject=${encodeURIComponent(
               `Payment issue - ${run.title}`
             )}&body=${encodeURIComponent(
-              `Hi,\n\nI'm having a payment-related issue with this run (e.g. money deducted but no ticket received).\n\nRun: ${run.title}\nDate: ${run.date}\n\nDetails:\n`
+              `Hi,\n\nI'm having a payment-related issue with this run (e.g. money deducted but no ticket received).\n\nRun: ${run.title}\nDate: ${runDateLabel(run)}\n\nDetails:\n`
             )}`}
             className="text-xs font-semibold text-ink/50 underline underline-offset-4 hover:text-brick"
           >

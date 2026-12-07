@@ -12,7 +12,7 @@ const BAUBLES: [number, number, string, number, number][] = [
 ];
 
 /**
- * Pure CSS/SVG Christmas artwork for the Jingle Run: pine gradient, swaying
+ * Pure CSS/SVG Christmas artwork for the Christmas run: pine gradient, swaying
  * baubles, drifting flakes, a tree line and a snowbank. Fills its parent.
  */
 export default function XmasRunArt({

@@ -35,6 +35,7 @@ export type Run = {
   collaborator: string | null; // partner org, shown as "in collaboration with"
   requiresDetails: boolean; // registration asks for name, roll no., phone, hostel
   pairOnly: boolean; // duo tickets: one payment registers the runner + a plus-one
+  dateTba: boolean; // date not set yet: `date` is a placeholder, never show it
 };
 
 export type EventMeta = {

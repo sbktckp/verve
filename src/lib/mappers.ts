@@ -48,6 +48,7 @@ export type RunRow = {
   collaborator?: string | null;
   requires_details?: boolean | null;
   pair_only?: boolean | null;
+  date_tba?: boolean | null;
 };
 
 // Ticket price steps up automatically as spots fill — e.g. early bird for
@@ -193,6 +194,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     collaborator: row.collaborator ?? null,
     requiresDetails: row.requires_details ?? false,
     pairOnly: row.pair_only ?? false,
+    dateTba: row.date_tba ?? false,
   };
 }
 

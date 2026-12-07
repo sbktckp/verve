@@ -4,7 +4,7 @@ import path from "node:path";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
 import { getRun } from "@/lib/supabase/queries";
 import { renderTurfSocialOg } from "@/lib/og-turf-social";
-import { renderJingleRunOg } from "@/lib/og-jingle-run";
+import { renderChristmasRunOg } from "@/lib/og-christmas-run";
 import { CHRISTMAS_RUN_ID } from "@/lib/christmasRun";
 
 export const alt = "Verve Run Club";
@@ -43,7 +43,7 @@ export default async function Image({
 }) {
   const { id } = await params;
   if (id === "verve-turf-social-2") return renderTurfSocialOg();
-  if (id === CHRISTMAS_RUN_ID) return renderJingleRunOg();
+  if (id === CHRISTMAS_RUN_ID) return renderChristmasRunOg();
   // The poster is 2:1, so it gets a pre-cropped 1200x630 copy for previews.
   if (id === "mental-health-awareness-run") {
     const file = await readFile(

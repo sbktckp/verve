@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
-import { formatRunDateLong } from "@/lib/format";
+import { runDateLabel } from "@/lib/format";
 import MoviePerk from "@/components/runs/MoviePerk";
 import ChristmasFeaturedCard from "@/components/festive/ChristmasFeaturedCard";
 import { isChristmasRun } from "@/lib/christmasRun";
@@ -76,7 +76,7 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
           <div className="space-y-1.5 text-sm text-cream/80">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 shrink-0 text-amber-300" />
-              {formatRunDateLong(run.date)}
+              {runDateLabel(run, true)}
             </div>
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0 text-amber-300" />

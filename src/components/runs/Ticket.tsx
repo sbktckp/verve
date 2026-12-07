@@ -7,7 +7,7 @@ import QRCode from "qrcode";
 import Sunburst from "@/components/ui/Sunburst";
 import { useRegistrations } from "@/lib/store";
 import type { Run } from "@/lib/types";
-import { formatRunDateLong } from "@/lib/format";
+import { runDateLabel } from "@/lib/format";
 
 export default function Ticket({
   run,
@@ -56,7 +56,7 @@ export default function Ticket({
       <div className="grid grid-cols-2 gap-4 p-5 text-sm">
         <Info label="Runner" value={runnerName} />
         <Info label="Bib No." value={bibNumber} />
-        <Info label="Date" value={formatRunDateLong(run.date)} />
+        <Info label="Date" value={runDateLabel(run, true)} />
         <Info label="Time" value={run.time} />
         {distanceKm > 0 && <Info label="Distance" value={`${distanceKm} km`} />}
         <Info label="Location" value={run.location} className="col-span-2" />

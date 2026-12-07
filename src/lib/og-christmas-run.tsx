@@ -7,8 +7,8 @@ const GOLD = "#e0b14a";
 const CREAM = "#f0e4cc";
 const RED = "#c8102e";
 
-// Link preview for the Jingle Run. Never mentions the hidden ₹249 tier.
-export async function renderJingleRunOg() {
+// Link preview for the Christmas run (name not out yet). Never mentions the hidden ₹249 tier.
+export async function renderChristmasRunOg() {
   const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
   const fontFamily = antonData ? "Anton" : "sans-serif";
   const baubles: [number, number, string, number][] = [
@@ -94,7 +94,7 @@ export async function renderJingleRunOg() {
                 textTransform: "uppercase",
               }}
             >
-              Verve Run Club · Christmas special
+              Verve Run Club · Festive special
             </div>
           </div>
           <div
@@ -109,7 +109,7 @@ export async function renderJingleRunOg() {
               textShadow: "0 8px 24px rgba(0,0,0,0.35)",
             }}
           >
-            The Jingle Run
+            Coming Soon
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 26 }}>
             <div

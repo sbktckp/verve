@@ -28,8 +28,9 @@ function runJsonLd(run: Run) {
   const tba = run.location.toLowerCase().includes("announced soon");
   return {
     "@context": "https://schema.org",
+    // No date yet: leave the event out rather than publish a placeholder.
     "@graph": [
-      {
+      run.dateTba ? null : {
         "@type": "SportsEvent",
         "@id": `${url}#event`,
         name: run.title,
@@ -83,7 +84,7 @@ function runJsonLd(run: Run) {
           { "@type": "ListItem", position: 3, name: run.title, item: url },
         ],
       },
-    ],
+    ].filter(Boolean),
   };
 }
 
