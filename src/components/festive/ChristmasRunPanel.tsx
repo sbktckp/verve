@@ -52,7 +52,7 @@ export function OpensClock({
           className={
             compact
               ? "flex min-w-11 flex-col items-center rounded-lg bg-cream/10 px-2 py-1 ring-1 ring-cream/15"
-              : "flex min-w-16 flex-col items-center rounded-xl bg-ink/30 px-3 py-2 ring-1 ring-gold/30"
+              : "flex min-w-16 flex-col items-center rounded-xl bg-ink/35 px-3 py-2 ring-1 ring-gold/40"
           }
         >
           <span className="relative h-[1em] overflow-hidden font-display text-2xl leading-none tabular-nums text-cream sm:text-3xl">
@@ -93,19 +93,35 @@ export function SpotsMeter({ run, dark = false }: { run: Run; dark?: boolean }) 
           </p>
         )}
       </div>
-      <div
-        className={
-          dark
-            ? "mt-2 h-2.5 overflow-hidden rounded-full bg-cream/10"
-            : "mt-2 h-2.5 overflow-hidden rounded-full bg-ink/10"
-        }
-      >
-        <motion.div
-          className="candy-cane h-full rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${Math.max(pct, 2)}%` }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        />
+      {/* Santa's sleigh rides the tip of the meter */}
+      <div className="relative mt-6">
+        <div
+          className={
+            dark
+              ? "h-2.5 overflow-hidden rounded-full bg-cream/10"
+              : "h-2.5 overflow-hidden rounded-full bg-ink/10"
+          }
+        >
+          <motion.div
+            className="candy-cane h-full rounded-full"
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.max(pct, 2)}%` }}
+            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          />
+        </div>
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute -top-[1.35rem] text-2xl"
+          style={{ x: "-50%" }}
+          initial={{ left: "0%" }}
+          animate={{ left: `${Math.min(Math.max(pct, 3), 97)}%`, y: [0, -2, 0] }}
+          transition={{
+            left: { duration: 1, ease: [0.16, 1, 0.3, 1] },
+            y: { duration: 1.2, repeat: Infinity, ease: "easeInOut" },
+          }}
+        >
+          🛷
+        </motion.span>
       </div>
     </div>
   );
@@ -119,7 +135,7 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
   const soldOut = run.spotsTaken >= run.spotsTotal;
 
   return (
-    <div className="relative mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-pine p-4 text-cream shadow-[6px_6px_0_0_var(--color-ink)] sm:p-5">
+    <div className="relative mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-xmas p-4 text-cream shadow-[6px_6px_0_0_var(--color-pine)] sm:p-5">
       <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gold/20 blur-3xl" />
       <Snowflake
         spin

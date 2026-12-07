@@ -6,6 +6,14 @@ import Avatar from "@/components/ui/Avatar";
 import { useAuth } from "@/lib/store";
 import type { LeaderboardEntry } from "@/lib/types";
 import { compareOverall, formatPace, rankEntries } from "@/lib/stats";
+import { CHRISTMAS } from "@/lib/festive";
+
+// Festive podium: Santa leads the sleigh, then the reindeer and the snowman.
+const XMAS_RANK: Record<number, { icon: string; tag: string }> = {
+  1: { icon: "🎅", tag: "Top of the nice list" },
+  2: { icon: "🦌", tag: "Lead reindeer" },
+  3: { icon: "⛄", tag: "Frosty finisher" },
+};
 
 const RANK_ACCENT: Record<number, string> = {
   1: "text-brick",
@@ -40,18 +48,28 @@ export default function LeaderboardList({
     <div className="space-y-2">
       {ranked.map(({ item: entry, rank }) => {
         const displayName = entry.isYou && user ? user.name : entry.name;
+        const xr = CHRISTMAS ? XMAS_RANK[rank] : undefined;
         return (
           <div
             key={entry.id}
             className={clsx(
-              "flex items-center gap-3 rounded-2xl border p-3.5",
+              "flex items-center gap-3 rounded-2xl border p-3.5 transition-transform duration-300",
+              CHRISTMAS && "hover:-translate-y-0.5 hover:rotate-[-0.3deg]",
               entry.isYou
-                ? "border-brick/30 bg-brick/5"
-                : "border-ink/10 bg-white/60"
+                ? CHRISTMAS
+                  ? "border-xmas/40 bg-xmas/5"
+                  : "border-brick/30 bg-brick/5"
+                : xr && rank === 1
+                  ? "border-2 border-ink bg-cream shadow-[4px_4px_0_0_var(--color-xmas)]"
+                  : "border-ink/10 bg-white/60"
             )}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center">
-              {rank === 1 ? (
+              {xr ? (
+                <span className="gift-wobble text-2xl" aria-label={`Rank ${rank}`}>
+                  {xr.icon}
+                </span>
+              ) : rank === 1 ? (
                 <Sunburst spikes={12} className="h-6 w-6 text-brick" />
               ) : (
                 <span
@@ -75,9 +93,12 @@ export default function LeaderboardList({
               <p className="truncate text-sm font-semibold text-ink">
                 {displayName}
                 {entry.isYou && (
-                  <span className="ml-1.5 text-xs font-normal text-brick">(you)</span>
+                  <span className={clsx("ml-1.5 text-xs font-normal", CHRISTMAS ? "text-xmas" : "text-brick")}>(you)</span>
                 )}
               </p>
+              {xr && (
+                <p className="text-[10px] font-bold uppercase tracking-widest text-xmas">{xr.tag}</p>
+              )}
               <p className="text-xs text-ink/45">
                 {entry.runsAttended} runs
                 {entry.paceSecPerKm !== null &&

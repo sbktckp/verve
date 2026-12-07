@@ -8,6 +8,8 @@ import Sunburst from "@/components/ui/Sunburst";
 import { useRegistrations } from "@/lib/store";
 import type { Run } from "@/lib/types";
 import { runDateLabel } from "@/lib/format";
+import { CHRISTMAS } from "@/lib/festive";
+import HollySprig from "@/components/festive/HollySprig";
 
 export default function Ticket({
   run,
@@ -33,10 +35,33 @@ export default function Ticket({
   const needsDistance = run.distanceKm === 0 && !chosenDistanceKm;
   const distanceKm = chosenDistanceKm ?? run.distanceKm;
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-ink text-cream shadow-xl">
-      <div className="flex items-center justify-between gap-3 border-b border-dashed border-cream/25 p-5">
+    <div className="relative">
+    {CHRISTMAS && <div aria-hidden className="snowcap" />}
+    <div
+      className={
+        CHRISTMAS
+          ? "relative overflow-hidden rounded-2xl bg-gradient-to-br from-xmas-dark via-[#5a0916] to-ink text-cream shadow-xl shadow-xmas/25"
+          : "relative overflow-hidden rounded-2xl bg-ink text-cream shadow-xl"
+      }
+    >
+      {CHRISTMAS && (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[5.5rem]">
+          {[12, 34, 58, 77, 91, 22, 66].map((left, i) => (
+            <span
+              key={i}
+              className="twinkle absolute text-gold/60"
+              style={{ left: `${left}%`, top: `${8 + ((i * 29) % 80)}%`, fontSize: `${7 + (i % 3) * 3}px`, animationDelay: `${i * 0.4}s` }}
+            >
+              ✦
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="relative flex items-center justify-between gap-3 border-b border-dashed border-cream/25 p-5">
         <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-emerald-400">
+          <p
+            className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest ${CHRISTMAS ? "text-gold" : "text-emerald-400"}`}
+          >
             <CheckCircle2 className="h-3.5 w-3.5" />
             {checkedInAt
               ? `Checked in · ${new Date(checkedInAt).toLocaleTimeString("en-IN", {
@@ -50,10 +75,21 @@ export default function Ticket({
             {run.title}
           </h3>
         </div>
-        <Sunburst spikes={12} className="h-10 w-10 shrink-0 text-brick" />
+        {CHRISTMAS ? (
+          <div className="flex shrink-0 flex-col items-center gap-1">
+            <HollySprig className="h-7 w-12" />
+            {run.pairOnly && (
+              <span className="rotate-[-4deg] rounded-md border-2 border-dashed border-gold px-2 py-0.5 font-display text-sm tracking-widest text-gold">
+                ADMIT 2
+              </span>
+            )}
+          </div>
+        ) : (
+          <Sunburst spikes={12} className="h-10 w-10 shrink-0 text-brick" />
+        )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4 p-5 text-sm">
+      <div className="relative grid grid-cols-2 gap-4 p-5 text-sm">
         <Info label="Runner" value={runnerName} />
         <Info label="Bib No." value={bibNumber} />
         <Info label="Date" value={runDateLabel(run, true)} />
@@ -91,6 +127,7 @@ export default function Ticket({
         </p>
         {!needsDistance && <TicketQr registrationId={registrationId} />}
       </div>
+    </div>
     </div>
   );
 }

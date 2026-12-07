@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CreditCard, ShieldCheck, X } from "lucide-react";
@@ -9,6 +9,9 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import type { Run } from "@/lib/types";
 import type { DuoPartner } from "@/components/runs/DuoPartner";
+import GiftBox from "@/components/festive/GiftBox";
+import { confetti } from "@/lib/confetti";
+import { CHRISTMAS } from "@/lib/festive";
 
 type Registration = {
   id: string;
@@ -58,6 +61,17 @@ export default function CheckoutModal({
   const [error, setError] = useState<string | null>(null);
   const [scriptReady, setScriptReady] = useState(false);
   const [lockedOrder, setLockedOrder] = useState<Order | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Payment landed: pop the present and throw confetti.
+  useEffect(() => {
+    if (step !== "success") return;
+    const r = cardRef.current?.getBoundingClientRect();
+    const x = r ? r.left + r.width / 2 : undefined;
+    const y = r ? r.top + r.height / 2 : undefined;
+    const id = setTimeout(() => confetti({ x, y, count: 110, spread: 340 }), 250);
+    return () => clearTimeout(id);
+  }, [step]);
 
   async function pay() {
     setError(null);
@@ -102,7 +116,7 @@ export default function CheckoutModal({
         name: "Verve Run Club",
         description: run.title,
         prefill: { name: order.userName, email: order.userEmail },
-        theme: { color: "#b23226" },
+        theme: { color: CHRISTMAS ? "#c8102e" : "#b23226" },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -143,7 +157,7 @@ export default function CheckoutModal({
                   finishedAt: row.finished_at,
                   chosenDistanceKm: row.chosen_distance_km ?? null,
                 }),
-              900
+              CHRISTMAS ? 1500 : 900
             );
           } catch (e) {
             setError(e instanceof Error ? e.message : "Payment verification failed");
@@ -182,8 +196,10 @@ export default function CheckoutModal({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
-          className="w-full max-w-sm rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
+          ref={cardRef}
+          className="relative w-full max-w-sm overflow-hidden rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
         >
+          {CHRISTMAS && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-2" />}
           <AnimatePresence mode="wait">
             {step === "review" && (
               <motion.div
@@ -221,8 +237,16 @@ export default function CheckoutModal({
                         : "Registration fee"}
                     </p>
                   </div>
-                  <p className="font-display text-2xl text-brick">₹{run.feeInr}</p>
+                  <p className={CHRISTMAS ? "font-display text-2xl text-xmas" : "font-display text-2xl text-brick"}>
+                    ₹{run.feeInr}
+                  </p>
                 </div>
+                {CHRISTMAS && (
+                  <p className="mt-3 flex items-center gap-2 rounded-xl bg-pine/10 px-3 py-2 text-xs font-semibold text-pine">
+                    <span aria-hidden>🎁</span>
+                    Your ticket arrives gift-wrapped right after you pay.
+                  </p>
+                )}
 
                 {run.priceHike && (
                   <p className="mt-3 text-xs text-ink/50">
@@ -292,9 +316,18 @@ export default function CheckoutModal({
                 exit={{ opacity: 0 }}
                 className="flex flex-col items-center py-10 text-center"
               >
-                <Spinner className="h-10 w-10" />
+                {CHRISTMAS ? (
+                  <motion.div
+                    animate={{ rotate: [-8, 8, -8], y: [0, -6, 0] }}
+                    transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
+                  >
+                    <GiftBox className="h-16 w-16" />
+                  </motion.div>
+                ) : (
+                  <Spinner className="h-10 w-10" />
+                )}
                 <p className="mt-4 text-sm font-medium text-ink">
-                  Processing payment…
+                  {CHRISTMAS ? "The elves are wrapping your spot…" : "Processing payment…"}
                 </p>
                 <p className="mt-1 text-xs text-ink/50">Don&apos;t close this window</p>
               </motion.div>
@@ -307,16 +340,20 @@ export default function CheckoutModal({
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center py-10 text-center"
               >
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", bounce: 0.5 }}
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
-                >
-                  <ShieldCheck className="h-8 w-8" />
-                </motion.div>
+                {CHRISTMAS ? (
+                  <GiftPop />
+                ) : (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", bounce: 0.5 }}
+                    className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600"
+                  >
+                    <ShieldCheck className="h-8 w-8" />
+                  </motion.div>
+                )}
                 <p className="mt-4 text-sm font-semibold text-ink">
-                  Payment successful, let&apos;s gooo
+                  {CHRISTMAS ? "Paid! Merry run-mas 🎄" : "Payment successful, let's gooo"}
                 </p>
                 <p className="mt-1 text-xs text-ink/50">Generating your ticket…</p>
               </motion.div>
@@ -349,5 +386,23 @@ export default function CheckoutModal({
         </motion.div>
       </div>
     </>
+  );
+}
+
+// The present bounces in closed, then its lid pops off.
+function GiftPop() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setOpen(true), 250);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <motion.div
+      initial={{ scale: 0, rotate: -20 }}
+      animate={{ scale: 1, rotate: 0 }}
+      transition={{ type: "spring", bounce: 0.55 }}
+    >
+      <GiftBox open={open} className="h-20 w-20" />
+    </motion.div>
   );
 }

@@ -6,6 +6,8 @@ import { DATE_TBA_LABEL } from "@/lib/format";
 import MoviePerk from "@/components/runs/MoviePerk";
 import XmasRunArt from "@/components/festive/XmasRunArt";
 import { isChristmasRun } from "@/lib/christmasRun";
+import { CHRISTMAS } from "@/lib/festive";
+import { clsx } from "clsx";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -28,8 +30,25 @@ export default function RunCard({ run }: { run: Run }) {
   return (
     <Link
       href={`/runs/${run.id}`}
-      className="group block overflow-hidden rounded-2xl border border-ink/10 bg-white/50 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-brick/30 hover:shadow-xl hover:shadow-brick/10 active:translate-y-0 active:scale-[0.99]"
+      className={clsx(
+        "group relative block overflow-hidden rounded-2xl transition-all duration-300 ease-out hover:-translate-y-1.5 active:translate-y-0 active:scale-[0.99]",
+        CHRISTMAS
+          ? "border-2 border-ink bg-cream shadow-[5px_5px_0_0_var(--color-xmas)] hover:rotate-[-0.4deg] hover:shadow-[7px_7px_0_0_var(--color-xmas)]"
+          : "border border-ink/10 bg-white/50 hover:border-brick/30 hover:shadow-xl hover:shadow-brick/10"
+      )}
     >
+      {CHRISTMAS && (
+        <>
+          {/* snow dripping off the top edge and a bow on the corner */}
+          <span aria-hidden className="snowcap z-[3]" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute left-2 top-1.5 z-[4] text-2xl drop-shadow transition-transform duration-500 group-hover:rotate-[-18deg] group-hover:scale-125"
+          >
+            🎀
+          </span>
+        </>
+      )}
       <div
         className={`relative flex h-32 items-end overflow-hidden p-4 ${
           run.image.startsWith("/") || xmas
@@ -101,13 +120,18 @@ export default function RunCard({ run }: { run: Run }) {
 
       <div className="p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-display text-2xl leading-none tracking-wide text-ink transition-colors group-hover:text-brick">
+          <h3
+            className={clsx(
+              "font-display text-2xl leading-none tracking-wide text-ink transition-colors",
+              CHRISTMAS ? "group-hover:text-xmas" : "group-hover:text-brick"
+            )}
+          >
             {run.title}
           </h3>
           <ArrowUpRight className="h-5 w-5 shrink-0 -translate-x-1 translate-y-1 text-brick opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
         </div>
 
-        <p className="mt-1.5 text-sm font-medium text-brick">
+        <p className={clsx("mt-1.5 text-sm font-medium", CHRISTMAS ? "text-xmas" : "text-brick")}>
           {run.dateTba
             ? /announced soon/i.test(run.time)
               ? "Date & time announced soon"

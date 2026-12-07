@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, Loader2, MessageCircle, UserPlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Run } from "@/lib/types";
+import { confettiFrom } from "@/lib/confetti";
+import { CHRISTMAS } from "@/lib/festive";
 
 export type DuoPartner = { id: string; name: string; avatarUrl: string | null };
 
@@ -50,6 +52,7 @@ export function DuoPartnerPicker({
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   const inviteUrl =
     typeof window !== "undefined"
@@ -75,6 +78,8 @@ export function DuoPartnerPicker({
       if (data.status === "ok") {
         setState({ kind: "ok", partner: data.partner });
         onChange(data.partner);
+        // let the pair slide together first, then pop
+        setTimeout(() => confettiFrom(boxRef.current, { count: 70, spread: 240 }), 350);
       } else if (data.status === "not_found") {
         setState({ kind: "not_found", email: clean });
       } else {
@@ -101,9 +106,17 @@ export function DuoPartnerPicker({
   }
 
   return (
-    <div className="mb-4 rounded-2xl border border-ink/10 bg-white p-4">
+    <div
+      ref={boxRef}
+      className={
+        CHRISTMAS
+          ? "relative mb-4 overflow-hidden rounded-2xl border-2 border-ink bg-white p-4 shadow-[4px_4px_0_0_var(--color-pine)]"
+          : "mb-4 rounded-2xl border border-ink/10 bg-white p-4"
+      }
+    >
+      {CHRISTMAS && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-1.5" />}
       <div className="flex items-center gap-2">
-        <UserPlus className="h-4 w-4 text-brick" />
+        <UserPlus className={CHRISTMAS ? "h-4 w-4 text-xmas" : "h-4 w-4 text-brick"} />
         <p className="text-sm font-bold text-ink">Your plus-one</p>
         <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
           1 ticket = 2 runners
@@ -119,11 +132,40 @@ export function DuoPartnerPicker({
             exit={{ opacity: 0 }}
             className="mt-3 flex items-center gap-3 rounded-xl bg-pine/5 p-3 ring-1 ring-pine/20"
           >
-            <Avatar name={state.partner.name} url={state.partner.avatarUrl} />
+            {/* the two of you slide together, tied with a bow */}
+            <div className="flex shrink-0 items-center">
+              <motion.div
+                initial={{ x: -22, rotate: -12, opacity: 0 }}
+                animate={{ x: 0, rotate: 0, opacity: 1 }}
+                transition={{ type: "spring", bounce: 0.5, duration: 0.6 }}
+                className="rounded-full ring-2 ring-white"
+              >
+                <Avatar name={myName} url={null} />
+              </motion.div>
+              <motion.span
+                initial={{ scale: 0, rotate: -30 }}
+                animate={{ scale: [0, 1.5, 1], rotate: 0 }}
+                transition={{ delay: 0.3, duration: 0.5 }}
+                className="relative z-10 -mx-2 text-xl drop-shadow"
+                aria-hidden
+              >
+                {CHRISTMAS ? "🎀" : "+"}
+              </motion.span>
+              <motion.div
+                initial={{ x: 22, rotate: 12, opacity: 0 }}
+                animate={{ x: 0, rotate: 0, opacity: 1 }}
+                transition={{ type: "spring", bounce: 0.5, duration: 0.6 }}
+                className="rounded-full ring-2 ring-white"
+              >
+                <Avatar name={state.partner.name} url={state.partner.avatarUrl} />
+              </motion.div>
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-ink">{state.partner.name}</p>
+              <p className="truncate text-sm font-bold text-ink">
+                You + {state.partner.name.split(" ")[0]}
+              </p>
               <p className="flex items-center gap-1 text-xs font-semibold text-pine">
-                <Check className="h-3.5 w-3.5" /> On Verve, ready to pair
+                <Check className="h-3.5 w-3.5" /> {CHRISTMAS ? "Paired up for the sleigh ride" : "On Verve, ready to pair"}
               </p>
             </div>
             <button

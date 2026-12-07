@@ -43,6 +43,10 @@ import type { Run, RunResult } from "@/lib/types";
 import { isChristmasRun } from "@/lib/christmasRun";
 import XmasRunArt from "@/components/festive/XmasRunArt";
 import ChristmasRunPanel from "@/components/festive/ChristmasRunPanel";
+import RegistrationSteps from "@/components/festive/RegistrationSteps";
+import UnwrapReveal from "@/components/festive/UnwrapReveal";
+import AddToCalendar from "@/components/runs/AddToCalendar";
+import { CHRISTMAS } from "@/lib/festive";
 import {
   DuoPartnerNote,
   DuoPartnerPicker,
@@ -156,6 +160,39 @@ export default function RunDetail({
   const notYetOpen = useRegistrationNotYetOpen(run.registrationOpensAt);
   const registered = isRegistered(run.id);
   const myTicket = registrations.find((r) => r.runId === run.id);
+  const runUrl = `https://ververun.club/runs/${run.id}`;
+  const place = run.startLabel ?? run.location;
+  const runEvent = run.startsAt
+    ? {
+        title: `🏃 ${run.title} · Verve`,
+        start: new Date(run.startsAt),
+        durationMin: 120,
+        location: place,
+        description: "Bring your ticket QR from the Verve site for check-in.",
+        url: runUrl,
+        alarmMin: 90,
+      }
+    : null;
+  const opensEvent = run.registrationOpensAt
+    ? {
+        title: `🎟️ Registrations open: ${run.title}`,
+        start: new Date(run.registrationOpensAt),
+        durationMin: 15,
+        description: "Seats go fast. Be on the page the minute it opens.",
+        url: runUrl,
+        alarmMin: 10,
+      }
+    : null;
+  const canSignUp = !closed && !isFull && !notYetOpen;
+  const steps = [
+    { key: "signin", label: "Sign in", done: !!user },
+    ...(run.requiresDetails
+      ? [{ key: "details", label: "Details", done: !!user && !detailsInvalid }]
+      : []),
+    ...(run.pairOnly ? [{ key: "duo", label: "Plus-one", done: !!partner }] : []),
+    { key: "agree", label: "Agree", done: !!user && agreed },
+    { key: "pay", label: run.feeInr === 0 ? "Lock in" : "Pay", done: false },
+  ];
 
   async function startRegister() {
     if (!ready || notYetOpen) return;
@@ -416,6 +453,10 @@ export default function RunDetail({
                   <DuoPartnerNote registrationId={myTicket.id} />
                 )}
                 {myTicket && (
+                  <UnwrapReveal
+                    wrapped={CHRISTMAS && justRegistered}
+                    label={run.pairOnly ? "Your duo ticket is under the tree" : "Your ticket is under the tree"}
+                  >
                   <Ticket
                     run={run}
                     registrationId={myTicket.id}
@@ -426,6 +467,13 @@ export default function RunDetail({
                     finishedAt={myTicket.finishedAt}
                     chosenDistanceKm={myTicket.chosenDistanceKm}
                   />
+                  {runEvent && !closed && !myTicket.finishedAt && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <AddToCalendar event={runEvent} label="Add run to calendar" />
+                      <span className="text-xs text-ink/50">We&apos;ll nudge you 90 min before.</span>
+                    </div>
+                  )}
+                  </UnwrapReveal>
                 )}
                 {myTicket &&
                   run.requiresDetails &&
@@ -446,6 +494,16 @@ export default function RunDetail({
                 {!xmas && !isFull && !closed && run.registrationOpensAt && (
                   <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
                 )}
+                {notYetOpen && !closed && !isFull && opensEvent && (
+                  <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed border-xmas/40 bg-xmas/5 p-3">
+                    <span aria-hidden className="bell-ring text-xl">🔔</span>
+                    <p className="min-w-0 flex-1 text-xs font-semibold text-ink/70">
+                      Don&apos;t miss the drop. Set a reminder for when registrations open.
+                    </p>
+                    <AddToCalendar event={opensEvent} label="Remind me" />
+                  </div>
+                )}
+                {CHRISTMAS && canSignUp && <RegistrationSteps steps={steps} />}
                 {user && run.requiresDetails && !closed && !isFull && !notYetOpen && (
                   <RegistrationDetailsForm
                     value={{ ...details, fullName: details.fullName || user.name }}
@@ -482,6 +540,15 @@ export default function RunDetail({
                     </span>
                   </label>
                 )}
+                <div className="relative">
+                {CHRISTMAS && canSignUp && (
+                  <>
+                    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-8 z-10 w-3 bg-gradient-to-r from-[#c9952f] via-[#f3d27a] to-[#c9952f] opacity-90" />
+                    <span aria-hidden className="gift-wobble pointer-events-none absolute -top-4 left-[1.05rem] z-10 text-3xl drop-shadow">
+                      🎀
+                    </span>
+                  </>
+                )}
                 <Button
                   onClick={startRegister}
                   variant="brick"
@@ -515,6 +582,7 @@ export default function RunDetail({
                       : "Add your plus-one to continue"
                     : `Register - ₹${run.feeInr}`}
                 </Button>
+                </div>
                 {formError && !run.requiresDetails && (
                   <p role="alert" className="mt-2 text-center text-sm font-semibold text-brick">
                     {formError}
