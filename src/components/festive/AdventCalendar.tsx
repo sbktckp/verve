@@ -7,6 +7,9 @@ import { Lock, Share2, Check } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import Snowflake from "./Snowflake";
 import { ADVENT_DAYS } from "./adventDays";
+import GiftBox from "./GiftBox";
+import Link from "next/link";
+import { CHRISTMAS_RUN_ID } from "@/lib/christmasRun";
 
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
@@ -175,12 +178,24 @@ export default function AdventCalendar() {
           />
         </div>
 
-        <DetailPanel
-          className="hidden lg:block"
-          selected={selected}
-          shared={shared}
-          onShare={share}
-        />
+        {selected != null ? (
+          <DetailPanel
+            className="hidden lg:block"
+            selected={selected}
+            shared={shared}
+            onShare={share}
+          />
+        ) : (
+          now && (
+            <TodayTeaser
+              className="hidden lg:block"
+              now={now}
+              unlocked={unlocked}
+              todayOpened={opened.has(unlocked)}
+              onOpen={() => unlocked > 0 && onDoor(unlocked)}
+            />
+          )
+        )}
         </div>
 
         <div className="relative mx-auto grid w-full max-w-xl grid-cols-5 gap-2 pt-2 sm:gap-3 lg:pt-0">
@@ -342,6 +357,92 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
         {label}
       </p>
       <p className="mt-0.5 font-display text-2xl tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+/**
+ * Desktop filler beside the doors while nothing is selected: nudges to open
+ * today's door, counts down to the next one, and points at the festive run.
+ */
+function TodayTeaser({
+  now,
+  unlocked,
+  todayOpened,
+  onOpen,
+  className,
+}: {
+  now: Date;
+  unlocked: number;
+  todayOpened: boolean;
+  onOpen: () => void;
+  className?: string;
+}) {
+  const daysToXmas = Math.max(0, 25 - unlocked);
+  const ready = unlocked > 0 && !todayOpened;
+  return (
+    <div className={className}>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="mt-6 space-y-3"
+      >
+        <button
+          type="button"
+          onClick={onOpen}
+          disabled={!ready}
+          className="group relative flex w-full items-center gap-5 overflow-hidden rounded-2xl bg-cream p-5 text-left text-ink transition-transform duration-300 enabled:hover:-translate-y-0.5 disabled:cursor-default"
+        >
+          <span aria-hidden className="absolute inset-y-0 right-14 w-3 bg-gradient-to-r from-[#c9952f] via-[#f3d27a] to-[#c9952f] opacity-80" />
+          <motion.span
+            animate={ready ? { rotate: [0, -8, 8, -5, 5, 0] } : {}}
+            transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 1.4 }}
+            className="relative shrink-0"
+          >
+            <GiftBox open={!ready && unlocked > 0} className="h-16 w-16" />
+          </motion.span>
+          <span className="relative min-w-0 flex-1 pr-10">
+            <span className="block text-[11px] font-bold uppercase tracking-widest text-xmas">
+              {unlocked === 0 ? "Starts December 1" : ready ? `Day ${unlocked} is ready` : "All caught up"}
+            </span>
+            <span className="mt-0.5 block font-display text-2xl leading-tight">
+              {unlocked === 0
+                ? "The first door opens soon"
+                : ready
+                  ? "Open today's door"
+                  : `Next door in ${formatWait(msToNextUnlock(now))}`}
+            </span>
+            <span className="mt-1 block text-sm text-ink/65">
+              {ready
+                ? "A tiny challenge is waiting behind it. Tap to unwrap."
+                : "Nice. Come back at midnight to keep your streak alive."}
+            </span>
+          </span>
+        </button>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border border-cream/15 bg-cream/5 p-4">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-cream/55">
+              Till Christmas
+            </p>
+            <p className="mt-0.5 font-display text-3xl tabular-nums">
+              {daysToXmas} <span className="text-base text-cream/60">{daysToXmas === 1 ? "day" : "days"}</span>
+            </p>
+          </div>
+          <Link
+            href={unlocked <= 13 ? `/runs/${CHRISTMAS_RUN_ID}` : "/runs"}
+            className="group rounded-2xl border-2 border-gold/60 bg-xmas p-4 transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-widest text-gold">
+              {unlocked <= 13 ? "Festive duo run · 13 Dec" : "Keep the streak going"}
+            </p>
+            <p className="mt-0.5 font-display text-xl leading-tight">
+              {unlocked <= 13 ? "Grab your plus-one" : "Find your next run"} <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+            </p>
+          </Link>
+        </div>
+      </motion.div>
     </div>
   );
 }
