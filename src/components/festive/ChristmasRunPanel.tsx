@@ -167,7 +167,10 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
         <SpotsMeter run={run} dark />
       </div>
 
-      <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <p className="relative mt-4 text-[11px] font-bold uppercase tracking-[0.25em] text-cream/60">
+        Your duo ticket includes
+      </p>
+      <div className="relative mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {CHRISTMAS_PERKS.map((p, i) => (
           <motion.div
             key={p.title}
@@ -175,12 +178,15 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.07 }}
             whileHover={{ y: -3, rotate: i % 2 ? 1.5 : -1.5 }}
-            className="flex items-center gap-2.5 rounded-2xl bg-cream px-3 py-2.5 text-ink"
+            className="relative flex flex-col gap-2 overflow-hidden rounded-2xl bg-cream p-3 text-ink shadow-md shadow-ink/15"
           >
-            <span className="text-2xl">{p.emoji}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-bold leading-tight">{p.title}</span>
-              <span className="block truncate text-[11px] text-ink/55">{p.note}</span>
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brick via-gold to-pine" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink/5 text-2xl ring-1 ring-ink/10">
+              {p.emoji}
+            </span>
+            <span>
+              <span className="block text-sm font-extrabold leading-tight">{p.title}</span>
+              <span className="mt-0.5 block text-xs leading-snug text-ink/60">{p.note}</span>
             </span>
           </motion.div>
         ))}

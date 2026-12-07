@@ -17,7 +17,7 @@ export const team: TeamMember[] = [
     slug: "aditi",
     name: "Aditi Bindal",
     role: "Founder",
-    photo: "/team/aditi.webp",
+    photo: "/team/aditi-v2.webp",
     href: "https://www.instagram.com/aditi.bindall/",
     handle: "@aditi.bindall",
   },
