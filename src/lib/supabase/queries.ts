@@ -145,6 +145,20 @@ export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   );
 }
 
+/**
+ * The two headline numbers on /community (registered runners, km run
+ * together), computed the same way the page does. Used for its live
+ * link preview, so a failure degrades to nulls instead of throwing.
+ */
+export async function getCommunityStats(): Promise<{ runners: number | null; km: number | null }> {
+  const [runners, board] = await Promise.all([
+    getRunnerCount(),
+    getLeaderboard().catch(() => null),
+  ]);
+  const km = board ? board.reduce((sum, e) => sum + e.totalKm, 0) : null;
+  return { runners, km };
+}
+
 export async function getRunResults(runId: string): Promise<RunResult[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

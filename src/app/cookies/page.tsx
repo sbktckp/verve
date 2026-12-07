@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/cookies",
   title: "Cookie Policy",
   description:
     "The few cookies Verve Run Club uses, and why no cookie banner is needed.",
-  alternates: { canonical: "/cookies" },
-};
+  image: null,
+});
 
 export default function CookiesPage() {
   return (

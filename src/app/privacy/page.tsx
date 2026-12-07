@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
   description:
     "What personal data Verve Run Club collects, why, who it is shared with, and how to exercise your rights under India's DPDP Act, 2023.",
-  alternates: { canonical: "/privacy" },
-};
+  image: null,
+});
 
 export default function PrivacyPage() {
   return (

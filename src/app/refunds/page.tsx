@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/refunds",
   title: "Refund Policy",
   description:
     "When Verve Run Club events can be refunded, transferred or cancelled.",
-  alternates: { canonical: "/refunds" },
-};
+  image: null,
+});
 
 export default function RefundsPage() {
   return (

@@ -5,6 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 import { ALBUMS } from "@/lib/gallery";
 
 export const metadata: Metadata = pageMetadata({
+  image: null,
   path: "/gallery",
   title: "Run Photo Gallery",
   description:
