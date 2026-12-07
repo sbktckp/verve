@@ -1,0 +1,190 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import type { Run } from "@/lib/types";
+import { CHRISTMAS_PERKS } from "@/lib/christmasRun";
+import Snowflake from "./Snowflake";
+
+function useNow(active: boolean) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNow(Date.now());
+    if (!active) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [active]);
+  return now;
+}
+
+function split(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return [
+    Math.floor(s / 3600),
+    Math.floor((s % 3600) / 60),
+    s % 60,
+  ];
+}
+
+/** Big flip-style "registrations open in" clock. */
+export function OpensClock({
+  opensAt,
+  compact = false,
+}: {
+  opensAt: string;
+  compact?: boolean;
+}) {
+  const target = new Date(opensAt).getTime();
+  const now = useNow(true);
+  if (now === null || now >= target) return null;
+  const [h, m, s] = split(target - now);
+  const cells: [number, string][] = [
+    [h, "hrs"],
+    [m, "min"],
+    [s, "sec"],
+  ];
+  return (
+    <div className={compact ? "flex gap-1.5" : "flex gap-2"}>
+      {cells.map(([v, label]) => (
+        <div
+          key={label}
+          className={
+            compact
+              ? "flex min-w-11 flex-col items-center rounded-lg bg-cream/10 px-2 py-1 ring-1 ring-cream/15"
+              : "flex min-w-16 flex-col items-center rounded-xl bg-ink/30 px-3 py-2 ring-1 ring-gold/30"
+          }
+        >
+          <span className="relative h-[1em] overflow-hidden font-display text-2xl leading-none tabular-nums text-cream sm:text-3xl">
+            <motion.span
+              key={v}
+              initial={{ y: "-100%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="block"
+            >
+              {String(v).padStart(2, "0")}
+            </motion.span>
+          </span>
+          <span className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-gold">
+            {label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Spots-left meter: early bird seats first, then the rest. */
+export function SpotsMeter({ run, dark = false }: { run: Run; dark?: boolean }) {
+  const left = Math.max(0, run.spotsTotal - run.spotsTaken);
+  const earlyLeft = run.earlyBird ? run.tierSpotsLeft : null;
+  const pct = Math.min(100, (run.spotsTaken / run.spotsTotal) * 100);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className={dark ? "text-sm font-bold text-cream" : "text-sm font-bold text-ink"}>
+          <span className="font-display text-2xl tracking-wide">{left}</span>{" "}
+          of {run.spotsTotal} spots left
+        </p>
+        {earlyLeft != null && earlyLeft > 0 && (
+          <p className="text-xs font-bold text-gold">
+            {earlyLeft} early bird left
+          </p>
+        )}
+      </div>
+      <div
+        className={
+          dark
+            ? "mt-2 h-2.5 overflow-hidden rounded-full bg-cream/10"
+            : "mt-2 h-2.5 overflow-hidden rounded-full bg-ink/10"
+        }
+      >
+        <motion.div
+          className="candy-cane h-full rounded-full"
+          initial={{ width: 0 }}
+          animate={{ width: `${Math.max(pct, 2)}%` }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** The festive block on the Jingle Run page: countdown, price hint, seats, perks. */
+export default function ChristmasRunPanel({ run }: { run: Run }) {
+  const opensAt = run.registrationOpensAt;
+  const now = useNow(!!opensAt);
+  const notOpen = !!opensAt && (now === null || now < new Date(opensAt).getTime());
+  const soldOut = run.spotsTaken >= run.spotsTotal;
+
+  return (
+    <div className="relative mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-pine p-4 text-cream shadow-[6px_6px_0_0_var(--color-ink)] sm:p-5">
+      <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gold/20 blur-3xl" />
+      <Snowflake
+        spin
+        className="pointer-events-none absolute -bottom-8 -right-8 h-28 w-28 text-cream/[0.07]"
+      />
+
+      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            {notOpen ? "Registrations open tonight · 12:00 AM" : soldOut ? "Sold out" : run.earlyBird ? "Early bird is live" : "Registrations open"}
+          </p>
+          <p className="mt-1 font-display text-3xl leading-none tracking-wide">
+            {run.earlyBird || notOpen ? (
+              <>
+                ₹{run.feeInr}{" "}
+                <span className="align-middle text-sm font-sans font-bold tracking-normal text-cream/70">
+                  for two · early bird, first 60 seats
+                </span>
+              </>
+            ) : (
+              <>
+                ₹{run.feeInr}{" "}
+                <span className="align-middle text-sm font-sans font-bold tracking-normal text-cream/70">
+                  for two
+                </span>
+              </>
+            )}
+          </p>
+          {(run.earlyBird || notOpen) && (
+            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-cream/75">
+              <motion.span
+                animate={{ y: [0, -2, 0] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              >
+                📈
+              </motion.span>
+              Price hikes once the early bird seats are gone.
+            </p>
+          )}
+        </div>
+        {notOpen && opensAt && <OpensClock opensAt={opensAt} />}
+      </div>
+
+      <div className="relative mt-4">
+        <SpotsMeter run={run} dark />
+      </div>
+
+      <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {CHRISTMAS_PERKS.map((p, i) => (
+          <motion.div
+            key={p.title}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + i * 0.07 }}
+            whileHover={{ y: -3, rotate: i % 2 ? 1.5 : -1.5 }}
+            className="flex items-center gap-2.5 rounded-2xl bg-cream px-3 py-2.5 text-ink"
+          >
+            <span className="text-2xl">{p.emoji}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold leading-tight">{p.title}</span>
+              <span className="block truncate text-[11px] text-ink/55">{p.note}</span>
+            </span>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}

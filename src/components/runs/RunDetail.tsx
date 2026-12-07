@@ -40,6 +40,14 @@ import RegistrationDetailsForm, {
   validateDetails,
 } from "@/components/runs/RegistrationDetailsForm";
 import type { Run, RunResult } from "@/lib/types";
+import { isChristmasRun } from "@/lib/christmasRun";
+import XmasRunArt from "@/components/festive/XmasRunArt";
+import ChristmasRunPanel from "@/components/festive/ChristmasRunPanel";
+import {
+  DuoPartnerNote,
+  DuoPartnerPicker,
+  type DuoPartner,
+} from "@/components/runs/DuoPartner";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -122,6 +130,7 @@ export default function RunDetail({
   const [agreed, setAgreed] = useState(false);
   const [details, setDetails] = useState<RegistrationDetails>(EMPTY_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
+  const [partner, setPartner] = useState<DuoPartner | null>(null);
 
   // Runs that need runner details can't be submitted until every field is valid.
   const detailsInvalid =
@@ -138,9 +147,11 @@ export default function RunDetail({
 
   // The collab run shows its full poster below the hero, so the hero stays plain.
   const heroPoster = run.image.startsWith("/") && !hasCollabPoster(run);
+  const xmas = isChristmasRun(run);
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;
-  const isFull = spotsLeft <= 0;
+  // A duo needs two seats, so one seat left is as good as full.
+  const isFull = spotsLeft <= 0 || (run.pairOnly && spotsLeft < 2);
   const closed = run.registrationClosed;
   const notYetOpen = useRegistrationNotYetOpen(run.registrationOpensAt);
   const registered = isRegistered(run.id);
@@ -220,13 +231,14 @@ export default function RunDetail({
 
       <div
         className={`relative flex min-h-40 items-center overflow-hidden py-6 sm:min-h-52 ${
-          heroPoster
+          heroPoster || xmas
             ? ""
             : hasCollabPoster(run)
               ? "bg-gradient-to-br from-teal-600 via-teal-800 to-ink"
               : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
+        {xmas && <XmasRunArt dense />}
         {heroPoster && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -245,12 +257,19 @@ export default function RunDetail({
           </>
         )}
         <div className="relative mx-auto w-full max-w-3xl pl-16 pr-6 text-cream sm:px-8">
-          <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
+          {xmas && (
+            <span className="mr-2 rounded-full bg-gold px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
+              🎄 Christmas special
+            </span>
+          )}
+          <span className="rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink empty:hidden">
             {[run.distanceKm > 0 ? `${run.distanceKm} km` : null, run.pace.toLowerCase() === "tba" ? null : run.pace]
               .filter(Boolean)
               .join(" · ")}
           </span>
-          <h1 className="mt-3 font-display text-4xl leading-[0.9] tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl">
+          <h1
+            className={`mt-3 font-display text-4xl leading-[0.9] tracking-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.5)] sm:text-6xl ${xmas ? "pb-6" : ""}`}
+          >
             {run.title}
           </h1>
           {run.collaborator && (
@@ -270,7 +289,8 @@ export default function RunDetail({
       </div>
 
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
-        {!notYetOpen && !closed && !isFull && (
+        {xmas && !closed && <ChristmasRunPanel run={run} />}
+        {!xmas && !notYetOpen && !closed && !isFull && (
           <div className="mt-6">
             <SaleBanner run={run} />
             <ReopenedBanner run={run} />
@@ -296,22 +316,18 @@ export default function RunDetail({
             value={
               closed
                 ? "Closed"
-                : notYetOpen
-                ? "Opens soon"
                 : isFull
                 ? "Full"
                 : run.uncapped
-                ? "Open"
-                : spotsLeft <= 5
-                ? "Few spots left"
-                : "Filling fast"
+                ? notYetOpen ? "Opens soon" : "Open"
+                : `${spotsLeft} of ${run.spotsTotal} left`
             }
           />
           <DetailStat
             icon={TicketIcon}
             label="Fee"
             value={
-              notYetOpen
+              notYetOpen && !xmas
                 ? "TBA"
                 : run.feeInr === 0
                 ? (
@@ -396,6 +412,9 @@ export default function RunDetail({
                 <h2 className="mb-3 font-display text-2xl tracking-wide text-ink">
                   Your Ticket
                 </h2>
+                {myTicket && run.pairOnly && (
+                  <DuoPartnerNote registrationId={myTicket.id} />
+                )}
                 {myTicket && (
                   <Ticket
                     run={run}
@@ -424,7 +443,7 @@ export default function RunDetail({
                 {!isFull && !closed && run.startsAt && (
                   <RegistrationCountdown startsAt={run.startsAt} />
                 )}
-                {!isFull && !closed && run.registrationOpensAt && (
+                {!xmas && !isFull && !closed && run.registrationOpensAt && (
                   <RegistrationOpensCountdown opensAt={run.registrationOpensAt} />
                 )}
                 {user && run.requiresDetails && !closed && !isFull && !notYetOpen && (
@@ -433,6 +452,9 @@ export default function RunDetail({
                     onChange={setDetails}
                     error={formError}
                   />
+                )}
+                {user && run.pairOnly && !closed && !isFull && !notYetOpen && (
+                  <DuoPartnerPicker run={run} myName={user.name} onChange={setPartner} />
                 )}
                 {user && !closed && !isFull && !notYetOpen && (
                   <label className="mb-4 flex items-start gap-3 text-xs leading-relaxed text-ink/70">
@@ -471,6 +493,7 @@ export default function RunDetail({
                     registering ||
                     notYetOpen ||
                     detailsInvalid ||
+                    (run.pairOnly && !!user && !partner) ||
                     (!!user && !agreed)
                   }
                 >
@@ -479,9 +502,17 @@ export default function RunDetail({
                     : isFull
                     ? "Run is full, no cap"
                     : notYetOpen
-                    ? "Registration not open yet"
+                    ? xmas
+                      ? "Opens tonight at 12:00 AM"
+                      : "Registration not open yet"
                     : run.feeInr === 0
                     ? "RSVP - Free, lock in"
+                    : run.pairOnly && !user
+                    ? `Register your duo - ₹${run.feeInr}`
+                    : run.pairOnly
+                    ? partner
+                      ? `Register you + ${partner.name.split(" ")[0]} - ₹${run.feeInr}`
+                      : "Add your plus-one to continue"
                     : `Register - ₹${run.feeInr}`}
                 </Button>
                 {formError && !run.requiresDetails && (
@@ -516,6 +547,7 @@ export default function RunDetail({
         {checkoutOpen && (
           <CheckoutModal
             run={run}
+            partner={partner}
             onClose={() => setCheckoutOpen(false)}
             onSuccess={handlePaid}
           />

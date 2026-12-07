@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import RunCard from "@/components/runs/RunCard";
-import FeaturedRunCard, { isOnSale } from "@/components/runs/FeaturedRunCard";
+import FeaturedRunCard, { isFeatured } from "@/components/runs/FeaturedRunCard";
+import { isChristmasRun } from "@/lib/christmasRun";
 import Reveal from "@/components/ui/Reveal";
 import type { Run } from "@/lib/types";
 
@@ -18,7 +19,10 @@ export default function RunsTabs({
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
   const allRuns = tab === "upcoming" ? upcoming : past;
-  const featured = tab === "upcoming" ? allRuns.find(isOnSale) : undefined;
+  const featured =
+    tab === "upcoming"
+      ? (allRuns.find((r) => isChristmasRun(r) && isFeatured(r)) ?? allRuns.find(isFeatured))
+      : undefined;
   const runs = allRuns.filter((r) => r !== featured);
 
   return (

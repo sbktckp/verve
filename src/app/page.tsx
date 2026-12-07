@@ -11,6 +11,7 @@ import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
 import Footer from "@/components/landing/Footer";
 import AdventCalendar from "@/components/festive/AdventCalendar";
+import ChristmasRunSpotlight from "@/components/festive/ChristmasRunSpotlight";
 import { CHRISTMAS } from "@/lib/festive";
 
 export const metadata: Metadata = pageMetadata({
@@ -25,6 +26,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      {CHRISTMAS && <ChristmasRunSpotlight />}
       {CHRISTMAS && <AdventCalendar />}
       <AboutSection />
       <HowItWorks />

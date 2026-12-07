@@ -116,8 +116,8 @@ export default function AdventCalendar() {
   const openedCount = [...opened].filter((d) => d <= 25).length;
 
   return (
-    <section className="px-4 py-16 sm:px-8 sm:py-24">
-      <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border-2 border-ink bg-pine p-6 text-cream shadow-[8px_8px_0_0_var(--color-ink)] sm:p-10">
+    <section className="px-4 pt-8 pb-2 sm:px-8 sm:pt-10 sm:pb-4">
+      <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border-2 border-ink bg-pine p-5 text-cream shadow-[8px_8px_0_0_var(--color-ink)] sm:p-8">
         {/* soft corner glow + faint flakes, purely decorative */}
         <div
           aria-hidden
@@ -135,7 +135,7 @@ export default function AdventCalendar() {
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
               Dec 1 – 25 · new door every midnight
             </p>
-            <h2 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight sm:text-6xl">
+            <h2 className="text-shimmer mt-2 font-display text-4xl leading-[0.95] tracking-tight sm:text-6xl">
               The Run-vent Calendar
             </h2>
             <p className="mt-3 max-w-md text-sm text-cream/75 sm:text-base">

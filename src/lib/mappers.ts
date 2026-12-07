@@ -15,6 +15,9 @@ export type PriceTier = {
   // fee applies while spots_taken is below this cumulative count
   upTo: number;
   fee: number;
+  // A hike tier whose price must never be shown on the site: the UI only
+  // hints that a hike is coming. reserve_seat still charges it.
+  hidden?: boolean;
 };
 
 export type RunRow = {
@@ -44,6 +47,7 @@ export type RunRow = {
   starts_at?: string | null;
   collaborator?: string | null;
   requires_details?: boolean | null;
+  pair_only?: boolean | null;
 };
 
 // Ticket price steps up automatically as spots fill — e.g. early bird for
@@ -67,10 +71,13 @@ export function priceHikeInfo(
   const currentTier = row.price_tiers[idx];
   const nextTier = row.price_tiers[idx + 1];
   if (!nextTier || nextTier.fee === currentTier.fee) return null;
+  // Hidden tier prices never leave the server: report the current fee in
+  // their place, so nothing downstream can render or leak the real number.
+  const visible = row.price_tiers.filter((t) => !t.hidden).map((t) => t.fee);
   return {
-    nextFee: nextTier.fee,
-    // Highest tier is the "regular" price the sale is measured against.
-    regularFee: Math.max(...row.price_tiers.map((t) => t.fee)),
+    nextFee: nextTier.hidden ? currentTier.fee : nextTier.fee,
+    // Highest visible tier is the "regular" price the sale is measured against.
+    regularFee: Math.max(currentTier.fee, ...visible),
     spotsLeft: currentTier.upTo - row.spots_taken,
   };
 }
@@ -185,6 +192,7 @@ export function mapRun(row: RunRow, startedAt?: string | null): Run {
     startsAt: row.starts_at ?? null,
     collaborator: row.collaborator ?? null,
     requiresDetails: row.requires_details ?? false,
+    pairOnly: row.pair_only ?? false,
   };
 }
 

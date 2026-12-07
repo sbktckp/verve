@@ -3,6 +3,8 @@ import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDateLong } from "@/lib/format";
 import MoviePerk from "@/components/runs/MoviePerk";
+import ChristmasFeaturedCard from "@/components/festive/ChristmasFeaturedCard";
+import { isChristmasRun } from "@/lib/christmasRun";
 
 // A run is featured while its early bird price is live: registration open,
 // spots left, and a price hike genuinely coming.
@@ -18,7 +20,17 @@ export function isOnSale(run: Run): boolean {
   );
 }
 
+// The Christmas run is featured from the moment it's announced, so the
+// "opens tonight" countdown gets the spotlight too.
+export function isFeatured(run: Run): boolean {
+  if (isChristmasRun(run)) {
+    return !run.registrationClosed && run.spotsTotal - run.spotsTaken >= 2;
+  }
+  return isOnSale(run);
+}
+
 export default function FeaturedRunCard({ run }: { run: Run }) {
+  if (isChristmasRun(run)) return <ChristmasFeaturedCard run={run} />;
   const hike = run.priceHike;
   const hasPoster = run.image.startsWith("/");
 
@@ -83,7 +95,7 @@ export default function FeaturedRunCard({ run }: { run: Run }) {
               <span className="font-display text-5xl tracking-wide text-amber-300">
                 ₹{run.feeInr}
               </span>
-              {hike && (
+              {hike && hike.regularFee > run.feeInr && (
                 <span className="text-xl font-semibold text-cream/50 line-through">
                   ₹{hike.regularFee}
                 </span>

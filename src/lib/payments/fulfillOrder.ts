@@ -3,7 +3,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapRun, type RunRow } from "@/lib/mappers";
 import { getRazorpay } from "@/lib/razorpay";
 import { sendEmail } from "@/lib/email/send";
-import { paymentReceiptEmail, ticketConfirmationEmail } from "@/lib/email/templates";
+import {
+  duoPairedEmail,
+  paymentReceiptEmail,
+  ticketConfirmationEmail,
+} from "@/lib/email/templates";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { Run } from "@/lib/types";
 
 function randomBib() {
   return `V-${Math.floor(1000 + Math.random() * 8999)}`;
@@ -70,6 +76,17 @@ export async function fulfillRazorpayOrder(
     if (Number.isFinite(paise) && paise >= 0) paidInr = Math.round(paise / 100);
   } catch (e) {
     console.error("Could not read the paid amount for", razorpayPaymentId, e);
+  }
+
+  if (run.pairOnly) {
+    return fulfillDuo({
+      run,
+      userId,
+      userEmail,
+      razorpayOrderId,
+      razorpayPaymentId,
+      paidInr,
+    });
   }
 
   const { data: registration, error } = await supabase
@@ -144,4 +161,177 @@ export async function fulfillRazorpayOrder(
   }
 
   return { registration };
+}
+
+const REGISTRATION_SELECT =
+  "id, run_id, bib_number, paid, created_at, checked_in_at, started_at, finished_at";
+
+// Duo ticket: one payment, two registrations, created together by
+// fulfill_pair so neither runner can end up with half a duo. The partner is
+// read from the Razorpay order's own notes (set server-side in create-order),
+// never from the browser, and the order must belong to this payer.
+async function fulfillDuo({
+  run,
+  userId,
+  userEmail,
+  razorpayOrderId,
+  razorpayPaymentId,
+  paidInr,
+}: {
+  run: Run;
+  userId: string;
+  userEmail: string | null;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  paidInr: number | null;
+}): Promise<FulfillResult> {
+  let partnerId: string | undefined;
+  try {
+    const order = await getRazorpay().orders.fetch(razorpayOrderId);
+    const notes = (order.notes ?? {}) as Record<string, string>;
+    if (notes.userId !== userId || notes.runId !== run.id) {
+      return { error: "This payment doesn't match your checkout", status: 400 };
+    }
+    partnerId = notes.partnerId;
+  } catch (e) {
+    console.error("Could not read order notes for", razorpayOrderId, e);
+    return { error: "Couldn't confirm your duo, we'll sort it out shortly", status: 502 };
+  }
+  if (!partnerId) {
+    return { error: "This order has no plus-one attached", status: 400 };
+  }
+
+  const admin = createAdminClient();
+  const { data: rows, error } = await admin.rpc("fulfill_pair", {
+    p_run_id: run.id,
+    p_holder: userId,
+    p_partner: partnerId,
+    p_order_id: razorpayOrderId,
+    p_payment_id: razorpayPaymentId,
+    p_amount_inr: paidInr ?? run.feeInr,
+  });
+
+  // The client verify call and the webhook raced, and the other one created
+  // the tickets first: that's success, not a failure.
+  if (error?.code === "23505") {
+    const { data: already } = await admin
+      .from("registrations")
+      .select(REGISTRATION_SELECT)
+      .eq("run_id", run.id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (already) return { registration: already, alreadyExisted: true };
+  }
+
+  if (error) {
+    // The duo couldn't be seated (filled up after the hold expired, or one of
+    // them got a ticket some other way meanwhile): the money goes back.
+    if (/run_full|partner_registered|partner_invalid|pair_only/.test(error.message)) {
+      const refunded = await refund(razorpayPaymentId, run.id, userId, error.message);
+      const why = error.message.includes("run_full")
+        ? "this run just filled up"
+        : "one of you already has a ticket for this run";
+      return {
+        error: refunded
+          ? `Sorry, ${why}. Your payment has been refunded.`
+          : `Sorry, ${why}. We'll refund your payment shortly.`,
+        status: 409,
+        soldOut: true,
+      };
+    }
+    console.error("fulfill_pair failed:", error);
+    return { error: error.message, status: 500 };
+  }
+
+  const list = (rows ?? []) as {
+    registration_id: string;
+    user_id: string;
+    bib_number: string;
+    already: boolean;
+  }[];
+  const mine = list.find((r) => r.user_id === userId);
+  const theirs = list.find((r) => r.user_id === partnerId);
+  if (!mine) return { error: "Ticket not found after payment", status: 500 };
+
+  const { data: registration } = await admin
+    .from("registrations")
+    .select(REGISTRATION_SELECT)
+    .eq("id", mine.registration_id)
+    .single();
+  if (!registration) return { error: "Ticket not found after payment", status: 500 };
+
+  // Emails go out once, on the call that actually created the tickets.
+  if (!mine.already && theirs) {
+    sendDuoEmails(admin, {
+      run,
+      payer: { id: userId, email: userEmail, bib: mine.bib_number },
+      partner: { id: partnerId, bib: theirs.bib_number },
+      paidInr: paidInr ?? run.feeInr,
+    }).catch((e) => console.error("Failed to send duo emails:", e));
+  }
+
+  return { registration, alreadyExisted: mine.already };
+}
+
+async function refund(paymentId: string, runId: string, userId: string, reason: string) {
+  try {
+    await getRazorpay().payments.refund(paymentId, {
+      speed: "normal",
+      notes: { reason: reason.slice(0, 200), runId, userId },
+    });
+    return true;
+  } catch (e) {
+    console.error(`REFUND FAILED, refund payment ${paymentId} manually:`, e);
+    return false;
+  }
+}
+
+async function sendDuoEmails(
+  admin: SupabaseClient,
+  {
+    run,
+    payer,
+    partner,
+    paidInr,
+  }: {
+    run: Run;
+    payer: { id: string; email: string | null; bib: string };
+    partner: { id: string; bib: string };
+    paidInr: number;
+  }
+) {
+  const [{ data: profiles }, { data: partnerAuth }, payerAuth] = await Promise.all([
+    admin.from("profiles").select("id, name").in("id", [payer.id, partner.id]),
+    admin.auth.admin.getUserById(partner.id),
+    payer.email ? Promise.resolve(null) : admin.auth.admin.getUserById(payer.id),
+  ]);
+  const nameOf = (id: string) =>
+    profiles?.find((p) => p.id === id)?.name ?? "your plus-one";
+  const payerEmail = payer.email ?? payerAuth?.data.user?.email ?? null;
+  const partnerEmail = partnerAuth?.user?.email ?? null;
+
+  const jobs: Promise<unknown>[] = [];
+  if (payerEmail) {
+    const paired = duoPairedEmail(run, {
+      partnerName: nameOf(partner.id),
+      bibNumber: payer.bib,
+      partnerBib: partner.bib,
+      paidByThem: true,
+    });
+    const receipt = paymentReceiptEmail(run, paidInr);
+    jobs.push(
+      sendEmail({ to: payerEmail, subject: paired.subject, html: paired.html }),
+      sendEmail({ to: payerEmail, subject: receipt.subject, html: receipt.html })
+    );
+  }
+  if (partnerEmail) {
+    const paired = duoPairedEmail(run, {
+      partnerName: nameOf(payer.id),
+      bibNumber: partner.bib,
+      partnerBib: payer.bib,
+      paidByThem: false,
+    });
+    jobs.push(sendEmail({ to: partnerEmail, subject: paired.subject, html: paired.html }));
+  }
+  await Promise.all(jobs);
 }

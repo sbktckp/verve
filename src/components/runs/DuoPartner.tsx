@@ -1,0 +1,270 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Copy, Loader2, MessageCircle, UserPlus, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import type { Run } from "@/lib/types";
+
+export type DuoPartner = { id: string; name: string; avatarUrl: string | null };
+
+type State =
+  | { kind: "idle" }
+  | { kind: "checking" }
+  | { kind: "ok"; partner: DuoPartner }
+  | { kind: "not_found"; email: string }
+  | { kind: "error"; message: string };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function Avatar({ name, url }: { name: string; url: string | null }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt="" className="h-10 w-10 rounded-full object-cover" />
+  ) : (
+    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brick font-display text-sm text-cream">
+      {name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase()}
+    </span>
+  );
+}
+
+/**
+ * Plus-one picker for duo tickets. The partner must already have a Verve
+ * account: we check the email live and, if it's not on Verve yet, hand the
+ * runner an invite link to send them.
+ */
+export function DuoPartnerPicker({
+  run,
+  myName,
+  onChange,
+}: {
+  run: Run;
+  myName: string;
+  onChange: (partner: DuoPartner | null) => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const [copied, setCopied] = useState(false);
+
+  const inviteUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/auth?next=/runs/${run.id}`
+      : `/auth?next=/runs/${run.id}`;
+  const inviteText = `${myName} wants you as their plus-one for ${run.title} 🎄 Sign up on Verve so they can add you: ${inviteUrl}`;
+
+  async function check() {
+    const clean = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(clean)) {
+      setState({ kind: "error", message: "That doesn't look like an email." });
+      return;
+    }
+    setState({ kind: "checking" });
+    onChange(null);
+    try {
+      const res = await fetch("/api/runs/partner-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId: run.id, email: clean }),
+      });
+      const data = await res.json();
+      if (data.status === "ok") {
+        setState({ kind: "ok", partner: data.partner });
+        onChange(data.partner);
+      } else if (data.status === "not_found") {
+        setState({ kind: "not_found", email: clean });
+      } else {
+        setState({ kind: "error", message: data.error ?? "Couldn't check that email." });
+      }
+    } catch {
+      setState({ kind: "error", message: "Couldn't check that email, try again." });
+    }
+  }
+
+  function reset() {
+    setState({ kind: "idle" });
+    onChange(null);
+  }
+
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(inviteText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
+
+  return (
+    <div className="mb-4 rounded-2xl border border-ink/10 bg-white p-4">
+      <div className="flex items-center gap-2">
+        <UserPlus className="h-4 w-4 text-brick" />
+        <p className="text-sm font-bold text-ink">Your plus-one</p>
+        <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
+          1 ticket = 2 runners
+        </span>
+      </div>
+
+      <AnimatePresence mode="wait" initial={false}>
+        {state.kind === "ok" ? (
+          <motion.div
+            key="ok"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="mt-3 flex items-center gap-3 rounded-xl bg-pine/5 p-3 ring-1 ring-pine/20"
+          >
+            <Avatar name={state.partner.name} url={state.partner.avatarUrl} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-ink">{state.partner.name}</p>
+              <p className="flex items-center gap-1 text-xs font-semibold text-pine">
+                <Check className="h-3.5 w-3.5" /> On Verve, ready to pair
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={reset}
+              aria-label="Change plus-one"
+              className="rounded-full p-2 text-ink/50 hover:bg-ink/5 hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </motion.div>
+        ) : (
+          <motion.form
+            key="form"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              check();
+            }}
+            className="mt-3 flex gap-2"
+          >
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              placeholder="their@email.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (state.kind !== "idle" && state.kind !== "checking") setState({ kind: "idle" });
+              }}
+              className="min-w-0 flex-1 rounded-full border border-ink/15 bg-cream/40 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-brick"
+            />
+            <button
+              type="submit"
+              disabled={state.kind === "checking" || !email.trim()}
+              className="btn-fx flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-cream disabled:opacity-40"
+            >
+              {state.kind === "checking" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      {state.kind === "idle" && (
+        <p className="mt-2 text-xs text-ink/50">
+          They need a Verve account. Each of you gets your own ticket.
+        </p>
+      )}
+      {state.kind === "error" && (
+        <p role="alert" className="mt-2 text-xs font-semibold text-brick">
+          {state.message}
+        </p>
+      )}
+      {state.kind === "not_found" && (
+        <motion.div
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-3 rounded-xl bg-gold/15 p-3"
+        >
+          <p className="text-sm font-semibold text-ink">
+            {state.email} isn&apos;t on Verve yet.
+          </p>
+          <p className="mt-0.5 text-xs text-ink/65">
+            Send them this link. Once they sign up, tap &quot;Check again&quot;.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={copyInvite}
+              className="btn-fx flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ink"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? "Copied" : "Copy invite"}
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(inviteText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-fx flex items-center gap-1.5 rounded-full bg-[#25d366] px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={check}
+              className="btn-fx rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-cream"
+            >
+              Check again
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+/** "Paired with …" line above a duo ticket, for both halves of the duo. */
+export function DuoPartnerNote({ registrationId }: { registrationId: string }) {
+  const [partner, setPartner] = useState<{ name: string; avatarUrl: string | null } | null>(
+    null
+  );
+
+  useEffect(() => {
+    const supabase = createClient();
+    let cancelled = false;
+    (async () => {
+      const { data: reg, error } = await supabase
+        .from("registrations")
+        .select("partner_user_id")
+        .eq("id", registrationId)
+        .maybeSingle<{ partner_user_id: string | null }>();
+      if (error || !reg?.partner_user_id) return;
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("name, avatar_url")
+        .eq("id", reg.partner_user_id)
+        .maybeSingle<{ name: string; avatar_url: string | null }>();
+      if (!cancelled && prof) setPartner({ name: prof.name, avatarUrl: prof.avatar_url });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [registrationId]);
+
+  if (!partner) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-3 flex items-center gap-3 rounded-2xl bg-pine p-3 text-cream"
+    >
+      <Avatar name={partner.name} url={partner.avatarUrl} />
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-gold">
+          Your duo partner
+        </p>
+        <p className="text-sm font-bold">Paired one-to-one with {partner.name} 🎄</p>
+      </div>
+    </motion.div>
+  );
+}

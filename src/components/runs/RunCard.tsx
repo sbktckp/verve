@@ -3,6 +3,8 @@ import { ArrowUpRight, MapPin, Users, Zap } from "lucide-react";
 import type { Run } from "@/lib/types";
 import { formatRunDate } from "@/lib/format";
 import MoviePerk from "@/components/runs/MoviePerk";
+import XmasRunArt from "@/components/festive/XmasRunArt";
+import { isChristmasRun } from "@/lib/christmasRun";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -15,6 +17,7 @@ const imageGradients: Record<string, string> = {
 
 export default function RunCard({ run }: { run: Run }) {
   const spotsLeft = run.spotsTotal - run.spotsTaken;
+  const xmas = isChristmasRun(run);
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
   const notYetOpen =
@@ -28,12 +31,13 @@ export default function RunCard({ run }: { run: Run }) {
     >
       <div
         className={`relative flex h-32 items-end overflow-hidden p-4 ${
-          run.image.startsWith("/")
+          run.image.startsWith("/") || xmas
             ? ""
             : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        {!run.image.startsWith("/") && (
+        {xmas && <XmasRunArt className="transition-transform duration-700 ease-out group-hover:scale-105" />}
+        {!run.image.startsWith("/") && !xmas && (
           <div className="absolute inset-0 origin-center transition-transform duration-700 ease-out group-hover:scale-110 [background:inherit]" />
         )}
         {run.image.startsWith("/") && (
@@ -46,6 +50,11 @@ export default function RunCard({ run }: { run: Run }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
           </>
+        )}
+        {run.pairOnly && (
+          <span className="relative mr-1.5 rounded-full bg-gold px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink">
+            Duo ticket
+          </span>
         )}
         {run.distanceKm > 0 && (
           <span className="relative rounded-full bg-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink">
@@ -68,9 +77,11 @@ export default function RunCard({ run }: { run: Run }) {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brick" />
             </span>
             {run.earlyBird ? "Early bird" : run.secondWind ? "Second Wind" : "Now"} ₹{run.feeInr}
-            <span className="font-semibold text-ink/50 line-through">
-              ₹{run.priceHike.regularFee}
-            </span>
+            {run.priceHike.regularFee > run.feeInr && (
+              <span className="font-semibold text-ink/50 line-through">
+                ₹{run.priceHike.regularFee}
+              </span>
+            )}
           </span>
         ) : run.uncapped && !closed && !notYetOpen && !isFull ? (
           <span className="relative ml-auto flex items-center gap-1.5 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-lg shadow-amber-400/40">
@@ -121,18 +132,18 @@ export default function RunCard({ run }: { run: Run }) {
               {closed
                 ? "Completed"
                 : notYetOpen
-                ? "Registration opens soon"
+                ? run.uncapped
+                  ? "Registration opens soon"
+                  : `Opens soon · only ${run.spotsTotal} spots`
                 : isFull
                 ? "Full, sorry bestie"
                 : run.uncapped && run.feeInr === 0
                 ? "Free, open to all"
                 : run.uncapped
                 ? "More spots opened, closing soon"
-                : spotsLeft <= 5
-                ? "Few spots left, hurry"
-                : run.tierSpotsLeft != null
-                ? `Only ${run.tierSpotsLeft} left at ₹${run.feeInr}`
-                : "Filling fast"}
+                : run.earlyBird && run.tierSpotsLeft != null
+                ? `${spotsLeft} spots left · ${run.tierSpotsLeft} at ₹${run.feeInr}`
+                : `${spotsLeft} of ${run.spotsTotal} spots left`}
             </span>
           </div>
         </div>

@@ -4,7 +4,10 @@ import { mapRun, type RunRow } from "@/lib/mappers";
 import { getRazorpay } from "@/lib/razorpay";
 
 export async function POST(request: Request) {
-  const { runId } = await request.json();
+  const { runId, partnerId } = (await request.json()) as {
+    runId?: string;
+    partnerId?: string;
+  };
   if (!runId) {
     return NextResponse.json({ error: "runId is required" }, { status: 400 });
   }
@@ -64,9 +67,17 @@ export async function POST(request: Request) {
   // in-flight holds, and returns the price for THIS claimant's place in line,
   // so two people racing for the last seat, or for the 30th/31st tier
   // boundary, can't both get it or both get the cheaper price.
-  const { data: hold, error: holdError } = await supabase
-    .rpc("reserve_seat", { p_run_id: runId })
-    .single<{ hold_id: string; fee: number }>();
+  // Duo runs claim two seats at once, for the payer and their plus-one.
+  if (run.pairOnly && !partnerId) {
+    return NextResponse.json(
+      { error: "Add your plus-one first" },
+      { status: 400 },
+    );
+  }
+  const { data: hold, error: holdError } = await (run.pairOnly
+    ? supabase.rpc("reserve_pair", { p_run_id: runId, p_partner_id: partnerId })
+    : supabase.rpc("reserve_seat", { p_run_id: runId })
+  ).single<{ hold_id: string; fee: number }>();
   if (holdError || !hold) {
     const msg = holdError?.message ?? "";
     if (msg.includes("run_full")) {
@@ -80,6 +91,17 @@ export async function POST(request: Request) {
         { error: "Registration hasn't opened yet" },
         { status: 400 },
       );
+    }
+    const duoErrors: Record<string, string> = {
+      partner_registered: "Your plus-one already has a ticket for this run.",
+      partner_busy: "Your plus-one is checking out with someone else right now.",
+      partner_not_found: "Your plus-one needs a Verve account first.",
+      partner_invalid: "Pick someone other than yourself as your plus-one.",
+      pair_only: "This run is duo tickets only.",
+    };
+    const duoKey = Object.keys(duoErrors).find((k) => msg.includes(k));
+    if (duoKey) {
+      return NextResponse.json({ error: duoErrors[duoKey] }, { status: 400 });
     }
     if (msg.includes("registration_closed")) {
       return NextResponse.json(
@@ -111,7 +133,12 @@ export async function POST(request: Request) {
       amount: amountPaise,
       currency: "INR",
       receipt: `${runId}_${user.id}`.slice(0, 40),
-      notes: { runId, userId: user.id, holdId: hold.hold_id },
+      notes: {
+        runId,
+        userId: user.id,
+        holdId: hold.hold_id,
+        ...(run.pairOnly && partnerId ? { partnerId } : {}),
+      },
     });
   } catch (e) {
     console.error("Razorpay order creation failed:", e);

@@ -34,6 +34,7 @@ export type Run = {
   startsAt: string | null; // ISO timestamp of flag-off; drives the run-starts-in timer
   collaborator: string | null; // partner org, shown as "in collaboration with"
   requiresDetails: boolean; // registration asks for name, roll no., phone, hostel
+  pairOnly: boolean; // duo tickets: one payment registers the runner + a plus-one
 };
 
 export type EventMeta = {

@@ -143,6 +143,49 @@ export function ticketConfirmationEmail(run: Run, bibNumber: string) {
   };
 }
 
+// Sent to each half of a duo ticket: who they're paired with, plus their own
+// bib. `paidByThem` flips the copy between the payer and the plus-one.
+export function duoPairedEmail(
+  run: Run,
+  {
+    partnerName,
+    bibNumber,
+    partnerBib,
+    paidByThem,
+  }: {
+    partnerName: string;
+    bibNumber: string;
+    partnerBib: string;
+    paidByThem: boolean;
+  }
+) {
+  const partner = escapeHtml(partnerName);
+  return {
+    subject: `You're paired with ${partnerName} for ${run.title} 🎄`,
+    html: wrapper(
+      "Duo confirmed",
+      `You &amp; ${partner}, one-to-one`,
+      `
+      ${paragraph(
+        paidByThem
+          ? `You just locked in a duo ticket for <strong>${run.title}</strong>. You're paired one-to-one with <strong>${partner}</strong>, and they've got their own ticket in their Verve account too.`
+          : `<strong>${partner}</strong> just got you a spot for <strong>${run.title}</strong>. You're paired one-to-one with them. Your ticket is already waiting in your Verve account, nothing to pay.`
+      )}
+      ${detailTable([
+        ["Your bib", bibNumber],
+        [`${partner}'s bib`, partnerBib],
+        ["Date", run.date],
+        ["Time", run.time],
+        ["Location", run.location],
+      ])}
+      ${button(`${SITE_URL}/runs/${run.id}`, "See your ticket")}
+      ${note("Wristband, the run, tiramisu and fun are on us. Show your in-app ticket at check-in.")}
+      `,
+      `Your ${escapeHtml(run.title)} duo partner: ${partner}`
+    ),
+  };
+}
+
 export function paymentReceiptEmail(run: Run, amountInr: number) {
   return {
     subject: `Receipt: ${run.title}`,

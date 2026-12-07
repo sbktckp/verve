@@ -33,7 +33,8 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="relative overflow-hidden bg-brick text-cream">
+    <footer className="relative bg-brick text-cream">
+      {CHRISTMAS && <span className="snowcap" />}
       <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8 sm:py-20">
         <div className="flex flex-col gap-10 sm:flex-row sm:justify-between">
           <div>

@@ -8,6 +8,7 @@ import Spinner from "@/components/ui/Spinner";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import type { Run } from "@/lib/types";
+import type { DuoPartner } from "@/components/runs/DuoPartner";
 
 type Registration = {
   id: string;
@@ -43,10 +44,12 @@ declare global {
 
 export default function CheckoutModal({
   run,
+  partner = null,
   onClose,
   onSuccess,
 }: {
   run: Run;
+  partner?: DuoPartner | null;
   onClose: () => void;
   onSuccess: (registration: Registration) => void;
 }) {
@@ -63,7 +66,7 @@ export default function CheckoutModal({
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ runId: run.id }),
+        body: JSON.stringify({ runId: run.id, partnerId: partner?.id }),
       });
       const order = await orderRes.json();
       if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
@@ -212,7 +215,11 @@ export default function CheckoutModal({
                 <div className="mt-6 flex items-center justify-between rounded-xl bg-ink/5 p-4">
                   <div>
                     <p className="text-sm font-medium text-ink">{run.title}</p>
-                    <p className="text-xs text-ink/50">Registration fee</p>
+                    <p className="text-xs text-ink/50">
+                      {partner
+                        ? `Duo ticket: you + ${partner.name.split(" ")[0]}`
+                        : "Registration fee"}
+                    </p>
                   </div>
                   <p className="font-display text-2xl text-brick">₹{run.feeInr}</p>
                 </div>

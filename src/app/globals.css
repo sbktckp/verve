@@ -247,6 +247,69 @@ body {
   animation: hat-wiggle 0.6s ease-in-out;
 }
 
+/* Baubles swinging gently from their strings */
+@keyframes xmas-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.xmas-sway {
+  transform-origin: top center;
+  animation: xmas-sway 3.2s ease-in-out infinite;
+}
+
+/* Snow resting on the top edge of a card or band */
+.snowcap {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 2;
+  background: #fffaf0;
+  filter: drop-shadow(0 2px 1px rgb(26 21 18 / 0.18));
+  -webkit-mask: radial-gradient(10px 9px at 10px 9px, #000 98%, transparent) 0 0 / 20px 18px repeat-x,
+    linear-gradient(#000, #000) 0 0 / 100% 9px no-repeat;
+  mask: radial-gradient(10px 9px at 10px 9px, #000 98%, transparent) 0 0 / 20px 18px repeat-x,
+    linear-gradient(#000, #000) 0 0 / 100% 9px no-repeat;
+  border-radius: 9999px 9999px 0 0;
+}
+
+/* Soft gold shimmer sweeping across festive headings */
+@keyframes gold-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.text-shimmer {
+  background: linear-gradient(
+    100deg,
+    currentColor 40%,
+    var(--color-gold) 50%,
+    currentColor 60%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gold-shimmer 4.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-sway,
+  .text-shimmer {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb,
   .santa-hat {
