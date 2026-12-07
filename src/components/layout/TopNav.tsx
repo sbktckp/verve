@@ -9,6 +9,9 @@ import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
 import { ADMIN_EMAILS } from "@/lib/admin";
+import { CHRISTMAS } from "@/lib/festive";
+import StringLights from "@/components/festive/StringLights";
+import SantaHat from "@/components/festive/SantaHat";
 
 const baseLinks = [
   { href: "/", label: "Home" },
@@ -37,11 +40,20 @@ export default function TopNav() {
       <motion.div
         aria-hidden
         style={{ scaleX: progress }}
-        className="absolute inset-x-0 top-0 h-[3px] origin-left bg-brick"
+        className={clsx(
+          "absolute inset-x-0 top-0 h-[3px] origin-left",
+          CHRISTMAS ? "candy-cane" : "bg-brick"
+        )}
       />
+      {CHRISTMAS && <StringLights />}
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <LogoMark color="brick" className="h-8 w-8" />
+        <Link href="/" className="group flex items-center gap-2.5">
+          <span className="relative">
+            <LogoMark color="brick" className="h-8 w-8" />
+            {CHRISTMAS && (
+              <SantaHat className="santa-hat absolute -left-2 -top-3.5 h-5 w-7 origin-bottom-right -rotate-[18deg]" />
+            )}
+          </span>
           <span className="font-display text-xl tracking-wide text-ink">
             VERVE
           </span>

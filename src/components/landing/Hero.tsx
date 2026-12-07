@@ -9,6 +9,9 @@ import Sunburst from "@/components/ui/Sunburst";
 import RunnerGroup from "./RunnerGroup";
 import { useAuth } from "@/lib/store";
 import { ALBUMS, photoById } from "@/lib/gallery";
+import { CHRISTMAS } from "@/lib/festive";
+import Snowflake from "@/components/festive/Snowflake";
+import ChristmasCountdown from "@/components/festive/ChristmasCountdown";
 
 const LINE_ONE = ["VERVE", "FOR", "ALL,"];
 const LINE_TWO = ["ALL", "OF", "VERVE"];
@@ -83,9 +86,17 @@ export default function Hero() {
             transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
             className="inline-flex"
           >
-            <Sunburst className="h-3.5 w-3.5" spikes={10} />
+            {CHRISTMAS ? (
+              <Snowflake className="h-3.5 w-3.5" />
+            ) : (
+              <Sunburst className="h-3.5 w-3.5" spikes={10} />
+            )}
           </motion.span>
-          East India&apos;s Premier Running Club (no cap)
+          {CHRISTMAS ? (
+            <ChristmasCountdown />
+          ) : (
+            <>East India&apos;s Premier Running Club (no cap)</>
+          )}
         </motion.div>
 
         <div className="mt-6 flex flex-1 flex-col gap-10 sm:mt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -203,10 +214,20 @@ export default function Hero() {
                   key={i}
                   className="flex items-center font-display text-lg tracking-widest text-cream/90 sm:text-xl"
                 >
-                  VERVE FOR ALL
-                  <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
-                  <span className="text-outline">ALL OF VERVE</span>
-                  <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
+                  {CHRISTMAS ? "MERRY RUNMAS" : "VERVE FOR ALL"}
+                  {CHRISTMAS ? (
+                    <Snowflake className="mx-5 h-4 w-4 text-cream/60" />
+                  ) : (
+                    <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
+                  )}
+                  <span className="text-outline">
+                    {CHRISTMAS ? "JINGLE ALL THE WAY" : "ALL OF VERVE"}
+                  </span>
+                  {CHRISTMAS ? (
+                    <Snowflake className="mx-5 h-4 w-4 text-cream/60" />
+                  ) : (
+                    <Sunburst spikes={8} className="mx-5 h-4 w-4 text-cream/60" />
+                  )}
                 </span>
               ))}
             </div>

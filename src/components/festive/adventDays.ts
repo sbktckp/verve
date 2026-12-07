@@ -1,0 +1,30 @@
+export type AdventDay = { emoji: string; title: string; body: string };
+
+// One small running challenge or tip per day, 1–25 December.
+export const ADVENT_DAYS: AdventDay[] = [
+  { emoji: "👟", title: "Lace-up day", body: "Run 1 km. That's it. Starting is the whole game." },
+  { emoji: "💧", title: "Hydrate check", body: "Drink a full glass of water before every meal today." },
+  { emoji: "🧘", title: "Hip openers", body: "10 minutes of hip and hamstring stretches before bed." },
+  { emoji: "🌅", title: "Sunrise mile", body: "Get one easy kilometre done before 7 AM. Winter air hits different." },
+  { emoji: "🎵", title: "Run playlist", body: "Build a 30-minute festive running playlist. Bonus: drop it in the community." },
+  { emoji: "🦵", title: "Leg day lite", body: "3 rounds: 15 squats, 10 lunges each leg, 30s wall sit." },
+  { emoji: "🐢", title: "Slow is smooth", body: "Run 20 minutes at a pace where you can talk in full sentences." },
+  { emoji: "🤝", title: "Bring a buddy", body: "Get one friend out for a walk or run with you today." },
+  { emoji: "😴", title: "Sleep PR", body: "Aim for 8 hours tonight. Recovery is training too." },
+  { emoji: "🔥", title: "Strides", body: "After an easy run, do 4 × 20 s fast strides with full recovery." },
+  { emoji: "🥗", title: "Fuel up", body: "Add one extra serving of veggies or fruit to every meal." },
+  { emoji: "🧊", title: "Cool-down king", body: "End today's workout with 5 minutes of walking and stretching." },
+  { emoji: "📈", title: "Log it", body: "Upload your run or distance to your Verve profile today." },
+  { emoji: "🏃", title: "3 km day", body: "Run 3 km at any pace. Walk breaks are allowed and respected." },
+  { emoji: "🪜", title: "Stair climber", body: "Take the stairs every chance you get, all day long." },
+  { emoji: "🦶", title: "Foot care", body: "Roll your feet on a ball for 2 minutes each side." },
+  { emoji: "🎯", title: "Set the goal", body: "Write down one running goal for next year. Make it specific." },
+  { emoji: "⏱️", title: "Tempo taste", body: "10 min easy, 10 min comfortably hard, 10 min easy." },
+  { emoji: "🙌", title: "Hype someone", body: "Comment on a fellow runner's post in the community." },
+  { emoji: "🧦", title: "Gear check", body: "Count your shoes' kilometres. Past ~600 km? Start shopping." },
+  { emoji: "🌙", title: "Longest night", body: "Winter solstice: go for a short glow-in-the-dark evening run." },
+  { emoji: "🫁", title: "Breathe", body: "5 minutes of slow nasal box breathing: 4 in, 4 hold, 4 out, 4 hold." },
+  { emoji: "🍪", title: "Earn the cookie", body: "Move for 30 minutes before the festive snacks. Then enjoy them guilt-free." },
+  { emoji: "🎁", title: "Gift a run", body: "Invite someone to their first Verve run in the new year." },
+  { emoji: "🎄", title: "Merry Runmas", body: "Christmas morning shake-out: any distance, all joy. See you in the pack." },
+];

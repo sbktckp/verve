@@ -6,6 +6,8 @@ import TopNav from "@/components/layout/TopNav";
 import LegalLinks from "@/components/layout/LegalLinks";
 import { AppProviders } from "@/lib/store";
 import MotionProvider from "@/components/ui/MotionProvider";
+import Snowfall from "@/components/festive/Snowfall";
+import { CHRISTMAS } from "@/lib/festive";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLdString } from "@/lib/seo";
 
 const anton = Anton({
@@ -116,6 +118,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <LegalLinks />
             </main>
             <BottomNav />
+            {CHRISTMAS && <Snowfall />}
           </MotionProvider>
         </AppProviders>
       </body>

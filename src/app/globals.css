@@ -9,6 +9,10 @@
   --color-cream-dim: #e3d4b3;
   --color-ink: #1a1512;
   --color-ink-soft: #2c221c;
+  /* Festive accents */
+  --color-pine: #1f5c3a;
+  --color-pine-dark: #163f29;
+  --color-gold: #e0b14a;
 
   /* Semantic aliases */
   --color-background: var(--color-cream);
@@ -130,6 +134,127 @@ body {
 .btn-fx:active {
   transform: translateY(0) scale(0.96);
   box-shadow: none;
+}
+
+/* ── Christmas ─────────────────────────────────────────────────────────── */
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(240deg);
+  }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 3px rgb(26 21 18 / 0.28);
+  animation: snowfall linear infinite;
+  will-change: transform;
+}
+.snowdot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 3px rgb(26 21 18 / 0.25);
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px var(--bulb));
+  }
+  50% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 1px var(--bulb));
+  }
+}
+.xmas-bulb {
+  position: relative;
+  margin-top: 3px;
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  animation: bulb-twinkle 2.4s ease-in-out infinite;
+}
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  top: -3px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #3a4a3f;
+}
+.xmas-bulb.is-off {
+  animation: none;
+  opacity: 0.25;
+  filter: none;
+}
+
+/* Candy-cane stripe used for the scroll progress bar and accents */
+.candy-cane {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-brick) 0 8px,
+    #fffaf0 8px 16px
+  );
+}
+
+/* Advent door flip */
+.door-scene {
+  perspective: 700px;
+}
+.door-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.door-scene.is-open .door-inner {
+  transform: rotateY(-180deg);
+}
+.door-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.door-back {
+  transform: rotateY(180deg);
+}
+
+@keyframes hat-wiggle {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  25% {
+    transform: rotate(-26deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+.group:hover .santa-hat {
+  animation: hat-wiggle 0.6s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .santa-hat {
+    animation: none !important;
+  }
+  .door-inner {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

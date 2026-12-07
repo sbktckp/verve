@@ -7,6 +7,7 @@ import { clsx } from "clsx";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/store";
 import { ADMIN_EMAILS } from "@/lib/admin";
+import { CHRISTMAS } from "@/lib/festive";
 
 const baseItems = [
   { href: "/", label: "Home", icon: Home },
@@ -45,7 +46,10 @@ export default function BottomNav() {
                 {active && (
                   <motion.span
                     layoutId="bottomnav-pill"
-                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-brick"
+                    className={clsx(
+                      "absolute inset-x-3 top-0 rounded-full",
+                      CHRISTMAS ? "candy-cane h-1" : "h-0.5 bg-brick"
+                    )}
                     transition={{ type: "spring", stiffness: 500, damping: 36 }}
                   />
                 )}

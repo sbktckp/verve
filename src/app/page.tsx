@@ -10,6 +10,8 @@ import CrewTeaser from "@/components/landing/CrewTeaser";
 import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
 import Footer from "@/components/landing/Footer";
+import AdventCalendar from "@/components/festive/AdventCalendar";
+import { CHRISTMAS } from "@/lib/festive";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
@@ -23,6 +25,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      {CHRISTMAS && <AdventCalendar />}
       <AboutSection />
       <HowItWorks />
       <GalleryPreview />

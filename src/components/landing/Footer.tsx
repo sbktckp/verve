@@ -3,6 +3,7 @@
 import Link from "next/link";
 import LogoMark from "@/components/ui/LogoMark";
 import { useAuth } from "@/lib/store";
+import { CHRISTMAS } from "@/lib/festive";
 
 const clubLinks = [
   { href: "/", label: "Home" },
@@ -73,7 +74,11 @@ export default function Footer() {
           <p className="text-xs text-cream/50">
             © {new Date().getFullYear()} Verve Run Club. All paces welcome.
           </p>
-          <p className="text-xs text-cream/50">Built for runners, by runners. Fr fr.</p>
+          <p className="text-xs text-cream/50">
+            {CHRISTMAS
+              ? "Merry Christmas & a fast new year 🎄"
+              : "Built for runners, by runners. Fr fr."}
+          </p>
         </div>
       </div>
     </footer>
