@@ -48,7 +48,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
               {run.title}
             </h2>
             <p className="mt-2 max-w-xs text-sm leading-snug text-cream/80">
-              Name drops soon. One ticket covers you and your plus-one.
+              A quick 5K with your +1. One ticket covers you both. 8:30 AM, Campus 25.
             </p>
           </div>
         </div>
@@ -75,7 +75,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
             </p>
             {(run.earlyBird || notOpen) && (
               <p className="text-xs font-semibold text-cream/70">
-                📈 Early bird for the first 60 seats, then the price goes up.
+                📈 Early bird for the first 25 duo tickets, then the price goes up.
               </p>
             )}
           </div>

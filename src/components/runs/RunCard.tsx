@@ -8,6 +8,7 @@ import XmasRunArt from "@/components/festive/XmasRunArt";
 import { isChristmasRun } from "@/lib/christmasRun";
 import { CHRISTMAS } from "@/lib/festive";
 import { clsx } from "clsx";
+import { ticketsLeft, ticketsTotal, tierTicketsLeft } from "@/lib/spots";
 
 const imageGradients: Record<string, string> = {
   sunrise: "from-orange-400/70 via-brick to-brick-dark",
@@ -20,6 +21,7 @@ const imageGradients: Record<string, string> = {
 
 export default function RunCard({ run }: { run: Run }) {
   const spotsLeft = run.spotsTotal - run.spotsTaken;
+  const unit = run.pairOnly ? "duo tickets" : "spots";
   const xmas = isChristmasRun(run);
   const isFull = spotsLeft <= 0;
   const closed = run.registrationClosed;
@@ -163,7 +165,7 @@ export default function RunCard({ run }: { run: Run }) {
                 : notYetOpen
                 ? run.uncapped
                   ? "Registration opens soon"
-                  : `Opens soon · only ${run.spotsTotal} spots`
+                  : `Opens soon · only ${ticketsTotal(run)} ${unit}`
                 : isFull
                 ? "Full, sorry bestie"
                 : run.uncapped && run.feeInr === 0
@@ -171,8 +173,8 @@ export default function RunCard({ run }: { run: Run }) {
                 : run.uncapped
                 ? "More spots opened, closing soon"
                 : run.earlyBird && run.tierSpotsLeft != null
-                ? `${spotsLeft} spots left · ${run.tierSpotsLeft} at ₹${run.feeInr}`
-                : `${spotsLeft} of ${run.spotsTotal} spots left`}
+                ? `${ticketsLeft(run)} ${unit} left · ${tierTicketsLeft(run)} at ₹${run.feeInr}`
+                : `${ticketsLeft(run)} of ${ticketsTotal(run)} ${unit} left`}
             </span>
           </div>
         </div>

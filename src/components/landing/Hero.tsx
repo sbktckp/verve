@@ -11,7 +11,6 @@ import { useAuth } from "@/lib/store";
 import { ALBUMS, photoById } from "@/lib/gallery";
 import { CHRISTMAS } from "@/lib/festive";
 import Snowflake from "@/components/festive/Snowflake";
-import ChristmasCountdown from "@/components/festive/ChristmasCountdown";
 
 const LINE_ONE = ["VERVE", "FOR", "ALL,"];
 const LINE_TWO = ["ALL", "OF", "VERVE"];
@@ -92,11 +91,7 @@ export default function Hero() {
               <Sunburst className="h-3.5 w-3.5" spikes={10} />
             )}
           </motion.span>
-          {CHRISTMAS ? (
-            <ChristmasCountdown />
-          ) : (
-            <>East India&apos;s Premier Running Club (no cap)</>
-          )}
+          East India&apos;s Premier Running Club (no cap)
         </motion.div>
 
         <div className="mt-6 flex flex-1 flex-col gap-10 sm:mt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">

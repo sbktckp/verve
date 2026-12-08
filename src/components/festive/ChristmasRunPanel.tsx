@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import type { Run } from "@/lib/types";
 import { CHRISTMAS_PERKS } from "@/lib/christmasRun";
 import Snowflake from "./Snowflake";
+import { ticketsLeft, ticketsTotal, tierTicketsLeft } from "@/lib/spots";
 
 function useNow(active: boolean) {
   const [now, setNow] = useState<number | null>(null);
@@ -77,15 +78,17 @@ export function OpensClock({
 
 /** Spots-left meter: early bird seats first, then the rest. */
 export function SpotsMeter({ run, dark = false }: { run: Run; dark?: boolean }) {
-  const left = Math.max(0, run.spotsTotal - run.spotsTaken);
-  const earlyLeft = run.earlyBird ? run.tierSpotsLeft : null;
+  // shown in duo tickets on duo runs (one ticket = two runners)
+  const left = ticketsLeft(run);
+  const total = ticketsTotal(run);
+  const earlyLeft = run.earlyBird ? tierTicketsLeft(run) : null;
   const pct = Math.min(100, (run.spotsTaken / run.spotsTotal) * 100);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <p className={dark ? "text-sm font-bold text-cream" : "text-sm font-bold text-ink"}>
           <span className="font-display text-2xl tracking-wide">{left}</span>{" "}
-          of {run.spotsTotal} spots left
+          of {total} {run.pairOnly ? "duo tickets" : "spots"} left
         </p>
         {earlyLeft != null && earlyLeft > 0 && (
           <p className="text-xs font-bold text-gold">
@@ -152,7 +155,7 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
               <>
                 ₹{run.feeInr}{" "}
                 <span className="align-middle text-sm font-sans font-bold tracking-normal text-cream/70">
-                  for two · early bird, first 60 seats
+                  for two · early bird, first 25 tickets
                 </span>
               </>
             ) : (

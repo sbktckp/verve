@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { ticketsLeft } from "@/lib/spots";
 import { renderPageOg, type OgStat } from "@/lib/og-page";
 import { formatRunDate } from "@/lib/format";
 import { getRun } from "@/lib/supabase/queries";
@@ -58,7 +59,7 @@ export default async function Image({
   const words = run.title.split(" ");
   const half = Math.ceil(words.length / 2);
   const opensAt = run.registrationOpensAt ? new Date(run.registrationOpensAt).getTime() : null;
-  const spotsLeft = Math.max(0, run.spotsTotal - run.spotsTaken);
+  const spotsLeft = ticketsLeft(run);
   const status = run.registrationClosed
     ? "Run complete"
     : opensAt && Date.now() < opensAt
@@ -74,7 +75,7 @@ export default async function Image({
     { value: run.feeInr === 0 ? "Free" : `₹${run.feeInr}`, label: run.pairOnly ? "Entry for two" : "Entry" },
   ];
   if (!run.registrationClosed && !run.uncapped && spotsLeft > 0) {
-    stats.push({ value: String(spotsLeft), label: "Spots left" });
+    stats.push({ value: String(spotsLeft), label: run.pairOnly ? "Duo tickets left" : "Spots left" });
   }
 
   return renderPageOg({

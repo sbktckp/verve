@@ -6,7 +6,7 @@ import { CHRISTMAS } from "@/lib/festive";
 const festiveFaqs = [
   {
     q: "What's the festive duo run?",
-    a: "Our December special on 13 December: one ticket covers you and your plus-one, with festive wristbands, the run, tiramisu at the finish and a lot of fun. Both of you need a Verve account.",
+    a: "A quick 5K on Sunday 13 December, 8:30 AM at Campus 25, with Chaska and Vāyun. One ticket covers you and your plus-one: duo wristbands, free tiramisu, free Red Bull, post-run games and prizes. Both of you need a Verve account.",
   },
 ];
 

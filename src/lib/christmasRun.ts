@@ -4,10 +4,10 @@ export const CHRISTMAS_RUN_ID = "christmas-run";
 export const CHRISTMAS_IMAGE = "christmas";
 
 export const CHRISTMAS_PERKS = [
-  { emoji: "🎀", title: "Festive wristband", note: "Yours to keep" },
-  { emoji: "🏃", title: "The run", note: "Run it with the pack" },
-  { emoji: "🍰", title: "Tiramisu", note: "Earned, not given" },
-  { emoji: "🎉", title: "Fun", note: "Lots of it, no cap" },
+  { emoji: "🎀", title: "Wristbands", note: "Exclusive Verve duo bands" },
+  { emoji: "🍰", title: "Tiramisu", note: "Free for everyone" },
+  { emoji: "🥫", title: "Red Bull", note: "Gives you wings" },
+  { emoji: "🏃", title: "The run", note: "A quick 5K with your +1" },
 ];
 
 export function isChristmasRun(run: { id: string; image: string }) {

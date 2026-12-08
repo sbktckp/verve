@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { loadAnton, loadLogo } from "@/lib/og-assets";
+import { ticketsLeft, ticketsTotal } from "@/lib/spots";
 import type { Run } from "@/lib/types";
 import { formatRunDate } from "@/lib/format";
 
@@ -27,8 +28,9 @@ export async function renderChristmasRunOg(run: Run | null) {
   const opensAt = run?.registrationOpensAt ? new Date(run.registrationOpensAt) : null;
   const notOpen = !!opensAt && Date.now() < opensAt.getTime();
   const fee = run?.feeInr ?? 199;
-  const left = run ? Math.max(0, run.spotsTotal - run.spotsTaken) : 80;
-  const total = run?.spotsTotal ?? 80;
+  // duo tickets, not runners: one ticket = two runners
+  const left = run ? ticketsLeft(run) : 40;
+  const total = run ? ticketsTotal(run) : 40;
   const status = notOpen
     ? "Registrations open tonight · 12 AM"
     : run?.earlyBird
@@ -208,7 +210,7 @@ export async function renderChristmasRunOg(run: Run | null) {
           </div>
 
           <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
-            {["🎀 Wristband", "🏃 The run", "🍰 Tiramisu", "🎉 Fun"].map((p) => (
+            {["🎀 Wristbands", "🍰 Tiramisu", "🥫 Red Bull", "🏃 5K run"].map((p) => (
               <div
                 key={p}
                 style={{
@@ -286,7 +288,7 @@ export async function renderChristmasRunOg(run: Run | null) {
                 letterSpacing: 1,
               }}
             >
-              Only {left} of {total} spots
+              Only {left} of {total} duo tickets
             </div>
             <div style={{ display: "flex", marginTop: 10, color: INK, fontSize: 20, opacity: 0.55 }}>
               Early bird price won&apos;t last

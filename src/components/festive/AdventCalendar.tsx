@@ -378,7 +378,6 @@ function TodayTeaser({
   onOpen: () => void;
   className?: string;
 }) {
-  const daysToXmas = Math.max(0, 25 - unlocked);
   const ready = unlocked > 0 && !todayOpened;
   return (
     <div className={className}>
@@ -421,18 +420,10 @@ function TodayTeaser({
           </span>
         </button>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-cream/15 bg-cream/5 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-cream/55">
-              Till Christmas
-            </p>
-            <p className="mt-0.5 font-display text-3xl tabular-nums">
-              {daysToXmas} <span className="text-base text-cream/60">{daysToXmas === 1 ? "day" : "days"}</span>
-            </p>
-          </div>
+        <div>
           <Link
             href={unlocked <= 13 ? `/runs/${CHRISTMAS_RUN_ID}` : "/runs"}
-            className="group rounded-2xl border-2 border-gold/60 bg-xmas p-4 transition-transform duration-300 hover:-translate-y-0.5"
+            className="group block rounded-2xl border-2 border-gold/60 bg-xmas p-4 transition-transform duration-300 hover:-translate-y-0.5"
           >
             <p className="text-[10px] font-bold uppercase tracking-widest text-gold">
               {unlocked <= 13 ? "Festive duo run · 13 Dec" : "Keep the streak going"}
