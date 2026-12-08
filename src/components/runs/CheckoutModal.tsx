@@ -73,6 +73,21 @@ export default function CheckoutModal({
     return () => clearTimeout(id);
   }, [step]);
 
+  // Closed the payment sheet (or backed out of a new price) without paying:
+  // give the seats back now rather than after the 10-minute hold, so a duo
+  // partner isn't stuck. The server keeps the hold if Razorpay still has a
+  // payment in progress on this order.
+  function releaseHold(orderId: string) {
+    fetch("/api/payments/release-hold", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ runId: run.id, orderId }),
+      keepalive: true,
+    }).catch(() => {
+      /* best effort: the hold still expires on its own */
+    });
+  }
+
   async function pay() {
     setError(null);
     setStep("processing");
@@ -165,7 +180,10 @@ export default function CheckoutModal({
           }
         },
         modal: {
-          ondismiss: () => setStep("review"),
+          ondismiss: () => {
+            releaseHold(order.orderId);
+            setStep("review");
+          },
         },
       });
       razorpay.open();
@@ -298,7 +316,10 @@ export default function CheckoutModal({
                   Continue, pay ₹{Math.round(lockedOrder.amount / 100)}
                 </Button>
                 <Button
-                  onClick={onClose}
+                  onClick={() => {
+                    releaseHold(lockedOrder.orderId);
+                    onClose();
+                  }}
                   variant="ghost-ink"
                   size="lg"
                   className="mt-2 w-full"

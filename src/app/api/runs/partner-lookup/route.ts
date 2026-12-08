@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       .maybeSingle(),
     admin
       .from("seat_holds")
-      .select("id, user_id")
+      .select("id, user_id, partner_user_id, expires_at")
       .eq("run_id", runId)
       .gte("expires_at", new Date().toISOString())
       .or(`user_id.eq.${found.id},partner_user_id.eq.${found.id}`),
@@ -66,10 +66,19 @@ export async function POST(request: Request) {
     });
   }
   // Your own earlier checkout with this same partner is fine to resume.
-  if ((holds ?? []).some((h) => h.user_id !== user.id)) {
+  const blocking = (holds ?? []).filter((h) => h.user_id !== user.id);
+  if (blocking.length > 0) {
+    // When the hold frees up, in IST, e.g. "9:21 PM".
+    const until = new Date(
+      Math.max(...blocking.map((h) => new Date(h.expires_at).getTime()))
+    ).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+    // They already started paying for a duo with YOU as the plus-one.
+    const withYou = blocking.some((h) => h.user_id === found.id && h.partner_user_id === user.id);
     return NextResponse.json({
       status: "busy",
-      error: `${firstName} is checking out with someone else right now. Try again in a few minutes.`,
+      error: withYou
+        ? `${firstName} has already started checkout with you as their plus-one. Let them finish paying, or try again after ${until}.`
+        : `${firstName} is checking out with someone else right now. Try again after ${until}.`,
     });
   }
 
