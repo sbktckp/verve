@@ -20,6 +20,8 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
   }, []);
   const opensAt = run.registrationOpensAt ? new Date(run.registrationOpensAt).getTime() : null;
   const notOpen = opensAt !== null && (now === null || now < opensAt);
+  // once the run has its poster, the poster is the art (like every other run)
+  const poster = run.image.startsWith("/") ? run.image : null;
 
   return (
     <Link
@@ -29,6 +31,16 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
       <div className="absolute -inset-1.5 rounded-[30px] bg-gradient-to-r from-gold via-brick to-pine opacity-50 blur-lg transition-opacity group-hover:opacity-70" />
       <div className="relative grid overflow-hidden rounded-3xl border-2 border-gold bg-ink text-cream shadow-2xl lg:grid-cols-[1.2fr_1fr]">
         <span className="snowcap" />
+        {poster ? (
+          <div className="relative aspect-[1200/630] lg:aspect-auto lg:min-h-[320px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={poster}
+              alt={run.title}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          </div>
+        ) : (
         <div className="relative min-h-56 lg:min-h-[320px]">
           <XmasRunArt dense className="transition-transform duration-700 ease-out group-hover:scale-105" />
           {/* text sits in the clear sky above the tree line */}
@@ -52,8 +64,14 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
             </p>
           </div>
         </div>
+        )}
 
         <div className="flex flex-col justify-center gap-3 p-5 sm:p-6">
+          {poster && (
+            <h2 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">
+              {run.title}
+            </h2>
+          )}
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />

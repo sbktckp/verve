@@ -58,7 +58,7 @@ export default function RunCard({ run }: { run: Run }) {
             : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        {xmas && <XmasRunArt className="transition-transform duration-700 ease-out group-hover:scale-105" />}
+        {xmas && !run.image.startsWith("/") && <XmasRunArt className="transition-transform duration-700 ease-out group-hover:scale-105" />}
         {!run.image.startsWith("/") && !xmas && (
           <div className="absolute inset-0 origin-center transition-transform duration-700 ease-out group-hover:scale-110 [background:inherit]" />
         )}

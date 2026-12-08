@@ -276,7 +276,7 @@ export default function RunDetail({
               : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        {xmas && <XmasRunArt dense />}
+        {xmas && !heroPoster && <XmasRunArt dense />}
         {heroPoster && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -328,18 +328,6 @@ export default function RunDetail({
 
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
         {xmas && !closed && <ChristmasRunPanel run={run} />}
-        {xmas && (
-          <div className="mt-6 overflow-hidden rounded-2xl border-2 border-ink shadow-[5px_5px_0_0_var(--color-xmas)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/runs/festive-duo-poster.webp"
-              alt="Bring your +1 for a quick 5K with Verve, with Chaska and Vāyun. 13/12/26, Campus 25, 8:30 AM. Social media contest, post-run games and prizes, free tiramisu, Verve duo wristbands and free Red Bull."
-              width={1200}
-              height={630}
-              className="aspect-[40/21] w-full object-cover"
-            />
-          </div>
-        )}
         {!xmas && !notYetOpen && !closed && !isFull && (
           <div className="mt-6">
             <SaleBanner run={run} />
