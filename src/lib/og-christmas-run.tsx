@@ -20,7 +20,7 @@ function seeded(i: number) {
 }
 
 // Link preview for the festive duo run. Never shows the hidden price tier,
-// a placeholder date (date_tba), or any name for the run.
+// a placeholder date (date_tba).
 export async function renderChristmasRunOg(run: Run | null) {
   const [antonData, logoSrc] = await Promise.all([loadAnton(), loadLogo()]);
   const display = antonData ? "Anton" : "sans-serif";
@@ -172,8 +172,8 @@ export async function renderChristmasRunOg(run: Run | null) {
               textShadow: "0 10px 30px rgba(0,0,0,0.35)",
             }}
           >
-            <span style={{ display: "flex", color: CREAM }}>Coming</span>
-            <span style={{ display: "flex", color: GOLD }}>Soon</span>
+            <span style={{ display: "flex", color: CREAM }}>Verve</span>
+            <span style={{ display: "flex", color: GOLD }}>Vayun</span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 22 }}>

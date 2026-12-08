@@ -1,4 +1,4 @@
-// Verve's Christmas run (name still under wraps, listed as "Coming Soon"). Its card, page and link preview all
+// Verve's festive duo run, "Verve Vayun" (13 Dec, with Chaska and Vāyun). Its card, page and link preview all
 // get the full festive treatment, keyed off this id / image value.
 export const CHRISTMAS_RUN_ID = "christmas-run";
 export const CHRISTMAS_IMAGE = "christmas";
