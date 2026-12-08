@@ -8,7 +8,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import LogoMark from "@/components/ui/LogoMark";
 import Button from "@/components/ui/Button";
 import { useAuth } from "@/lib/store";
-import { ADMIN_EMAILS } from "@/lib/admin";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import { CHRISTMAS } from "@/lib/festive";
 import StringLights from "@/components/festive/StringLights";
 import SantaHat from "@/components/festive/SantaHat";
@@ -31,7 +31,8 @@ export default function TopNav() {
     damping: 30,
     mass: 0.4,
   });
-  const isAdmin = !!user && ADMIN_EMAILS.includes(user.email);
+  // Asks the server: ADMIN_EMAILS is server-only, so it is empty in the browser.
+  const isAdmin = useIsAdmin();
   const links = isAdmin
     ? [...baseLinks, { href: "/admin", label: "Admin" }]
     : baseLinks;
