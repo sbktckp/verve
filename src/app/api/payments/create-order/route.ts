@@ -4,9 +4,11 @@ import { mapRun, type RunRow } from "@/lib/mappers";
 import { getRazorpay } from "@/lib/razorpay";
 
 export async function POST(request: Request) {
-  const { runId, partnerId } = (await request.json()) as {
+  const { runId, partnerId, solo } = (await request.json()) as {
     runId?: string;
     partnerId?: string;
+    // "Assign me a plus-one": a duo-run ticket bought alone, plus-one added later.
+    solo?: boolean;
   };
   if (!runId) {
     return NextResponse.json({ error: "runId is required" }, { status: 400 });
@@ -67,15 +69,20 @@ export async function POST(request: Request) {
   // in-flight holds, and returns the price for THIS claimant's place in line,
   // so two people racing for the last seat, or for the 30th/31st tier
   // boundary, can't both get it or both get the cheaper price.
-  // Duo runs claim two seats at once, for the payer and their plus-one.
-  if (run.pairOnly && !partnerId) {
+  // Duo runs claim two seats at once, for the payer and their plus-one. A solo
+  // sign-up also claims both: the second seat waits for the plus-one Verve
+  // assigns later, so it can't be sold to someone else in the meantime.
+  const soloSignUp = run.pairOnly && solo === true && !partnerId;
+  if (run.pairOnly && !partnerId && !soloSignUp) {
     return NextResponse.json(
       { error: "Add your plus-one first" },
       { status: 400 },
     );
   }
   const { data: hold, error: holdError } = await (run.pairOnly
-    ? supabase.rpc("reserve_pair", { p_run_id: runId, p_partner_id: partnerId })
+    ? soloSignUp
+      ? supabase.rpc("reserve_solo", { p_run_id: runId })
+      : supabase.rpc("reserve_pair", { p_run_id: runId, p_partner_id: partnerId })
     : supabase.rpc("reserve_seat", { p_run_id: runId })
   ).single<{ hold_id: string; fee: number }>();
   if (holdError || !hold) {
@@ -89,6 +96,15 @@ export async function POST(request: Request) {
     if (msg.includes("not_open_yet")) {
       return NextResponse.json(
         { error: "Registration hasn't opened yet" },
+        { status: 400 },
+      );
+    }
+    if (soloSignUp && msg.includes("partner_busy")) {
+      return NextResponse.json(
+        {
+          error:
+            "Someone is checking out with you as their plus-one right now. Try again in a few minutes.",
+        },
         { status: 400 },
       );
     }
@@ -138,6 +154,7 @@ export async function POST(request: Request) {
         userId: user.id,
         holdId: hold.hold_id,
         ...(run.pairOnly && partnerId ? { partnerId } : {}),
+        ...(soloSignUp ? { solo: "1" } : {}),
       },
     });
   } catch (e) {

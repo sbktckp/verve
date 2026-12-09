@@ -143,6 +143,28 @@ export function ticketConfirmationEmail(run: Run, bibNumber: string) {
   };
 }
 
+// Solo sign-up on a duo run: the ticket is issued now, the plus-one comes later.
+export function soloTicketEmail(run: Run, bibNumber: string) {
+  return {
+    subject: `You're in: ${run.title}`,
+    html: wrapper(
+      "Registration confirmed",
+      "You're in, plus-one coming up",
+      `
+      ${paragraph(`Your spot for <strong>${run.title}</strong> is secured. You signed up without a plus-one, so the second place on your duo ticket is saved for the person we match you with.`)}
+      ${detailTable([
+        ["Bib number", bibNumber],
+        ["Date", run.dateTba ? "Announced soon" : run.date],
+        ["Time", run.time],
+        ["Location", run.location],
+      ])}
+      ${paragraph("We'll email you as soon as your plus-one is assigned, and they'll get their own ticket. If you already know who you'd like to run with, just reply to this email with their name.")}
+      ${note("Your in-app ticket works for check-in right away, no printout needed.")}
+      `
+    ),
+  };
+}
+
 // Sent to each half of a duo ticket: who they're paired with, plus their own
 // bib. `paidByThem` flips the copy between the payer and the plus-one.
 export function duoPairedEmail(

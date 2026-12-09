@@ -48,11 +48,14 @@ declare global {
 export default function CheckoutModal({
   run,
   partner = null,
+  solo = false,
   onClose,
   onSuccess,
 }: {
   run: Run;
   partner?: DuoPartner | null;
+  /** Duo-run ticket bought alone; Verve assigns the plus-one later. */
+  solo?: boolean;
   onClose: () => void;
   onSuccess: (registration: Registration) => void;
 }) {
@@ -95,7 +98,7 @@ export default function CheckoutModal({
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ runId: run.id, partnerId: partner?.id }),
+        body: JSON.stringify({ runId: run.id, partnerId: partner?.id, solo: solo || undefined }),
       });
       const order = await orderRes.json();
       if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
@@ -252,6 +255,8 @@ export default function CheckoutModal({
                     <p className="text-xs text-ink/50">
                       {partner
                         ? `Duo ticket: you + ${partner.name.split(" ")[0]}`
+                        : solo
+                        ? "Duo ticket: you + a plus-one we assign"
                         : "Registration fee"}
                     </p>
                   </div>

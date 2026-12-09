@@ -50,7 +50,7 @@ import { CHRISTMAS } from "@/lib/festive";
 import { ticketsLeft, ticketsTotal } from "@/lib/spots";
 import {
   DuoPartnerNote,
-  DuoPartnerPicker,
+  PlusOnePicker,
   type DuoPartner,
 } from "@/components/runs/DuoPartner";
 
@@ -136,6 +136,8 @@ export default function RunDetail({
   const [details, setDetails] = useState<RegistrationDetails>(EMPTY_DETAILS);
   const [formError, setFormError] = useState<string | null>(null);
   const [partner, setPartner] = useState<DuoPartner | null>(null);
+  // Duo runs: sign up alone and let Verve assign the plus-one later.
+  const [soloMode, setSoloMode] = useState(false);
 
   // Runs that need runner details can't be submitted until every field is valid.
   const detailsInvalid =
@@ -190,7 +192,7 @@ export default function RunDetail({
     ...(run.requiresDetails
       ? [{ key: "details", label: "Details", done: !!user && !detailsInvalid }]
       : []),
-    ...(run.pairOnly ? [{ key: "duo", label: "Plus-one", done: !!partner }] : []),
+    ...(run.pairOnly ? [{ key: "duo", label: "Plus-one", done: !!partner || soloMode }] : []),
     { key: "agree", label: "Agree", done: !!user && agreed },
     { key: "pay", label: run.feeInr === 0 ? "Lock in" : "Pay", done: false },
   ];
@@ -513,7 +515,16 @@ export default function RunDetail({
                   />
                 )}
                 {user && run.pairOnly && !closed && !isFull && !notYetOpen && (
-                  <DuoPartnerPicker run={run} myName={user.name} onChange={setPartner} />
+                  <PlusOnePicker
+                    run={run}
+                    myName={user.name}
+                    solo={soloMode}
+                    onSoloChange={(v) => {
+                      setSoloMode(v);
+                      if (v) setPartner(null);
+                    }}
+                    onChange={setPartner}
+                  />
                 )}
                 {user && !closed && !isFull && !notYetOpen && (
                   <label className="mb-4 flex items-start gap-3 text-xs leading-relaxed text-ink/70">
@@ -561,7 +572,7 @@ export default function RunDetail({
                     registering ||
                     notYetOpen ||
                     detailsInvalid ||
-                    (run.pairOnly && !!user && !partner) ||
+                    (run.pairOnly && !!user && !partner && !soloMode) ||
                     (!!user && !agreed)
                   }
                 >
@@ -578,7 +589,9 @@ export default function RunDetail({
                     : run.pairOnly && !user
                     ? `Register your duo - ₹${run.feeInr}`
                     : run.pairOnly
-                    ? partner
+                    ? soloMode
+                      ? `Register solo, plus-one assigned later - ₹${run.feeInr}`
+                      : partner
                       ? `Register you + ${partner.name.split(" ")[0]} - ₹${run.feeInr}`
                       : "Add your plus-one to continue"
                     : `Register - ₹${run.feeInr}`}
@@ -617,6 +630,7 @@ export default function RunDetail({
           <CheckoutModal
             run={run}
             partner={partner}
+            solo={soloMode && !partner}
             onClose={() => setCheckoutOpen(false)}
             onSuccess={handlePaid}
           />

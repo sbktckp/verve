@@ -8,6 +8,10 @@ import { formatRunDateLong } from "@/lib/format";
 import RunnerDetailsTable, {
   type RunnerDetailsRow,
 } from "@/components/admin/RunnerDetailsTable";
+import PlusOneDesk, {
+  type Duo,
+  type SoloRunner,
+} from "@/components/admin/PlusOneDesk";
 import LiveRegistrations, {
   type RegistrationRow,
 } from "@/components/admin/LiveRegistrations";
@@ -73,6 +77,64 @@ export default async function AdminRunRegistrationsPage({
     (profiles ?? []).map((p) => [p.id as string, p.name as string])
   );
 
+  // Solo sign-ups and paired duos (pair-only runs). Tolerates the solo
+  // columns not being migrated yet: the desk just stays empty.
+  let waiting: SoloRunner[] = [];
+  let duos: Duo[] = [];
+  if (run.pairOnly) {
+    const { data: pairRows, error: pairError } = await supabase
+      .from("registrations")
+      .select(
+        "user_id, user_email, bib_number, created_at, partner_user_id, seeking_partner, checked_in_at"
+      )
+      .eq("run_id", id)
+      .eq("hidden", false)
+      .or("seeking_partner.eq.true,partner_user_id.not.is.null")
+      .order("created_at", { ascending: true });
+    if (!pairError) {
+      const all = pairRows ?? [];
+      const byUser = new Map(all.map((r) => [r.user_id as string, r]));
+      const missing = all
+        .flatMap((r) => [r.user_id as string, r.partner_user_id as string | null])
+        .filter((x): x is string => !!x && !nameByUserId.has(x));
+      if (missing.length) {
+        const { data: more } = await supabase
+          .from("profiles")
+          .select("id, name")
+          .in("id", missing);
+        for (const p of more ?? []) nameByUserId.set(p.id as string, p.name as string);
+      }
+      const nameOf = (uid: string) => nameByUserId.get(uid) ?? "Runner";
+      waiting = all
+        .filter((r) => r.seeking_partner && !r.partner_user_id)
+        .map((r) => ({
+          userId: r.user_id as string,
+          name: nameOf(r.user_id as string),
+          email: (r.user_email as string | null) ?? null,
+          bib: r.bib_number as string,
+          joinedAt: r.created_at as string,
+        }));
+      duos = all
+        .filter((r) => {
+          if (!r.partner_user_id) return false;
+          // list each pair once, whichever half comes first
+          const other = byUser.get(r.partner_user_id as string);
+          return !other?.partner_user_id || (r.user_id as string) < (r.partner_user_id as string);
+        })
+        .map((r) => {
+          const other = byUser.get(r.partner_user_id as string);
+          return {
+            holderId: r.user_id as string,
+            holderName: nameOf(r.user_id as string),
+            holderEmail: (r.user_email as string | null) ?? null,
+            partnerName: nameOf(r.partner_user_id as string),
+            partnerEmail: (other?.user_email as string | null) ?? null,
+            canRemove: !r.checked_in_at && !other?.checked_in_at,
+          };
+        });
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
       <Link
@@ -91,6 +153,10 @@ export default async function AdminRunRegistrationsPage({
       <p className="mt-2 text-sm text-ink/60">
         {formatRunDateLong(run.date)} · {run.time} · {rows.length} registered
       </p>
+
+      {run.pairOnly && (
+        <PlusOneDesk runId={id} waiting={waiting} duos={duos} />
+      )}
 
       {run.requiresDetails && (
         <RunnerDetailsTable

@@ -44,10 +44,13 @@ export function DuoPartnerPicker({
   run,
   myName,
   onChange,
+  embedded = false,
 }: {
   run: Run;
   myName: string;
   onChange: (partner: DuoPartner | null) => void;
+  /** Drop the card and heading when nested inside PlusOnePicker. */
+  embedded?: boolean;
 }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -109,19 +112,23 @@ export function DuoPartnerPicker({
     <div
       ref={boxRef}
       className={
-        CHRISTMAS
-          ? "relative mb-4 overflow-hidden rounded-2xl border-2 border-ink bg-white p-4 shadow-[4px_4px_0_0_var(--color-pine)]"
-          : "mb-4 rounded-2xl border border-ink/10 bg-white p-4"
+        embedded
+          ? ""
+          : CHRISTMAS
+            ? "relative mb-4 overflow-hidden rounded-2xl border-2 border-ink bg-white p-4 shadow-[4px_4px_0_0_var(--color-pine)]"
+            : "mb-4 rounded-2xl border border-ink/10 bg-white p-4"
       }
     >
-      {CHRISTMAS && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-1.5" />}
-      <div className="flex items-center gap-2">
-        <UserPlus className={CHRISTMAS ? "h-4 w-4 text-xmas" : "h-4 w-4 text-brick"} />
-        <p className="text-sm font-bold text-ink">Your plus-one</p>
-        <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
-          1 ticket = 2 runners
-        </span>
-      </div>
+      {CHRISTMAS && !embedded && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-1.5" />}
+      {!embedded && (
+        <div className="flex items-center gap-2">
+          <UserPlus className={CHRISTMAS ? "h-4 w-4 text-xmas" : "h-4 w-4 text-brick"} />
+          <p className="text-sm font-bold text-ink">Your plus-one</p>
+          <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
+            1 ticket = 2 runners
+          </span>
+        </div>
+      )}
 
       <AnimatePresence mode="wait" initial={false}>
         {state.kind === "ok" ? (
@@ -265,11 +272,93 @@ export function DuoPartnerPicker({
   );
 }
 
+/**
+ * Duo-run plus-one choice: bring someone you name, or sign up alone and let
+ * Verve assign a plus-one later. Both cost the same duo ticket.
+ */
+export function PlusOnePicker({
+  run,
+  myName,
+  solo,
+  onSoloChange,
+  onChange,
+}: {
+  run: Run;
+  myName: string;
+  solo: boolean;
+  onSoloChange: (solo: boolean) => void;
+  onChange: (partner: DuoPartner | null) => void;
+}) {
+  const tab = (active: boolean) =>
+    `flex-1 rounded-full px-3 py-2 text-xs font-bold transition sm:text-sm ${
+      active ? "bg-ink text-cream shadow-sm" : "text-ink/60 hover:text-ink"
+    }`;
+
+  return (
+    <div
+      className={
+        CHRISTMAS
+          ? "relative mb-4 overflow-hidden rounded-2xl border-2 border-ink bg-white p-4 shadow-[4px_4px_0_0_var(--color-pine)]"
+          : "mb-4 rounded-2xl border border-ink/10 bg-white p-4"
+      }
+    >
+      {CHRISTMAS && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-1.5" />}
+      <div className="flex items-center gap-2">
+        <UserPlus className={CHRISTMAS ? "h-4 w-4 text-xmas" : "h-4 w-4 text-brick"} />
+        <p className="text-sm font-bold text-ink">Your plus-one</p>
+        <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
+          1 ticket = 2 runners
+        </span>
+      </div>
+
+      <div
+        role="group"
+        aria-label="How do you want to add your plus-one?"
+        className="mt-3 flex gap-1 rounded-full bg-ink/5 p-1"
+      >
+        <button
+          type="button"
+          aria-pressed={!solo}
+          onClick={() => onSoloChange(false)}
+          className={tab(!solo)}
+        >
+          I have a plus-one
+        </button>
+        <button
+          type="button"
+          aria-pressed={solo}
+          onClick={() => onSoloChange(true)}
+          className={tab(solo)}
+        >
+          Assign me one
+        </button>
+      </div>
+
+      <div className="mt-4">
+        {solo ? (
+          <div className="rounded-xl bg-pine/5 p-3.5 ring-1 ring-pine/15">
+            <p className="text-sm font-bold text-ink">Run solo, we&apos;ll find your plus-one</p>
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink/70">
+              <li>You pay the same duo price, ₹{run.feeInr}. It covers you and your plus-one.</li>
+              <li>Your ticket arrives straight away, so you&apos;re in right now.</li>
+              <li>We pick your plus-one before the run and email you the moment it&apos;s done.</li>
+              <li>Already have someone in mind? Reply to your confirmation email with their name.</li>
+            </ul>
+          </div>
+        ) : (
+          <DuoPartnerPicker run={run} myName={myName} onChange={onChange} embedded />
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** "Paired with …" line above a duo ticket, for both halves of the duo. */
 export function DuoPartnerNote({ registrationId }: { registrationId: string }) {
   const [partner, setPartner] = useState<{ name: string; avatarUrl: string | null } | null>(
     null
   );
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -277,10 +366,12 @@ export function DuoPartnerNote({ registrationId }: { registrationId: string }) {
     (async () => {
       const { data: reg, error } = await supabase
         .from("registrations")
-        .select("partner_user_id")
+        .select("partner_user_id, seeking_partner")
         .eq("id", registrationId)
-        .maybeSingle<{ partner_user_id: string | null }>();
-      if (error || !reg?.partner_user_id) return;
+        .maybeSingle<{ partner_user_id: string | null; seeking_partner: boolean | null }>();
+      if (error) return;
+      if (reg?.seeking_partner && !cancelled) setWaiting(true);
+      if (!reg?.partner_user_id) return;
       const { data: prof } = await supabase
         .from("profiles")
         .select("name, avatar_url")
@@ -293,6 +384,27 @@ export function DuoPartnerNote({ registrationId }: { registrationId: string }) {
     };
   }, [registrationId]);
 
+  if (waiting && !partner) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-3 flex items-center gap-3 rounded-2xl border-2 border-dashed border-pine/40 bg-pine/5 p-3"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine/10 text-pine">
+          <UserPlus className="h-5 w-5" />
+        </span>
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-pine">
+            Plus-one pending
+          </p>
+          <p className="text-sm font-semibold text-ink">
+            We&apos;re picking your plus-one. You&apos;ll get an email the moment it&apos;s done.
+          </p>
+        </div>
+      </motion.div>
+    );
+  }
   if (!partner) return null;
   return (
     <motion.div

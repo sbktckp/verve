@@ -6,6 +6,7 @@ import { sendEmail } from "@/lib/email/send";
 import {
   duoPairedEmail,
   paymentReceiptEmail,
+  soloTicketEmail,
   ticketConfirmationEmail,
 } from "@/lib/email/templates";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -186,6 +187,7 @@ async function fulfillDuo({
   paidInr: number | null;
 }): Promise<FulfillResult> {
   let partnerId: string | undefined;
+  let solo = false;
   try {
     const order = await getRazorpay().orders.fetch(razorpayOrderId);
     const notes = (order.notes ?? {}) as Record<string, string>;
@@ -193,9 +195,13 @@ async function fulfillDuo({
       return { error: "This payment doesn't match your checkout", status: 400 };
     }
     partnerId = notes.partnerId;
+    solo = notes.solo === "1";
   } catch (e) {
     console.error("Could not read order notes for", razorpayOrderId, e);
     return { error: "Couldn't confirm your duo, we'll sort it out shortly", status: 502 };
+  }
+  if (solo && !partnerId) {
+    return fulfillSolo({ run, userId, userEmail, razorpayOrderId, razorpayPaymentId, paidInr });
   }
   if (!partnerId) {
     return { error: "This order has no plus-one attached", status: 400 };
@@ -268,6 +274,87 @@ async function fulfillDuo({
       partner: { id: partnerId, bib: theirs.bib_number },
       paidInr: paidInr ?? run.feeInr,
     }).catch((e) => console.error("Failed to send duo emails:", e));
+  }
+
+  return { registration, alreadyExisted: mine.already };
+}
+
+// Solo sign-up on a duo run: one ticket now, the plus-one is assigned later by
+// an admin into the second seat, which fulfill_solo keeps reserved.
+async function fulfillSolo({
+  run,
+  userId,
+  userEmail,
+  razorpayOrderId,
+  razorpayPaymentId,
+  paidInr,
+}: {
+  run: Run;
+  userId: string;
+  userEmail: string | null;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  paidInr: number | null;
+}): Promise<FulfillResult> {
+  const admin = createAdminClient();
+  const { data: rows, error } = await admin.rpc("fulfill_solo", {
+    p_run_id: run.id,
+    p_user: userId,
+    p_order_id: razorpayOrderId,
+    p_payment_id: razorpayPaymentId,
+    p_amount_inr: paidInr ?? run.feeInr,
+  });
+
+  // The client verify call and the webhook raced: the other one won.
+  if (error?.code === "23505") {
+    const { data: already } = await admin
+      .from("registrations")
+      .select(REGISTRATION_SELECT)
+      .eq("run_id", run.id)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (already) return { registration: already, alreadyExisted: true };
+  }
+
+  if (error) {
+    // Filled up after the hold expired, or they already hold a ticket: refund.
+    if (/run_full|already_registered|pair_only/.test(error.message)) {
+      const refunded = await refund(razorpayPaymentId, run.id, userId, error.message);
+      const why = error.message.includes("run_full")
+        ? "this run just filled up"
+        : "you already have a ticket for this run";
+      return {
+        error: refunded
+          ? `Sorry, ${why}. Your payment has been refunded.`
+          : `Sorry, ${why}. We'll refund your payment shortly.`,
+        status: 409,
+        soldOut: true,
+      };
+    }
+    console.error("fulfill_solo failed:", error);
+    return { error: error.message, status: 500 };
+  }
+
+  const mine = ((rows ?? []) as { registration_id: string; bib_number: string; already: boolean }[])[0];
+  if (!mine) return { error: "Ticket not found after payment", status: 500 };
+
+  const { data: registration } = await admin
+    .from("registrations")
+    .select(REGISTRATION_SELECT)
+    .eq("id", mine.registration_id)
+    .single();
+  if (!registration) return { error: "Ticket not found after payment", status: 500 };
+
+  // Emails go out once, on the call that actually created the ticket.
+  if (!mine.already && userEmail) {
+    const ticket = soloTicketEmail(run, mine.bib_number);
+    const receipt = paymentReceiptEmail(run, paidInr ?? run.feeInr);
+    sendEmail({ to: userEmail, subject: ticket.subject, html: ticket.html }).catch((e) =>
+      console.error("Failed to send solo ticket email:", e)
+    );
+    sendEmail({ to: userEmail, subject: receipt.subject, html: receipt.html }).catch((e) =>
+      console.error("Failed to send payment receipt email:", e)
+    );
   }
 
   return { registration, alreadyExisted: mine.already };
