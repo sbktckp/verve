@@ -307,7 +307,7 @@ export function PlusOnePicker({
         <UserPlus className={CHRISTMAS ? "h-4 w-4 text-xmas" : "h-4 w-4 text-brick"} />
         <p className="text-sm font-bold text-ink">Your plus-one</p>
         <span className="ml-auto rounded-full bg-pine/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
-          1 ticket = 2 runners
+          {solo ? `1 ticket · ₹${run.feeInr}` : "1 ticket = 2 runners"}
         </span>
       </div>
 
@@ -330,19 +330,19 @@ export function PlusOnePicker({
           onClick={() => onSoloChange(true)}
           className={tab(solo)}
         >
-          Assign me one
+          I&apos;m running solo
         </button>
       </div>
 
       <div className="mt-4">
         {solo ? (
           <div className="rounded-xl bg-pine/5 p-3.5 ring-1 ring-pine/15">
-            <p className="text-sm font-bold text-ink">Run solo, we&apos;ll find your plus-one</p>
+            <p className="text-sm font-bold text-ink">Running on your own? You&apos;re in</p>
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink/70">
-              <li>You pay the same duo price, ₹{run.feeInr}. It covers you and your plus-one.</li>
-              <li>Your ticket arrives straight away, so you&apos;re in right now.</li>
-              <li>We pick your plus-one before the run and email you the moment it&apos;s done.</li>
-              <li>Already have someone in mind? Reply to your confirmation email with their name.</li>
+              <li>One ticket for you at ₹{run.feeInr}. That&apos;s the whole price, there&apos;s nothing extra to pay.</li>
+              <li>Your ticket and bib arrive straight away.</li>
+              <li>We keep a place for a running partner and match you before the run. We&apos;ll email you when it&apos;s done, and they pay nothing.</li>
+              <li>Rather run on your own? That works too, just say so in a reply to your confirmation email.</li>
             </ul>
           </div>
         ) : (
@@ -396,10 +396,10 @@ export function DuoPartnerNote({ registrationId }: { registrationId: string }) {
         </span>
         <div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-pine">
-            Plus-one pending
+            Solo ticket
           </p>
           <p className="text-sm font-semibold text-ink">
-            We&apos;re picking your plus-one. You&apos;ll get an email the moment it&apos;s done.
+            You&apos;re registered solo. We&apos;ll email you once we match you with a running partner.
           </p>
         </div>
       </motion.div>

@@ -256,7 +256,7 @@ export default function CheckoutModal({
                       {partner
                         ? `Duo ticket: you + ${partner.name.split(" ")[0]}`
                         : solo
-                        ? "Duo ticket: you + a plus-one we assign"
+                        ? "1 ticket, running solo"
                         : "Registration fee"}
                     </p>
                   </div>

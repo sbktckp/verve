@@ -591,7 +591,7 @@ export default function RunDetail({
                     ? `Register your duo - ₹${run.feeInr}`
                     : run.pairOnly
                     ? soloMode
-                      ? `Register solo, plus-one assigned later - ₹${run.feeInr}`
+                      ? `Register solo - ₹${run.feeInr}`
                       : partner
                       ? `Register you + ${partner.name.split(" ")[0]} - ₹${run.feeInr}`
                       : "Add your plus-one to continue"
