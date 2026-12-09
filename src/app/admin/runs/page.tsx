@@ -1,57 +1,72 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { ADMIN_EMAILS } from "@/lib/admin";
-import { getRuns } from "@/lib/supabase/queries";
+import { Plus } from "lucide-react";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatRunDateLong } from "@/lib/format";
+import { runStatus } from "@/lib/adminRunStatus";
+import { Badge, btnPrimary, btnSecondary, Card, PageHeader } from "@/components/admin/ui";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminRunsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user?.email || !ADMIN_EMAILS.includes(user.email)) {
-    redirect("/");
-  }
-
-  const runs = await getRuns();
+  const db = createAdminClient();
+  const [{ data: runs }, { data: started }] = await Promise.all([
+    db.from("runs_with_spots").select("*").order("date", { ascending: false }),
+    db.from("runs").select("id, started_at"),
+  ]);
+  const startedBy = new Map((started ?? []).map((r) => [r.id as string, r.started_at as string | null]));
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
-      <span className="text-xs font-bold uppercase tracking-widest text-brick">
-        Admin
-      </span>
-      <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-        Runs
-      </h1>
-
-      <div className="mt-6 space-y-3">
-        {runs.length === 0 && (
-          <p className="text-sm text-ink/50">No runs yet, it&apos;s quiet in here.</p>
-        )}
-        {runs.map((run) => (
-          <Link
-            key={run.id}
-            href={`/admin/runs/${run.id}`}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-          >
-            <div className="min-w-0">
-              <h2 className="font-display text-xl tracking-wide text-ink">
-                {run.title}
-              </h2>
-              <p className="mt-1 text-sm text-ink/60">
-                {formatRunDateLong(run.date)} · {run.time}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-brick/10 px-3 py-1.5 text-sm font-semibold text-brick">
-              <Users className="h-4 w-4" />
-              {run.spotsTaken}
-            </div>
+    <div className="space-y-6 px-5 py-8 sm:px-8 sm:py-10">
+      <PageHeader
+        title="Runs"
+        subtitle="Create, edit and manage every run."
+        actions={
+          <Link href="/admin/runs/new" className={btnPrimary}>
+            <Plus className="h-4 w-4" /> New run
           </Link>
-        ))}
-      </div>
+        }
+      />
+      <Card className="divide-y divide-ink/10">
+        {(runs ?? []).length === 0 && <p className="p-5 text-sm text-ink/55">No runs yet.</p>}
+        {(runs ?? []).map((r) => {
+          const status = runStatus({
+            date: r.date as string,
+            startedAt: startedBy.get(r.id as string) ?? null,
+            startsAt: (r.starts_at as string | null) ?? null,
+            opensAt: (r.registration_opens_at as string | null) ?? null,
+            spotsTotal: r.spots_total as number,
+            spotsTaken: r.spots_taken as number,
+            privateTo: (r.visible_to_email as string | null) ?? null,
+          });
+          const tone = status === "Open" ? "green" : status === "Sold out" ? "amber" : status === "Closed" ? "gray" : "blue";
+          return (
+            <div key={r.id as string} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-semibold text-ink">{r.title as string}</p>
+                  <Badge tone={tone}>{status}</Badge>
+                  {r.pair_only && <Badge tone="blue">Duo</Badge>}
+                </div>
+                <p className="mt-0.5 text-xs text-ink/55">
+                  {r.date_tba ? "Date to be announced" : formatRunDateLong(r.date as string)} · {r.time as string} ·{" "}
+                  {r.fee_inr === 0 ? "Free" : `₹${r.fee_inr}`} · {r.spots_taken as number} seats taken
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Link href={`/runs/${r.id}`} className={btnSecondary} target="_blank">
+                  View
+                </Link>
+                <Link href={`/admin/runs/${r.id}`} className={btnSecondary}>
+                  Registrations
+                </Link>
+                <Link href={`/admin/runs/${r.id}/edit`} className={btnPrimary}>
+                  Edit
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </Card>
     </div>
   );
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { NO_INDEX, pageMetadata } from "@/lib/seo";
+import { getAdminEmail } from "@/lib/adminAuth";
+import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -11,6 +14,7 @@ export const metadata: Metadata = {
   ...NO_INDEX,
 };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if (!(await getAdminEmail())) redirect("/");
+  return <AdminShell>{children}</AdminShell>;
 }

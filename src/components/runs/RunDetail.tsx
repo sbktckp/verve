@@ -1,5 +1,6 @@
 "use client";
 
+import { isPoster } from "@/lib/posters";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -153,7 +154,7 @@ export default function RunDetail({
     }) !== null;
 
   // The collab run shows its full poster below the hero, so the hero stays plain.
-  const heroPoster = run.image.startsWith("/") && !hasCollabPoster(run);
+  const heroPoster = isPoster(run.image) && !hasCollabPoster(run);
   const xmas = isChristmasRun(run);
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;

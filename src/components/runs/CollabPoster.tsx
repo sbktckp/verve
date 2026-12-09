@@ -1,3 +1,4 @@
+import { isPoster } from "@/lib/posters";
 import { Shirt } from "lucide-react";
 import type { Run } from "@/lib/types";
 
@@ -6,7 +7,7 @@ import type { Run } from "@/lib/types";
 const RUN_ID = "mental-health-awareness-run";
 
 export function hasCollabPoster(run: Run) {
-  return run.id === RUN_ID && run.image.startsWith("/");
+  return run.id === RUN_ID && isPoster(run.image);
 }
 
 export default function CollabPoster({ run }: { run: Run }) {

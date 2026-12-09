@@ -1,3 +1,4 @@
+import { isPoster } from "@/lib/posters";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Users, Zap } from "lucide-react";
 import type { Run } from "@/lib/types";
@@ -53,16 +54,16 @@ export default function RunCard({ run }: { run: Run }) {
       )}
       <div
         className={`relative flex h-32 items-end overflow-hidden p-4 ${
-          run.image.startsWith("/") || xmas
+          isPoster(run.image) || xmas
             ? ""
             : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
         }`}
       >
-        {xmas && !run.image.startsWith("/") && <XmasRunArt className="transition-transform duration-700 ease-out group-hover:scale-105" />}
-        {!run.image.startsWith("/") && !xmas && (
+        {xmas && !isPoster(run.image) && <XmasRunArt className="transition-transform duration-700 ease-out group-hover:scale-105" />}
+        {!isPoster(run.image) && !xmas && (
           <div className="absolute inset-0 origin-center transition-transform duration-700 ease-out group-hover:scale-110 [background:inherit]" />
         )}
-        {run.image.startsWith("/") && (
+        {isPoster(run.image) && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -137,12 +137,20 @@ export default async function AdminRunRegistrationsPage({
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
-      <Link
-        href="/admin/runs"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60"
-      >
-        <ArrowLeft className="h-4 w-4" /> All runs
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href="/admin/runs"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60"
+        >
+          <ArrowLeft className="h-4 w-4" /> All runs
+        </Link>
+        <Link
+          href={`/admin/runs/${id}/edit`}
+          className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-cream"
+        >
+          Edit run
+        </Link>
+      </div>
 
       <span className="mt-4 block text-xs font-bold uppercase tracking-widest text-brick">
         Admin

@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { QrCode, RefreshCw, Sparkles, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import SubmissionCard, { type Submission } from "./SubmissionCard";
 
@@ -55,34 +53,8 @@ export default function AdminDashboard() {
             Admin
           </span>
           <h1 className="mt-2 font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
-            Progress Review, let&apos;s check the receipts
+            Progress reviews
           </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
-          <Link
-            href="/admin/runs"
-            className="flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink"
-          >
-            <Users className="h-4 w-4" /> Runs
-          </Link>
-          <Link
-            href="/admin/mystery"
-            className="flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink"
-          >
-            <Sparkles className="h-4 w-4" /> Mystery
-          </Link>
-          <Link
-            href="/admin/reconcile"
-            className="flex items-center gap-2 rounded-full bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink"
-          >
-            <RefreshCw className="h-4 w-4" /> Reconcile
-          </Link>
-          <Link
-            href="/admin/scan"
-            className="flex items-center gap-2 rounded-full bg-brick px-4 py-2.5 text-sm font-semibold text-cream"
-          >
-            <QrCode className="h-4 w-4" /> Scan
-          </Link>
         </div>
       </div>
 

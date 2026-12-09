@@ -1,5 +1,6 @@
 "use client";
 
+import { isPoster } from "@/lib/posters";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
@@ -21,7 +22,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
   const opensAt = run.registrationOpensAt ? new Date(run.registrationOpensAt).getTime() : null;
   const notOpen = opensAt !== null && (now === null || now < opensAt);
   // once the run has its poster, the poster is the art (like every other run)
-  const poster = run.image.startsWith("/") ? run.image : null;
+  const poster = isPoster(run.image) ? run.image : null;
 
   return (
     <Link

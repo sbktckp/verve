@@ -36,6 +36,17 @@ export default async function Image({
 
   // A real poster beats anything satori could draw, so serve it byte for
   // byte, skipping font/logo loading entirely for the common case.
+  if (run?.image.startsWith("https://")) {
+    const res = await fetch(run.image).catch(() => null);
+    if (res?.ok) {
+      return new Response(await res.arrayBuffer(), {
+        headers: {
+          "Content-Type": res.headers.get("content-type") ?? "image/jpeg",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+  }
   if (run?.image.startsWith("/")) {
     const file = await readFile(path.join(process.cwd(), "public", run.image));
     const ext = path.extname(run.image).toLowerCase();

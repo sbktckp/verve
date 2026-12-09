@@ -1,3 +1,4 @@
+import { isPoster } from "@/lib/posters";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import type { Run } from "@/lib/types";
@@ -32,7 +33,7 @@ export function isFeatured(run: Run): boolean {
 export default function FeaturedRunCard({ run }: { run: Run }) {
   if (isChristmasRun(run)) return <ChristmasFeaturedCard run={run} />;
   const hike = run.priceHike;
-  const hasPoster = run.image.startsWith("/");
+  const hasPoster = isPoster(run.image);
 
   return (
     <Link
