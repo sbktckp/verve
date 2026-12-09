@@ -25,6 +25,7 @@ export const CATEGORIES = [
   "Photography",
   "Marketing",
   "Staff and volunteers",
+  "Tech fees",
   "Payment gateway fees",
   "Other",
 ];
