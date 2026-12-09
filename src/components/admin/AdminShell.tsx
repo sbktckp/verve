@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Route,
   Sparkles,
+  Wallet,
 } from "lucide-react";
 
 const GROUPS: { label: string; items: { href: string; label: string; icon: typeof Route }[] }[] = [
@@ -19,6 +20,7 @@ const GROUPS: { label: string; items: { href: string; label: string; icon: typeo
     items: [
       { href: "/admin", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/runs", label: "Runs", icon: Route },
+      { href: "/admin/finance", label: "Finance", icon: Wallet },
       { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
       { href: "/admin/reviews", label: "Progress reviews", icon: ClipboardCheck },
     ],
