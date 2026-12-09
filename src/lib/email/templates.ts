@@ -151,7 +151,7 @@ export function soloTicketEmail(run: Run, bibNumber: string) {
       "Registration confirmed",
       "You're in, plus-one coming up",
       `
-      ${paragraph(`Your spot for <strong>${run.title}</strong> is secured. You signed up without a plus-one, so a place is saved for the running partner we match you with. Your ticket is one ticket at the full price, nothing extra to pay.`)}
+      ${paragraph(`Your spot for <strong>${run.title}</strong> is secured. You signed up without a plus-one, so a place is saved for the running partner we match you with.`)}
       ${detailTable([
         ["Bib number", bibNumber],
         ["Date", run.dateTba ? "Announced soon" : run.date],

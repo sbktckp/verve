@@ -339,10 +339,9 @@ export function PlusOnePicker({
           <div className="rounded-xl bg-pine/5 p-3.5 ring-1 ring-pine/15">
             <p className="text-sm font-bold text-ink">Running on your own? You&apos;re in</p>
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink/70">
-              <li>One ticket for you at ₹{run.feeInr}. That&apos;s the whole price, there&apos;s nothing extra to pay.</li>
+              <li>One ticket for you at ₹{run.feeInr}.</li>
               <li>Your ticket and bib arrive straight away.</li>
-              <li>We keep a place for a running partner and match you before the run. We&apos;ll email you when it&apos;s done, and they pay nothing.</li>
-              <li>Rather run on your own? That works too, just say so in a reply to your confirmation email.</li>
+              <li>We&apos;ll match you with a running partner before the run and email you.</li>
             </ul>
           </div>
         ) : (
