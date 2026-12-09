@@ -93,7 +93,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
             </p>
             {(run.earlyBird || notOpen) && (
               <p className="text-xs font-semibold text-cream/70">
-                📈 Early bird for the first 25 duo tickets, then the price goes up.
+                Early bird for the first 25 duo tickets, then the price goes up.
               </p>
             )}
           </div>

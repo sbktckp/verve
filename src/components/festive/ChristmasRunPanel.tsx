@@ -168,14 +168,8 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
             )}
           </p>
           {(run.earlyBird || notOpen) && (
-            <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-cream/75">
-              <motion.span
-                animate={{ y: [0, -2, 0] }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-              >
-                📈
-              </motion.span>
-              Price hikes once the early bird seats are gone.
+            <p className="mt-1 text-xs font-semibold text-cream/75">
+              The price goes up once the early bird tickets are gone.
             </p>
           )}
         </div>
