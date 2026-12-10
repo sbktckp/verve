@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import type { Run } from "@/lib/types";
 import { CHRISTMAS_PERKS } from "@/lib/christmasRun";
 import Snowflake from "./Snowflake";
+import SoldOutBanner from "./SoldOutBanner";
 import { ticketsLeft, ticketsTotal, tierTicketsLeft } from "@/lib/spots";
 
 function useNow(active: boolean) {
@@ -135,7 +136,7 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
   const opensAt = run.registrationOpensAt;
   const now = useNow(!!opensAt);
   const notOpen = !!opensAt && (now === null || now < new Date(opensAt).getTime());
-  const soldOut = run.spotsTaken >= run.spotsTotal;
+  const soldOut = !notOpen && ticketsLeft(run) === 0;
 
   return (
     <div className="relative mt-4 overflow-hidden rounded-3xl border-2 border-ink bg-xmas p-4 text-cream shadow-[6px_6px_0_0_var(--color-pine)] sm:p-5">
@@ -145,10 +146,14 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
         className="pointer-events-none absolute -bottom-8 -right-8 h-28 w-28 text-cream/[0.07]"
       />
 
+      {soldOut ? (
+        <SoldOutBanner tickets={ticketsTotal(run)} duo={run.pairOnly} />
+      ) : (
+      <>
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
-            {notOpen ? "Registrations open tonight · 12:00 AM" : soldOut ? "Sold out" : run.earlyBird ? "Early bird is live" : "Registrations open"}
+            {notOpen ? "Registrations open tonight · 12:00 AM" : run.earlyBird ? "Early bird is live" : "Registrations open"}
           </p>
           <p className="mt-1 font-display text-3xl leading-none tracking-wide">
             {run.earlyBird || notOpen ? (
@@ -179,9 +184,11 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
       <div className="relative mt-4">
         <SpotsMeter run={run} dark />
       </div>
+      </>
+      )}
 
       <p className="relative mt-4 text-[11px] font-bold uppercase tracking-[0.25em] text-cream/60">
-        Your duo ticket includes
+        {soldOut ? "What's waiting on the day" : "Your duo ticket includes"}
       </p>
       <div className="relative mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {CHRISTMAS_PERKS.map((p, i) => (

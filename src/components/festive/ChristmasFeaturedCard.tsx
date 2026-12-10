@@ -1,6 +1,8 @@
 "use client";
 
 import { isPoster } from "@/lib/posters";
+import { ticketsLeft } from "@/lib/spots";
+import Crackers from "./Crackers";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, MapPin } from "lucide-react";
@@ -23,6 +25,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
   const notOpen = opensAt !== null && (now === null || now < opensAt);
   // once the run has its poster, the poster is the art (like every other run)
   const poster = isPoster(run.image) ? run.image : null;
+  const soldOut = !notOpen && ticketsLeft(run) === 0;
 
   return (
     <Link
@@ -67,7 +70,8 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
         </div>
         )}
 
-        <div className="flex flex-col justify-center gap-3 p-5 sm:p-6">
+        <div className="relative flex flex-col justify-center gap-3 p-5 sm:p-6">
+          {soldOut && <Crackers className="absolute inset-0 opacity-70" />}
           {poster && (
             <h2 className="font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl">
               {run.title}
@@ -79,7 +83,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
             </span>
             <span className="text-[11px] font-bold uppercase tracking-widest text-gold">
-              {notOpen ? "Registrations open tonight · 12:00 AM" : run.earlyBird ? "Early bird live" : "Registrations open"}
+              {notOpen ? "Registrations open tonight · 12:00 AM" : soldOut ? "Sold out" : run.earlyBird ? "Early bird live" : "Registrations open"}
             </span>
           </div>
 
@@ -92,7 +96,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
               <span className="font-display text-5xl tracking-wide text-gold">₹{run.feeInr}</span>
               <span className="text-sm font-bold text-cream/70">for two</span>
             </p>
-            {(run.earlyBird || notOpen) && (
+            {!soldOut && (run.earlyBird || notOpen) && (
               <p className="text-xs font-semibold text-cream/70">
                 Early bird for the first 25 duo tickets, then the price goes up.
               </p>
@@ -122,7 +126,7 @@ export default function ChristmasFeaturedCard({ run }: { run: Run }) {
           </div>
 
           <span className="flex w-fit items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-ink shadow-lg shadow-gold/30 transition-all group-hover:gap-3">
-            {notOpen ? "Get ready" : "Grab your duo spot"} <ArrowRight className="h-4 w-4" />
+            {notOpen ? "Get ready" : soldOut ? "Sold out · see the run" : "Grab your duo spot"} <ArrowRight className="h-4 w-4" />
           </span>
         </div>
       </div>

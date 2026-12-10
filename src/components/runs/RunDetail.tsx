@@ -580,7 +580,9 @@ export default function RunDetail({
                   {closed
                     ? "Registration closed"
                     : isFull
-                    ? "Run is full, no cap"
+                    ? xmas
+                      ? "Sold out 🎉"
+                      : "Run is full, no cap"
                     : notYetOpen
                     ? xmas
                       ? "Opens tonight at 12:00 AM"
