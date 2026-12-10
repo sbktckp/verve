@@ -52,8 +52,8 @@ export async function POST(request: Request) {
         .or(
           `razorpay_payment_id.eq.${payment.id},razorpay_order_id.eq.${payment.order_id}`
         )
-        .maybeSingle();
-      if (existing) continue;
+        .limit(1);
+      if (existing?.length) continue; // duo tickets share one payment: two rows
 
       const notes = (payment.notes ?? {}) as Record<string, string>;
       const runId = notes.runId;

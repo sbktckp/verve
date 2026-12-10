@@ -170,6 +170,23 @@ export default function LiveRegistrations({
     );
   }
 
+  // Hand a ticket to someone else (they need a Verve account).
+  async function transfer(r: RegistrationRow) {
+    const toEmail = window.prompt(`Move ${r.user_email ?? r.bib_number}'s ticket to which account email?`);
+    if (!toEmail?.trim()) return;
+    const res = await fetch("/api/admin/registrations/transfer", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: r.id, toEmail }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      const json = res ? await res.json().catch(() => ({})) : {};
+      window.alert(json.error ?? "Couldn't transfer it.");
+      return;
+    }
+    window.location.reload();
+  }
+
   const refresh = useCallback(async () => {
     const supabase = createClient();
     const [{ data: regs }, { data: runRow }] = await Promise.all([
@@ -645,6 +662,14 @@ export default function LiveRegistrations({
                         className="ml-2 text-xs font-semibold text-ink/40 underline-offset-2 hover:text-brick hover:underline"
                       >
                         Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => transfer(r)}
+                        aria-label={`Transfer the ticket of ${r.user_email ?? r.bib_number}`}
+                        className="ml-2 text-xs font-semibold text-ink/40 underline-offset-2 hover:text-brick hover:underline"
+                      >
+                        Transfer
                       </button>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">

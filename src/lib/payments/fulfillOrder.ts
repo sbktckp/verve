@@ -80,6 +80,18 @@ export async function fulfillRazorpayOrder(
   }
 
   if (run.pairOnly) {
+    // A payment that already produced tickets is done, even if an admin has
+    // since moved a ticket to someone else. Without this, a webhook retry or
+    // reconcile would try to seat the payer again and refund them.
+    const { data: made } = await createAdminClient()
+      .from("registrations")
+      .select(`user_id, ${REGISTRATION_SELECT}`)
+      .eq("run_id", runId)
+      .eq("razorpay_payment_id", razorpayPaymentId);
+    if (made?.length) {
+      const row = made.find((r) => r.user_id === userId) ?? made[0];
+      return { registration: row, alreadyExisted: true };
+    }
     return fulfillDuo({
       run,
       userId,
