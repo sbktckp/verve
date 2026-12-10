@@ -147,6 +147,29 @@ export default function LiveRegistrations({
   const mountedRef = useRef(true);
 
   const backfilledRef = useRef(false);
+  // For money taken outside checkout, or to correct a wrong entry.
+  async function editAmount(r: RegistrationRow) {
+    const input = window.prompt(
+      `Amount paid by ${r.user_email ?? r.bib_number} (₹)`,
+      String(r.amount_paid_inr ?? "")
+    );
+    if (input === null) return;
+    const amountInr = Number(input.trim());
+    const res = await fetch("/api/admin/registrations/amount", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: r.id, amountInr: input.trim() ? amountInr : null }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      const json = res ? await res.json().catch(() => ({})) : {};
+      window.alert(json.error ?? "Couldn't save it.");
+      return;
+    }
+    setRows((prev) =>
+      prev.map((x) => (x.id === r.id ? { ...x, paid: true, amount_paid_inr: amountInr } : x))
+    );
+  }
+
   const refresh = useCallback(async () => {
     const supabase = createClient();
     const [{ data: regs }, { data: runRow }] = await Promise.all([
@@ -615,6 +638,14 @@ export default function LiveRegistrations({
                             : "Paid"
                           : "Unpaid"}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => editAmount(r)}
+                        aria-label={`Edit amount paid for ${r.user_email ?? r.bib_number}`}
+                        className="ml-2 text-xs font-semibold text-ink/40 underline-offset-2 hover:text-brick hover:underline"
+                      >
+                        Edit
+                      </button>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3">
                       <LiveStatus
