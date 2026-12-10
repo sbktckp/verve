@@ -1,12 +1,54 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { confetti } from "@/lib/confetti";
 import Crackers from "./Crackers";
 
+/** Days, hours, minutes and seconds to flag-off; gone once the run starts. */
+function RunStartsIn({ startsAt }: { startsAt: string }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  const left = now === null ? 0 : Math.floor((new Date(startsAt).getTime() - now) / 1000);
+  if (left <= 0) return null;
+  const cells: [number, string][] = [
+    [Math.floor(left / 86400), "days"],
+    [Math.floor((left % 86400) / 3600), "hrs"],
+    [Math.floor((left % 3600) / 60), "min"],
+    [left % 60, "sec"],
+  ];
+  return (
+    <div role="timer" className="mt-7">
+      <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-cream/70">Run starts in</p>
+      <div className="mt-2 flex justify-center gap-2">
+        {cells.map(([value, label]) => (
+          <div key={label} className="min-w-16 rounded-xl bg-cream/10 px-3 py-2 ring-1 ring-gold/40 backdrop-blur-sm">
+            <p className="font-display text-3xl leading-none tabular-nums text-cream">
+              {String(value).padStart(2, "0")}
+            </p>
+            <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-gold">{label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** The celebration shown once every ticket for the festive run is gone. */
-export default function SoldOutBanner({ tickets, duo }: { tickets: number; duo: boolean }) {
+export default function SoldOutBanner({
+  tickets,
+  duo,
+  startsAt,
+}: {
+  tickets: number;
+  duo: boolean;
+  startsAt: string | null;
+}) {
   useEffect(() => {
     const id = setTimeout(() => confetti({ count: 120, spread: 380 }), 400);
     return () => clearTimeout(id);
@@ -30,6 +72,7 @@ export default function SoldOutBanner({ tickets, duo }: { tickets: number; duo: 
         <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-cream/80">
           Thank you for filling it up. If you have a ticket, we&apos;ll see you at the start line.
         </p>
+        {startsAt && <RunStartsIn startsAt={startsAt} />}
       </div>
     </div>
   );

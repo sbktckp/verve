@@ -147,7 +147,7 @@ export default function ChristmasRunPanel({ run }: { run: Run }) {
       />
 
       {soldOut ? (
-        <SoldOutBanner tickets={ticketsTotal(run)} duo={run.pairOnly} />
+        <SoldOutBanner tickets={ticketsTotal(run)} duo={run.pairOnly} startsAt={run.startsAt} />
       ) : (
       <>
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
