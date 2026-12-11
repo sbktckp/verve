@@ -10,9 +10,9 @@ import { getRuns } from "@/lib/supabase/queries";
 export const metadata: Metadata = pageMetadata({
   path: "/runs",
   image: null,
-  title: "Runs & Events in Bhubaneswar | Verve Turf Social 2.0",
+  title: "January 2027 Runs in Bhubaneswar | Verve Run Club",
   description:
-    "Run first, then the real main event: football, pickleball and cricket. Book your spot for Verve Run Club's next run in Bhubaneswar, Verve Turf Social 2.0.",
+    "3 runs in January: 2027 with Verve (10 Jan), Run for Their Run (16 Jan) and Republic Run (24 Jan). Registrations are open.",
   absoluteTitle: true,
 });
 
