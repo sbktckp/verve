@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import { createClient } from "@/lib/supabase/client";
 import { formatPace, paceSecPerKm, parseDuration } from "@/lib/stats";
+import { parseRunNote } from "@/lib/runLog";
 
 export type Submission = {
   id: string;
@@ -35,11 +36,13 @@ export default function SubmissionCard({
   const [expanded, setExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Start from what the runner typed; the reviewer checks it against the picture.
+  const claim = parseRunNote(submission.note);
   const [form, setForm] = useState({
     name: "Verified Run",
-    date: new Date().toISOString().slice(0, 10),
-    distanceKm: "",
-    duration: "",
+    date: claim.date || new Date().toISOString().slice(0, 10),
+    distanceKm: claim.km,
+    duration: claim.time,
     elevationM: "0",
   });
 

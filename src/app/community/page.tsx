@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { formatKm } from "@/lib/stats";
 import Reveal from "@/components/ui/Reveal";
+import Button from "@/components/ui/Button";
 import CommunityTabs from "@/components/community/CommunityTabs";
 import KmChart from "@/components/community/KmChart";
 import {
@@ -72,6 +73,10 @@ export default async function CommunityPage() {
             </div>
           )}
         </div>
+        {/* Signed-out runners are asked to sign in on the profile page. */}
+        <Button href="/profile" variant="brick" size="lg" className="mt-5 w-full sm:w-auto">
+          + Log your run
+        </Button>
       </Reveal>
 
       <KmChart days={dailyKm} />

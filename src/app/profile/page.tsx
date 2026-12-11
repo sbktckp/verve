@@ -7,8 +7,7 @@ import Reveal from "@/components/ui/Reveal";
 import ProfilePhoto from "@/components/profile/ProfilePhoto";
 import Button from "@/components/ui/Button";
 import Ticket from "@/components/runs/Ticket";
-import StravaComingSoon from "@/components/profile/StravaComingSoon";
-import ProgressUpload from "@/components/profile/ProgressUpload";
+import LogRunCard from "@/components/profile/LogRunCard";
 import DeleteAccount from "@/components/profile/DeleteAccount";
 import StatsGrid from "@/components/profile/StatsGrid";
 import ActivityList from "@/components/profile/ActivityList";
@@ -220,6 +219,10 @@ export default function ProfilePage() {
         </button>
       </Reveal>
 
+      <Reveal delay={0.02} className="mt-6">
+        <LogRunCard userId={user.id} userEmail={user.email} />
+      </Reveal>
+
       {(standing || runStandings.length > 0) && (
         <Reveal delay={0.03} className="mt-8">
           <div className="rounded-2xl border border-brick/30 bg-brick/5 p-4">
@@ -263,13 +266,12 @@ export default function ProfilePage() {
         <StreakCard attendance={attendance} />
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-10">
-        <h2 className="font-display text-2xl tracking-wide text-ink">
-          Strava Stats
-        </h2>
-        <div className="mt-4 space-y-4">
-          {hasVerifiedActivity ? (
-            <div className="space-y-6">
+      {hasVerifiedActivity && (
+        <Reveal delay={0.1} className="mt-10">
+          <h2 className="font-display text-2xl tracking-wide text-ink">
+            Your Stats
+          </h2>
+          <div className="mt-4 space-y-6">
               <StatsGrid stats={monthlyStats} />
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-ink/45">
@@ -277,13 +279,9 @@ export default function ProfilePage() {
                 </p>
                 <ActivityList activities={activities} />
               </div>
-            </div>
-          ) : (
-            <StravaComingSoon />
-          )}
-          <ProgressUpload userId={user.id} userEmail={user.email} />
-        </div>
-      </Reveal>
+          </div>
+        </Reveal>
+      )}
 
       <Reveal delay={0.1} className="mt-8">
         <InsightsCard stats={monthlyStats} />

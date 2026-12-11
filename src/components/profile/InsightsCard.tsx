@@ -13,7 +13,7 @@ type MonthlyStats = {
 function buildInsights(stats: MonthlyStats): string[] {
   if (stats.totalRuns === 0) {
     return [
-      "No verified runs yet, lowkey empty in here. Upload a Strava screenshot below to start tracking your stats.",
+      "No verified runs yet, lowkey empty in here. Send a run screenshot at the top to start tracking your stats.",
       "Hydration tip: aim for about 500ml of water 1-2 hours before any run, and sip regularly on runs over 5K.",
     ];
   }
