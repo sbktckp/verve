@@ -12,6 +12,7 @@ import type { DuoPartner } from "@/components/runs/DuoPartner";
 import GiftBox from "@/components/festive/GiftBox";
 import { confetti } from "@/lib/confetti";
 import { CHRISTMAS } from "@/lib/festive";
+import { isDonationRun, MAX_EXTRA_INR } from "@/lib/donations";
 
 type Registration = {
   id: string;
@@ -65,6 +66,10 @@ export default function CheckoutModal({
   const [scriptReady, setScriptReady] = useState(false);
   const [lockedOrder, setLockedOrder] = useState<Order | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const [extraInput, setExtraInput] = useState("");
+  const donation = isDonationRun(run.id);
+  const extra = donation ? Math.min(Number(extraInput) || 0, MAX_EXTRA_INR) : 0;
+  const total = run.feeInr + extra;
 
   // Payment landed: pop the present and throw confetti.
   useEffect(() => {
@@ -98,7 +103,7 @@ export default function CheckoutModal({
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ runId: run.id, partnerId: partner?.id, solo: solo || undefined }),
+        body: JSON.stringify({ runId: run.id, partnerId: partner?.id, solo: solo || undefined, extra: extra || undefined }),
       });
       const order = await orderRes.json();
       if (!orderRes.ok) throw new Error(order.error ?? "Could not start checkout");
@@ -106,7 +111,7 @@ export default function CheckoutModal({
       // The price is locked when the seat is claimed, so it can differ from the
       // one on screen (someone took the last cheaper seat a moment ago). Never
       // open the payment sheet at a surprise amount: say so first.
-      if (Math.round(order.amount / 100) !== run.feeInr) {
+      if (Math.round(order.amount / 100) !== total) {
         setLockedOrder(order);
         setStep("confirm-price");
         return;
@@ -261,9 +266,42 @@ export default function CheckoutModal({
                     </p>
                   </div>
                   <p className={CHRISTMAS ? "font-display text-2xl text-xmas" : "font-display text-2xl text-brick"}>
-                    ₹{run.feeInr}
+                    ₹{total}
                   </p>
                 </div>
+                {donation && (
+                  <div className="mt-3 rounded-xl bg-pine/10 p-3">
+                    <label htmlFor="extra" className="text-xs font-semibold text-pine">
+                      Add more for the athletes (optional)
+                    </label>
+                    <div className="mt-2 flex gap-2">
+                      {["50", "100", "500"].map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={extraInput === v}
+                          onClick={() => setExtraInput(extraInput === v ? "" : v)}
+                          className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                            extraInput === v ? "bg-pine text-cream" : "bg-white text-ink"
+                          }`}
+                        >
+                          +₹{v}
+                        </button>
+                      ))}
+                      <input
+                        id="extra"
+                        inputMode="numeric"
+                        placeholder="Other ₹"
+                        value={extraInput}
+                        onChange={(e) => setExtraInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                        className="w-full min-w-0 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-base text-ink sm:text-xs"
+                      />
+                    </div>
+                    {Number(extraInput) > MAX_EXTRA_INR && (
+                      <p className="mt-2 text-xs text-ink/60">Up to ₹{MAX_EXTRA_INR} extra per ticket.</p>
+                    )}
+                  </div>
+                )}
                 {CHRISTMAS && (
                   <p className="mt-3 flex items-center gap-2 rounded-xl bg-pine/10 px-3 py-2 text-xs font-semibold text-pine">
                     <span aria-hidden>🎁</span>
@@ -284,7 +322,7 @@ export default function CheckoutModal({
                   className="mt-6 w-full"
                   disabled={!scriptReady}
                 >
-                  {scriptReady ? `Pay ₹${run.feeInr}` : "Loading…"}
+                  {scriptReady ? `Pay ₹${total}` : "Loading…"}
                 </Button>
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/45">
                   <ShieldCheck className="h-3.5 w-3.5" /> Secured, verified server-side
@@ -306,7 +344,7 @@ export default function CheckoutModal({
                   Your price is ₹{Math.round(lockedOrder.amount / 100)}
                 </p>
                 <p className="mt-2 text-sm text-ink/60">
-                  {Math.round(lockedOrder.amount / 100) > run.feeInr
+                  {Math.round(lockedOrder.amount / 100) > total
                     ? `The ₹${run.feeInr} seats were just claimed by other runners. `
                     : "The price changed while you were checking out. "}
                   Your spot is held for 10 minutes at ₹

@@ -2,16 +2,28 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { mapRun, type RunRow } from "@/lib/mappers";
 import { getRazorpay } from "@/lib/razorpay";
+import { isDonationRun, MAX_EXTRA_INR } from "@/lib/donations";
 
 export async function POST(request: Request) {
-  const { runId, partnerId, solo } = (await request.json()) as {
+  const { runId, partnerId, solo, extra = 0 } = (await request.json()) as {
     runId?: string;
     partnerId?: string;
     // "Assign me a plus-one": a duo-run ticket bought alone, plus-one added later.
     solo?: boolean;
+    // Rupees given on top of the fee, on donation runs only.
+    extra?: number;
   };
   if (!runId) {
     return NextResponse.json({ error: "runId is required" }, { status: 400 });
+  }
+
+  if (
+    !Number.isInteger(extra) ||
+    extra < 0 ||
+    extra > MAX_EXTRA_INR ||
+    (extra > 0 && !isDonationRun(runId))
+  ) {
+    return NextResponse.json({ error: "Invalid extra amount" }, { status: 400 });
   }
 
   const supabase = await createClient();
@@ -132,10 +144,11 @@ export async function POST(request: Request) {
     );
   }
 
-  // Amount comes from the reserved hold, never from the client, so a
-  // tampered request can't buy a ₹1 order for a ₹500 run. Razorpay also
-  // rejects orders under 100 paise: guard it here for a clean error.
-  const amountPaise = hold.fee * 100;
+  // The fee comes from the reserved hold, never from the client, so a
+  // tampered request can't buy a ₹1 order for a ₹500 run; the client can only
+  // add to it. Razorpay also rejects orders under 100 paise: guard it here for
+  // a clean error.
+  const amountPaise = (hold.fee + extra) * 100;
   if (amountPaise < 100) {
     return NextResponse.json(
       { error: "Amount must be at least ₹1" },
@@ -155,6 +168,7 @@ export async function POST(request: Request) {
         holdId: hold.hold_id,
         ...(run.pairOnly && partnerId ? { partnerId } : {}),
         ...(soloSignUp ? { solo: "1" } : {}),
+        ...(extra > 0 ? { extra: String(extra) } : {}),
       },
     });
   } catch (e) {
