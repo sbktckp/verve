@@ -4,14 +4,14 @@ export function isPoster(image: string | null | undefined): boolean {
   return !!image && (image.startsWith("/") || image.startsWith("https://"));
 }
 
-// Posters with the title set in the art. The run page's banner prints its own
-// title on top, so it uses the text-free "-bg" version of these.
+// Posters designed with the title in the art, at 1200x630. These are shown whole,
+// never cropped to a strip or darkened behind a second title.
 const TITLED_POSTERS = [
   "/events/2027-with-verve.jpg",
   "/events/run-for-their-run.jpg",
   "/events/republic-run.jpg",
 ];
 
-export function bannerArt(image: string): string {
-  return TITLED_POSTERS.includes(image) ? image.replace(/\.jpg$/, "-bg.jpg") : image;
+export function isTitledPoster(image: string): boolean {
+  return TITLED_POSTERS.includes(image);
 }

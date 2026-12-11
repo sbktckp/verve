@@ -1,6 +1,6 @@
 "use client";
 
-import { bannerArt, isPoster } from "@/lib/posters";
+import { isPoster, isTitledPoster } from "@/lib/posters";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -156,6 +156,7 @@ export default function RunDetail({
   // The collab run shows its full poster below the hero, so the hero stays plain.
   const heroPoster = isPoster(run.image) && !hasCollabPoster(run);
   const xmas = isChristmasRun(run);
+  const titled = isTitledPoster(run.image);
 
   const spotsLeft = run.spotsTotal - run.spotsTaken;
   // A duo needs two seats, so one seat left is as good as full.
@@ -270,6 +271,29 @@ export default function RunDetail({
         <ArrowLeft className="h-5 w-5" />
       </Link>
 
+      {titled ? (
+        // The art carries the title, so show all of it, edge to edge on phones.
+        <div className="mx-auto max-w-3xl sm:px-8 sm:pt-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={run.image}
+            alt={`${run.title} poster`}
+            width={1200}
+            height={630}
+            className="aspect-[1200/630] w-full object-cover sm:rounded-3xl sm:shadow-xl"
+          />
+          <div className="px-6 pt-5 sm:px-0">
+            <h1 className="font-display text-4xl leading-[0.95] tracking-tight text-ink sm:text-5xl">
+              {run.title}
+            </h1>
+            <p className="mt-2 text-sm font-semibold text-brick">
+              {[runDateLabel(run), run.distanceKm > 0 ? `${run.distanceKm} km` : null, run.pace]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+        </div>
+      ) : (
       <div
         className={`relative flex min-h-40 items-center overflow-hidden py-6 sm:min-h-52 ${
           heroPoster || xmas
@@ -284,7 +308,7 @@ export default function RunDetail({
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={bannerArt(run.image)}
+              src={run.image}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -328,6 +352,8 @@ export default function RunDetail({
           )}
         </div>
       </div>
+
+      )}
 
       <div className="mx-auto max-w-3xl px-6 sm:px-8">
         {xmas && !closed && <ChristmasRunPanel run={run} />}

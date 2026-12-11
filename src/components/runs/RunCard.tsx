@@ -1,4 +1,4 @@
-import { isPoster } from "@/lib/posters";
+import { isPoster, isTitledPoster } from "@/lib/posters";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Users, Zap } from "lucide-react";
 import type { Run } from "@/lib/types";
@@ -53,7 +53,9 @@ export default function RunCard({ run }: { run: Run }) {
         </>
       )}
       <div
-        className={`relative flex h-32 items-end overflow-hidden p-4 ${
+        className={`relative flex items-end overflow-hidden ${
+          isTitledPoster(run.image) ? "aspect-[1200/630] p-3" : "h-32 p-4"
+        } ${
           isPoster(run.image) || xmas
             ? ""
             : `bg-gradient-to-br ${imageGradients[run.image] ?? imageGradients.sunrise}`
@@ -71,7 +73,9 @@ export default function RunCard({ run }: { run: Run }) {
               alt=""
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+            {!isTitledPoster(run.image) && (
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+            )}
           </>
         )}
         {run.pairOnly && (
