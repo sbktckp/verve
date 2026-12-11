@@ -13,6 +13,7 @@ import GiftBox from "@/components/festive/GiftBox";
 import { confetti } from "@/lib/confetti";
 import { CHRISTMAS } from "@/lib/festive";
 import { isDonationRun, MAX_EXTRA_INR } from "@/lib/donations";
+import DonationBoost from "@/components/runs/DonationBoost";
 
 type Registration = {
   id: string;
@@ -223,7 +224,7 @@ export default function CheckoutModal({
           exit={{ y: 40, opacity: 0 }}
           transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
           ref={cardRef}
-          className="relative w-full max-w-sm overflow-hidden rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
+          className="relative max-h-[92dvh] w-full max-w-sm overflow-y-auto overflow-x-hidden rounded-t-3xl bg-cream p-6 sm:rounded-3xl"
         >
           {CHRISTMAS && <div aria-hidden className="candy-cane absolute inset-x-0 top-0 h-2" />}
           <AnimatePresence mode="wait">
@@ -269,39 +270,7 @@ export default function CheckoutModal({
                     ₹{total}
                   </p>
                 </div>
-                {donation && (
-                  <div className="mt-3 rounded-xl bg-pine/10 p-3">
-                    <label htmlFor="extra" className="text-xs font-semibold text-pine">
-                      Add more for the athletes (optional)
-                    </label>
-                    <div className="mt-2 flex gap-2">
-                      {["50", "100", "500"].map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          aria-pressed={extraInput === v}
-                          onClick={() => setExtraInput(extraInput === v ? "" : v)}
-                          className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-                            extraInput === v ? "bg-pine text-cream" : "bg-white text-ink"
-                          }`}
-                        >
-                          +₹{v}
-                        </button>
-                      ))}
-                      <input
-                        id="extra"
-                        inputMode="numeric"
-                        placeholder="Other ₹"
-                        value={extraInput}
-                        onChange={(e) => setExtraInput(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                        className="w-full min-w-0 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-base text-ink sm:text-xs"
-                      />
-                    </div>
-                    {Number(extraInput) > MAX_EXTRA_INR && (
-                      <p className="mt-2 text-xs text-ink/60">Up to ₹{MAX_EXTRA_INR} extra per ticket.</p>
-                    )}
-                  </div>
-                )}
+                {donation && <DonationBoost value={extraInput} onChange={setExtraInput} />}
                 {CHRISTMAS && (
                   <p className="mt-3 flex items-center gap-2 rounded-xl bg-pine/10 px-3 py-2 text-xs font-semibold text-pine">
                     <span aria-hidden>🎁</span>
@@ -322,7 +291,7 @@ export default function CheckoutModal({
                   className="mt-6 w-full"
                   disabled={!scriptReady}
                 >
-                  {scriptReady ? `Pay ₹${total}` : "Loading…"}
+                  {!scriptReady ? "Loading…" : extra > 0 ? `Pay ₹${total}, make their day` : `Pay ₹${total}`}
                 </Button>
                 <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/45">
                   <ShieldCheck className="h-3.5 w-3.5" /> Secured, verified server-side
