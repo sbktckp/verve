@@ -123,8 +123,8 @@ export default function TopNav() {
                     .toUpperCase()
                 )}
               </Link>
-              <Button href="/runs" variant="brick" size="md">
-                Lock In a Run
+              <Button href="/profile" variant="brick" size="md">
+                Log a Run
               </Button>
             </>
           ) : (
