@@ -1,6 +1,6 @@
 "use client";
 
-import { isPoster } from "@/lib/posters";
+import { bannerArt, isPoster } from "@/lib/posters";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -284,7 +284,7 @@ export default function RunDetail({
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={run.image}
+              src={bannerArt(run.image)}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />
